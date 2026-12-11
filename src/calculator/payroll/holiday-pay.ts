@@ -89,10 +89,6 @@ export function estimateHolidayPay(input: HolidayPayInput): HolidayPayResult {
   assertNonNegativeMoney(input.workPay, "Work pay");
   assertNonNegativeMoney(input.currentHourlyRate, "Current hourly rate");
 
-  if (input.treatment === "rolled-up" && (input.holidayHoursTaken ?? 0) > 0) {
-    throw new RangeError("Holiday pay for leave must not be paid separately when rolled-up holiday pay is selected");
-  }
-
   const openingAccruedHolidayHours = input.openingAccruedHolidayHours ?? 0;
   const holidayHoursTaken = input.holidayHoursTaken ?? 0;
   assertNonNegativeNumber(openingAccruedHolidayHours, "Opening accrued holiday hours");
@@ -109,7 +105,7 @@ export function estimateHolidayPay(input: HolidayPayInput): HolidayPayResult {
   }
 
   let holidayPayForLeavePence = 0;
-  if (holidayHoursTaken > 0) {
+  if (holidayHoursTaken > 0 && input.treatment === "accrue-and-pay-when-taken") {
     if (input.holidayPayHourlyRate === undefined) {
       throw new RangeError("Holiday pay hourly rate is required when holiday is taken");
     }
@@ -126,9 +122,11 @@ export function estimateHolidayPay(input: HolidayPayInput): HolidayPayResult {
   const rolledUpHolidayPayPence = input.treatment === "rolled-up"
     ? calculateRolledUpHolidayPayPence(input.workPay)
     : 0;
-  const closingAccruedHolidayHours = input.treatment === "rolled-up"
-    ? 0
-    : totalAvailableHours - holidayHoursTaken;
+  // Rolled-up pay changes when holiday pay is paid, not whether leave accrues
+  // or is taken. Keep the available-hours balance in both payment modes.
+  const closingAccruedHolidayHours = totalAvailableHours - holidayHoursTaken;
+  // Rolled-up pay is already paid alongside normal pay, so no unpaid holiday-pay
+  // liability is carried forward even though the leave-hours balance is tracked.
   const accruedHolidayPayValuePence = input.treatment === "rolled-up"
     ? 0
     : Math.round(closingAccruedHolidayHours * input.currentHourlyRate);
@@ -152,7 +150,7 @@ export function estimateHolidayPay(input: HolidayPayInput): HolidayPayResult {
       "Period-level estimate for statutory minimum holiday only; this calculator flow does not apply the full leave-year statutory cap to the displayed accrual or maintain a statutory leave-year ledger.",
       "An agency or umbrella worker is not automatically an irregular-hours or part-year worker. Classification depends on the contract and actual working pattern.",
       "Rolled-up holiday pay is only available for eligible irregular-hours and part-year workers for leave years beginning on or after 1 April 2024. It must be paid with normal pay and shown separately on the payslip; workers must still be able to take leave.",
-      "For leave taken, the caller must supply the applicable average holiday-pay hourly rate. The 52-week reference-period calculation is available separately; statutory accrual and pay protections during sickness or statutory leave are not modelled.",
+      "For leave taken under the accrue-and-pay method, the caller must supply the applicable average holiday-pay hourly rate. The 52-week reference-period calculation is available separately; rolled-up pay is not paid a second time when leave is taken.",
       "The estimate does not calculate additional holiday accrual during sickness or statutory family leave, or the average holiday-pay payments due during those periods when rolled-up holiday pay is used.",
       "This calculator does not retain annual-leave records. Since 6 April 2026, employers must keep adequate records showing compliance with statutory annual-leave and holiday-pay duties and retain them for six years.",
       "Accrued holiday pay value is an indicative liability at the supplied current hourly rate, not a payroll deduction. Accrued holiday pay is excluded from current gross until paid.",
