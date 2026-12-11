@@ -1,4 +1,5 @@
 import { type Pence } from "../money";
+import { calculateHolidayEntitlement } from "./holiday-entitlement";
 
 export type HolidayPayWorkerCategory = "irregular-hours" | "part-year" | "regular-hours";
 export type HolidayPayTreatment = "accrue-and-pay-when-taken" | "rolled-up";
@@ -14,6 +15,8 @@ export interface HolidayPayInput {
   /** Current hourly rate used to value the accrued-hours estimate, in pence. */
   currentHourlyRate: Pence;
   openingAccruedHolidayHours?: number;
+  openingAccruedTotalHolidayHours?: number;
+  statutoryCapHours?: number;
   holidayHoursTaken?: number;
   /** Applicable average holiday-pay hourly rate, required when leave is taken. */
   holidayPayHourlyRate?: Pence;
@@ -27,6 +30,10 @@ export interface HolidayPayResult {
   openingAccruedHolidayHours: number;
   holidayHoursTaken: number;
   closingAccruedHolidayHours: number;
+  openingAccruedTotalHolidayHours: number;
+  closingAccruedTotalHolidayHours: number;
+  statutoryCapHours: number | null;
+  statutoryCapReached: boolean | null;
   accruedHolidayPayValuePence: Pence;
   holidayPayForLeavePence: Pence;
   rolledUpHolidayPayPence: Pence;
@@ -90,17 +97,29 @@ export function estimateHolidayPay(input: HolidayPayInput): HolidayPayResult {
   assertNonNegativeMoney(input.currentHourlyRate, "Current hourly rate");
 
   const openingAccruedHolidayHours = input.openingAccruedHolidayHours ?? 0;
+  const openingAccruedTotalHolidayHours = input.openingAccruedTotalHolidayHours ?? openingAccruedHolidayHours;
   const holidayHoursTaken = input.holidayHoursTaken ?? 0;
-  assertNonNegativeNumber(openingAccruedHolidayHours, "Opening accrued holiday hours");
+  assertNonNegativeNumber(openingAccruedHolidayHours, "Opening available holiday hours");
+  assertNonNegativeNumber(openingAccruedTotalHolidayHours, "Opening total accrued holiday hours");
   assertNonNegativeNumber(holidayHoursTaken, "Holiday hours taken");
+  if (input.statutoryCapHours !== undefined) {
+    assertNonNegativeNumber(input.statutoryCapHours, "Statutory cap hours");
+    if (input.openingAccruedTotalHolidayHours === undefined) {
+      throw new RangeError("Opening total accrued holiday hours are required when applying the statutory cap");
+    }
+  }
 
-  // Statutory entitlement rounds to the nearest whole hour: less than 30
-  // minutes rounds down; 30 minutes or more rounds up.
+  const entitlement = input.statutoryCapHours === undefined ? null : calculateHolidayEntitlement({
+    hoursWorkedThisPeriod: input.hoursWorked,
+    openingAvailableHours: openingAccruedHolidayHours,
+    openingAccruedTotalHours: openingAccruedTotalHolidayHours,
+    statutoryCapHours: input.statutoryCapHours,
+    hoursTaken: holidayHoursTaken
+  });
   const rawAccruedHours = input.hoursWorked * ACCRUAL_RATE_PERCENT / 100;
-  const accruedHolidayHoursThisPeriod = Math.floor(rawAccruedHours + 0.5);
+  const accruedHolidayHoursThisPeriod = entitlement?.accruedHoursThisPeriod ?? Math.floor(rawAccruedHours + 0.5);
   const totalAvailableHours = openingAccruedHolidayHours + accruedHolidayHoursThisPeriod;
-
-  if (holidayHoursTaken > totalAvailableHours) {
+  if (!entitlement && holidayHoursTaken > totalAvailableHours) {
     throw new RangeError("Holiday hours taken cannot exceed the accrued balance plus this period's accrual");
   }
 
@@ -124,7 +143,8 @@ export function estimateHolidayPay(input: HolidayPayInput): HolidayPayResult {
     : 0;
   // Rolled-up pay changes when holiday pay is paid, not whether leave accrues
   // or is taken. Keep the available-hours balance in both payment modes.
-  const closingAccruedHolidayHours = totalAvailableHours - holidayHoursTaken;
+  const closingAccruedHolidayHours = entitlement?.closingAvailableHours ?? totalAvailableHours - holidayHoursTaken;
+  const closingAccruedTotalHolidayHours = entitlement?.closingAccruedTotalHours ?? openingAccruedTotalHolidayHours + accruedHolidayHoursThisPeriod;
   // Rolled-up pay is already paid alongside normal pay, so no unpaid holiday-pay
   // liability is carried forward even though the leave-hours balance is tracked.
   const accruedHolidayPayValuePence = input.treatment === "rolled-up"
@@ -141,13 +161,17 @@ export function estimateHolidayPay(input: HolidayPayInput): HolidayPayResult {
     openingAccruedHolidayHours,
     holidayHoursTaken,
     closingAccruedHolidayHours,
+    openingAccruedTotalHolidayHours,
+    closingAccruedTotalHolidayHours,
+    statutoryCapHours: input.statutoryCapHours ?? null,
+    statutoryCapReached: entitlement?.capReached ?? null,
     accruedHolidayPayValuePence,
     holidayPayForLeavePence,
     rolledUpHolidayPayPence,
     additionalTaxableGrossPayPence,
     holidayPayCashThisPeriodPence: additionalTaxableGrossPayPence,
     warnings: [
-      "Period-level estimate for statutory minimum holiday only; this calculator flow does not apply the full leave-year statutory cap to the displayed accrual or maintain a statutory leave-year ledger.",
+      input.statutoryCapHours === undefined ? "Period-level estimate is uncapped because no working-pattern-based statutory cap was supplied." : "The statutory 5.6-week cap is applied using the cap in hours supplied for the worker working pattern. The caller remains responsible for accurate leave-year opening balances.",
       "An agency or umbrella worker is not automatically an irregular-hours or part-year worker. Classification depends on the contract and actual working pattern.",
       "Rolled-up holiday pay is only available for eligible irregular-hours and part-year workers for leave years beginning on or after 1 April 2024. It must be paid with normal pay and shown separately on the payslip; workers must still be able to take leave.",
       "For leave taken under the accrue-and-pay method, the caller must supply the applicable average holiday-pay hourly rate. The 52-week reference-period calculation is available separately; rolled-up pay is not paid a second time when leave is taken.",
