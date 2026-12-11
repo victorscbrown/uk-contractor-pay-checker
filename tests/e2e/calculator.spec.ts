@@ -1,3 +1,4 @@
+import axe from "axe-core";
 import { expect, test } from "@playwright/test";
 
 test("calculator renders and produces an umbrella PAYE estimate", async ({ page }) => {
@@ -102,4 +103,40 @@ test("keyboard users can skip directly to the main calculator content", async ({
   await expect(skipLink).toBeVisible();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("main")).toBeFocused();
+});
+
+
+test("calculator has no automated WCAG 2.2 A/AA violations in its initial and result states", async ({ page }) => {
+  await page.goto("/");
+  await page.addScriptTag({ content: axe.source });
+
+  const scan = async () => page.evaluate(async () => {
+    const axeApi = (window as any).axe;
+    const results = await axeApi.run(document, {
+      runOnly: {
+        type: "tag",
+        values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
+      }
+    });
+    return results.violations.map((violation: any) => ({
+      id: violation.id,
+      impact: violation.impact,
+      description: violation.description,
+      nodes: violation.nodes.map((node: any) => ({
+        target: node.target,
+        summary: node.failureSummary
+      }))
+    }));
+  });
+
+  const initialViolations = await scan();
+  expect(initialViolations, JSON.stringify(initialViolations, null, 2)).toEqual([]);
+
+  await page.getByLabel(/Contract day rate/).fill("500");
+  await page.getByLabel(/Umbrella margin per week/).fill("20");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  await expect(page.getByRole("status")).toContainText(/Estimate calculated/);
+
+  const resultViolations = await scan();
+  expect(resultViolations, JSON.stringify(resultViolations, null, 2)).toEqual([]);
 });
