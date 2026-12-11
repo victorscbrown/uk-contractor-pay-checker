@@ -87,7 +87,7 @@ The NI figures use the published 2026/27 category A thresholds for the selected 
 
 ## HMRC pay-period reference checks — source review completed, live comparison outstanding
 
-The 2026/27 HMRC employer guide confirms the estimator's four standard pay frequencies are distinct statutory earnings periods. Fortnightly PAYE uses tax weeks 2, 4, 6 and so on; four-weekly PAYE uses weeks 4, 8, 12 and so on. A 27th fortnightly payday or 14th four-weekly payday requires separate handling, as does weekly week 53. Those additional-payday cases are not implemented by the current estimator and remain explicitly out of scope.
+The 2026/27 HMRC employer guide confirms the estimator's four standard pay frequencies are distinct statutory earnings periods. Fortnightly PAYE uses tax weeks 2, 4, 6 and so on; four-weekly PAYE uses weeks 4, 8, 12 and so on. A 27th fortnightly payday or 14th four-weekly payday requires separate handling, as does weekly week 53. Those additional-payday cases are not implemented by the current estimator and remain explicitly out of scope. The PAYE estimator rejects period numbers 53, 27 and 14 for weekly, fortnightly and four-weekly frequencies respectively; regression coverage now asserts these rejections rather than allowing them to be processed as ordinary periods.
 
 HMRC's 2026/27 employee National Insurance calculator was updated on 6 April 2026 and supports weekly, fortnightly, four-weekly and monthly pay frequencies. The public guidance says it can be used by software developers to check payroll calculations. However, opening its live "Start now" journey in this browser session redirects to HMRC's cookie/session-blocked page. No interactive NI result has therefore been captured and no direct HMRC calculator comparison is claimed.
 
