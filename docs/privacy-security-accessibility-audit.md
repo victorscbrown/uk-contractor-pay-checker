@@ -1,8 +1,8 @@
 # Privacy, security and accessibility audit
 
-**Review branch:** `phase-1-calculation-foundation`  
+**Review branch:** `accessibility-review`  
 **Review date:** 11 December 2026  
-**Status:** Initial code-level review; not a penetration test, formal WCAG audit or production-host verification.
+**Status:** Automated accessibility regression checks pass on the last fully green run; expanded state coverage is being re-run. Manual keyboard, zoom and assistive-technology review remains outstanding. This is not a formal WCAG audit or production-host verification.
 
 ## Executive summary
 
@@ -56,19 +56,19 @@ Positive findings in the reviewed UI:
 
 Outstanding work before making a WCAG conformance claim:
 
-1. Run axe-core or an equivalent automated audit against desktop and mobile states, including errors, expanded holiday controls and populated results.
-2. Manually test the complete form using keyboard only and at 200% zoom.
+1. Automated axe-core checks are now included for initial, calculated-result, validation-error and expanded holiday-control states. The expanded four-state test is awaiting its CI result; previous CI passed the initial and calculated-result scans. Keep the scan in CI and add further states as the UI evolves.
+2. Manually test the complete form using keyboard only and at 200% zoom. The automated skip-link test verifies only the first navigation step, not the entire tab sequence.
 3. Measure all text/background contrast combinations against WCAG 2.2 AA; do not infer compliance from visual appearance.
-4. Improve small secondary text and associate validation messages with relevant inputs using `aria-describedby` and `aria-invalid` where appropriate.
-5. Test screen-reader announcements for the calculation result and validation errors with at least one desktop screen reader and one mobile screen reader.
-6. Check touch target spacing and reflow at narrow viewport widths.
+4. Selected small secondary text has been increased to 12px and darkened. Validation currently uses a focused global `role="alert"`; per-field `aria-describedby` / `aria-invalid` association remains outstanding where appropriate.
+5. Test screen-reader announcements for the calculation result and validation errors with at least one desktop screen reader and one mobile screen reader. The result has a concise polite status announcement; this has not been verified with a real screen reader.
+6. Check touch target spacing and reflow at narrow viewport widths. A mobile layout ordering test exists, but it does not measure every target size or prove full reflow.
 
 This is an initial accessibility improvement pass, not a WCAG 2.2 AA certification.
 
 ## Dependency and CI controls
 
 - CI currently runs `npm audit --audit-level=high`; the latest successful run reported zero vulnerabilities.
-- TypeScript, unit tests, production build and desktop/mobile Playwright tests passed in CI after the browser-fixture correction.
+- TypeScript, unit tests, production build and desktop/mobile Playwright tests passed in CI. The green run at commit `77505af` also passed the axe scans for initial and calculated-result states. A follow-up expands axe coverage to validation-error and holiday-control states.
 - Dependencies are exact-pinned in `package.json`.
 - A committed `package-lock.json` is still absent. Until one is generated and reviewed, transitive dependency resolution is not fully reproducible. Add a lockfile and switch CI from `npm install` to `npm ci` before public launch.
 
