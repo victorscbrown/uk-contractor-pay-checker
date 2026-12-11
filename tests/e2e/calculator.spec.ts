@@ -26,11 +26,13 @@ test("holiday accrual can be included in the take-home estimate", async ({ page 
   await page.locator(".holiday-section .switch-track").click();
   await expect(page.getByRole("checkbox", { name: "Include statutory holiday-pay treatment" })).toBeChecked();
   await page.getByLabel("Current hourly rate").fill("25");
+  await page.getByLabel("Total holiday entitlement accrued so far (hours)").fill("0");
+  await page.getByLabel("Statutory annual cap for your working pattern (hours)").fill("224");
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
 
   await expect(page.getByText("Accrued holiday value (not cash pay)")).toBeVisible();
-  await expect(page.getByText("Estimated holiday accrual this period (before annual cap)")).toBeVisible();
-  await expect(page.getByText("Indicative closing balance (before annual cap)")).toBeVisible();
+  await expect(page.getByText("Statutory holiday accrual this period")).toBeVisible();
+  await expect(page.getByText("Closing available holiday balance")).toBeVisible();
   await expect(page.getByText(/does not calculate additional holiday accrual or average holiday-pay payments during sickness or statutory family leave/i)).toBeVisible();
   await expect(page.getByText(/employers must keep adequate annual-leave and holiday-pay records for six years/i)).toBeVisible();
 });
@@ -42,6 +44,8 @@ test("rolled-up holiday pay continues to track leave accrued and taken", async (
   await page.locator(".holiday-section .switch-track").click();
   await page.locator(".holiday-section select").selectOption("rolled-up");
   await page.getByLabel("Current hourly rate").fill("25");
+  await page.getByLabel("Total holiday entitlement accrued so far (hours)").fill("0");
+  await page.getByLabel("Statutory annual cap for your working pattern (hours)").fill("224");
   await page.getByLabel("Opening accrued holiday balance (hours)").fill("8");
   await page.getByLabel("Holiday hours taken in this pay period").fill("4");
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
@@ -98,6 +102,8 @@ test("holiday reference history enforces the selected complete pay-week ending d
   await page.getByLabel(/Umbrella margin per week/).fill("20");
   await page.locator(".holiday-section .switch-track").click();
   await page.getByLabel("Current hourly rate").fill("25");
+  await page.getByLabel("Total holiday entitlement accrued so far (hours)").fill("0");
+  await page.getByLabel("Statutory annual cap for your working pattern (hours)").fill("224");
   await page.getByLabel("Opening accrued holiday balance (hours)").fill("8");
   await page.getByLabel("Holiday hours taken in this pay period").fill("8");
   await page.getByLabel("First day of holiday").fill("2026-12-05");
