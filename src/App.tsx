@@ -7,7 +7,8 @@ import { calculateUmbrellaTakeHome, type UmbrellaTakeHomeResult } from "./calcul
 import type { PayFrequency, PayeBasis } from "./calculator/payroll/paye-income-tax";
 import type { StudentLoanPlan } from "./calculator/payroll/student-loans";
 import type { TaxJurisdiction } from "./calculator/tax/income-tax";
-import { calculateHolidayPayAverage, type HolidayPayReferenceWeek } from "./calculator/payroll/holiday-pay-average";
+import { calculateHolidayPayAverage } from "./calculator/payroll/holiday-pay-average";
+import { parseHolidayReferenceCsv } from "./calculator/payroll/holiday-reference-csv";
 
 const WEEKS_PER_PERIOD: Record<PayFrequency, number> = {
   weekly: 1,
@@ -52,29 +53,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
     <label className="field">
       <span className="field-label">{label}</span>
       {children}
-      {hint ? <span className="field-hint">{hint}</span> : null}
-    </label>
-  );
-}
-
-function parseHolidayReferenceCsv(csv: string): HolidayPayReferenceWeek[] {
-  const lines = csv.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-  if (lines.length === 0) throw new RangeError("Enter at least one reference-period week.");
-  const rows = lines[0].toLowerCase().includes("weekendingdate") ? lines.slice(1) : lines;
-  return rows.map((line, index) => {
-    const columns = line.split(",").map(value => value.trim());
-    if (columns.length !== 4) throw new RangeError("Reference week row " + (index + 1) + " must have four comma-separated values.");
-    const [weekEndingDate, payText, hoursText, eligibleText] = columns;
-    const pay = Number(payText); const hours = Number(hoursText); const eligible = eligibleText.toLowerCase();
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(weekEndingDate)) throw new RangeError("Reference week row " + (index + 1) + " has an invalid date.");
-    if (!Number.isFinite(pay) || pay < 0) throw new RangeError("Reference week row " + (index + 1) + " has invalid remuneration.");
-    if (!Number.isFinite(hours) || hours < 0) throw new RangeError("Reference week row " + (index + 1) + " has invalid hours.");
-    if (!["true", "false", "yes", "no"].includes(eligible)) throw new RangeError("Reference week row " + (index + 1) + " eligibility must be true/false or yes/no.");
-    return { weekEndingDate, normalRemunerationPence: poundsToPence(pay), hoursWorked: hours, eligible: eligible === "true" || eligible === "yes" };
-  });
-}
-
-function App() {
+      {hint ? <span classNamefunction App() {
   const [dayRate, setDayRate] = useState("");
   const [daysPerWeek, setDaysPerWeek] = useState("5");
   const [umbrellaMarginPerWeek, setUmbrellaMarginPerWeek] = useState("");
