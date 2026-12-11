@@ -53,7 +53,7 @@ test("rolled-up holiday pay continues to track leave accrued and taken", async (
 
   await expect(page.getByText("Estimated holiday accrual this period (before annual cap)")).toBeVisible();
   await expect(page.getByText("Holiday hours taken")).toBeVisible();
-  await expect(page.getByText("Indicative closing balance (before annual cap)")).toContainText("9.0 hrs");
+  await expect(page.getByText("Closing available holiday balance")).toContainText("9.0 hrs");
   await expect(page.getByText("Rolled-up holiday pay included in gross")).toBeVisible();
   await expect(page.getByText("Holiday pay included in gross", { exact: true })).toHaveCount(0);
 });
