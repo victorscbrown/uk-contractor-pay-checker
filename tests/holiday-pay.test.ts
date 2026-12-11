@@ -73,11 +73,19 @@ describe("2026/27 holiday pay estimator", () => {
     expect(result.additionalTaxableGrossPayPence).toBe(poundsToPence(301.75));
   });
 
-  it("prevents a second holiday payment in rolled-up mode", () => {
-    expect(() => estimateHolidayPay({
-      ...base, treatment: "rolled-up", holidayHoursTaken: 1,
-      holidayPayHourlyRate: poundsToPence(25)
-    })).toThrow(/must not be paid separately/);
+  it("tracks leave taken under rolled-up pay without paying holiday pay twice", () => {
+    const result = estimateHolidayPay({
+      ...base,
+      treatment: "rolled-up",
+      openingAccruedHolidayHours: 20,
+      holidayHoursTaken: 8
+    });
+    expect(result.accruedHolidayHoursThisPeriod).toBe(12);
+    expect(result.closingAccruedHolidayHours).toBe(24);
+    expect(result.holidayPayForLeavePence).toBe(0);
+    expect(result.rolledUpHolidayPayPence).toBe(poundsToPence(301.75));
+    expect(result.additionalTaxableGrossPayPence).toBe(poundsToPence(301.75));
+    expect(result.accruedHolidayPayValuePence).toBe(0);
   });
 
   it("supports part-year workers", () => {
