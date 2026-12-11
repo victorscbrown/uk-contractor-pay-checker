@@ -67,6 +67,29 @@ The dedicated HMRC umbrella calculator is the preferred end-to-end comparator fo
 
 The next comparison pack should record, for each scenario: tax year; payment date and pay period; tax code and cumulative/non-cumulative basis; taxable and NI-able gross; year-to-date pay and tax; NI category; pension scheme method and pensionable pay; student-loan notices; employer-side assignment costs; and holiday-pay treatment. Compare PAYE, employee NI, loan deductions, pension deductions, gross pay and net pay separately. Record the exact software/version and any rounding differences.
 
+
+## External annualised umbrella benchmark — completed, limited scope
+
+A published 2026/27 example from [Pay Maths' umbrella calculator](https://paymaths.co.uk/calculators/umbrella-company/) was transcribed into a regression fixture. The source scenario is £500/day × 5 days × 46 weeks, £25 weekly umbrella margin, England, no Apprenticeship Levy, no employer or employee pension, no student loan, and standard category A NI.
+
+| Output | Published benchmark | Engine regression |
+|---|---:|---:|
+| Assignment income | £115,000.00 | £115,000.00 |
+| Umbrella margin | £1,150.00 | £1,150.00 |
+| Employer NI | £14,197.83 | £14,197.83 |
+| Gross employment pay | £99,652.17 | £99,652.17 |
+| Income Tax | £27,292.87 | £27,292.87 |
+| Employee NI | £4,003.64 | £4,003.64 |
+| Annual take-home | £68,355.66 | £68,355.66 |
+
+Automated coverage: `tests/external-umbrella-benchmark.test.ts`.
+
+**Important limitations:** this is an independent third-party published example, not an HMRC result, payroll-software certification or specialist sign-off. It validates the annualised assignment-cost, annual Income Tax and annual employee NI arithmetic for this one standard case. The source explicitly calculates employer NI against the annual £5,000 threshold and describes pay-period payroll results as potentially differing by small amounts. The current interactive app instead estimates individual weekly/fortnightly/four-weekly/monthly periods and does not accept weeks-worked-per-year as an input. Therefore this benchmark must not be represented as an exact period-by-period UI comparison.
+
+**HMRC direct comparison remains blocked:** the official [HMRC umbrella-pay calculator](https://www.gov.uk/guidance/work-out-pay-from-an-umbrella-company) page confirms it was updated for 2026/27 on 6 April 2026, but opening its “Start now” journey in the current browser session redirects to a cookie/session error (“You need to change your browser settings to allow cookies to be used and then start again”). No HMRC interactive output has been captured, so no HMRC live comparison is claimed. HMRC's published [2026/27 employer PAYE guide](https://www.gov.uk/government/publications/cwg2-further-guide-to-paye-and-national-insurance-contributions/2026-to-2027-employer-further-guide-to-paye-and-national-insurance-contributions) remains the official reference for payroll operation and pay-period treatment.
+
+The next independent validation step remains a genuine HMRC session or an approved payroll-software comparison using identical pay-period inputs, followed by payroll-specialist review. The annualised third-party fixture is an additional regression safeguard, not a substitute.
+
 ## Required before public launch
 
 - Run HMRC's dedicated umbrella-pay calculator against controlled 2026/27 standard category A scenarios; record the assignment rate, period, inputs, gross/net outputs and each deduction.
