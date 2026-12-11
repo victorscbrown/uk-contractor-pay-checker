@@ -261,7 +261,7 @@ function App() {
                 <h2 id="calculator-title">Build your estimate</h2>
                 <p>Enter the details from your contract and umbrella quote.</p>
               </div>
-              <span className="step-indicator">01 / 03</span>
+              
             </div>
 
             <form onSubmit={calculate} onChange={() => { setResult(null); setError(null); }}>
@@ -344,6 +344,8 @@ function App() {
 
               <div className="form-section">
                 <h3><span className="number-chip">3</span> Optional deductions</h3>
+                <details className="optional-deductions">
+                  <summary>Student loans and pension <span>Open only if these apply to you</span></summary>
                 <div className="field-grid">
                   <Field label="Student loan plan">
                     <select value={studentLoanPlan} onChange={e => setStudentLoanPlan(e.target.value as StudentLoanPlan | "none")}>
@@ -397,6 +399,7 @@ function App() {
                       <div className="input-with-suffix"><input type="number" min="0" max="0.5" step="0.01" value={levyRate} onChange={e => setLevyRate(e.target.value)} /><span>%</span></div>
                     </Field>
                   </div>
+                </details>
                 </details>
               </div>
 
