@@ -1,4 +1,4 @@
-import { percentageOf, type Pence } from "../money";
+import { type Pence } from "../money";
 
 export type HolidayPayWorkerCategory = "irregular-hours" | "part-year" | "regular-hours";
 export type HolidayPayTreatment = "accrue-and-pay-when-taken" | "rolled-up";
@@ -113,8 +113,12 @@ export function estimateHolidayPay(input: HolidayPayInput): HolidayPayResult {
     assertNonNegativeMoney(input.holidayPayHourlyRate, "Holiday pay hourly rate");
   }
 
+  // GOV.UK worked examples first round total pay / 100 to the nearest penny,
+  // then multiply by 12.07 and round the resulting holiday pay to the penny.
+  // workPay is stored in pence, so the first rounded value is also pence;
+  // multiplying that by 12.07 gives the final holiday-pay amount in pence.
   const rolledUpHolidayPayPence = input.treatment === "rolled-up"
-    ? percentageOf(input.workPay, ACCRUAL_RATE_PERCENT)
+    ? Math.round(Math.round(input.workPay / 100) * ACCRUAL_RATE_PERCENT)
     : 0;
   const closingAccruedHolidayHours = input.treatment === "rolled-up"
     ? 0
