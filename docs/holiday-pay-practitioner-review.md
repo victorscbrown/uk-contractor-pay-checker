@@ -85,20 +85,47 @@ Required reviewer output:
 - Supply examples for task-linked commission, regular overtime, status-related allowances, bonuses, expenses and reimbursements.
 - Confirm the correct payroll source figure to use where umbrella payslips separate gross employment pay, holiday pay, employer costs and other deductions.
 
+### HPR-05 — accrual and holiday pay during sickness or statutory family leave
+
+**Desk-review finding (11 December 2026):** the current calculation path is based on hours worked in the current pay period and does not implement the special accrual and payment rules that apply during sickness or statutory family leave. This is a material limitation, not a cosmetic warning. GOV.UK's 2024 reforms guidance describes additional leave accrual during these absences using average hours worked over a 52-week reference period. Acas's rolled-up holiday-pay guidance, updated 22 April 2026, says an eligible worker on sick or statutory leave must continue to receive holiday pay in those pay periods, calculated using the average rolled-up holiday pay paid in the relevant period before the absence started. The current calculator does not calculate either mechanism.
+
+The UI and calculation warnings have been updated to disclose this exclusion. No substitute amount is estimated. The product must not imply that the current-period 12.07% hours-worked calculation covers leave accrued during protected absence.
+
+Sources: [GOV.UK 2024 reforms, section 3.3](https://www.gov.uk/government/publications/simplifying-holiday-entitlement-and-holiday-pay-calculations/holiday-pay-and-entitlement-reforms-from-1-january-2024); [Acas, rolled-up holiday pay when off sick or on statutory leave](https://www.acas.org.uk/irregular-hours-and-part-year-workers/rolled-up-holiday-pay); [Working Time Regulations 1998, regulations 15E and 16A](https://www.legislation.gov.uk/uksi/1998/1833/part/II).
+
+Required reviewer output:
+- Confirm the correct average-hours lookback and accrual treatment during sickness and each relevant category of statutory leave.
+- Confirm the correct holiday-pay payment for workers using rolled-up holiday pay during protected absence, including the relevant-period boundary and shorter employment histories.
+- Provide worked examples for sickness, family leave and a worker whose rolled-up method started less than 52 weeks before the absence.
+
+### HPR-06 — annual-leave recordkeeping from 6 April 2026
+
+**Desk-review finding (11 December 2026):** regulation 16B of the Working Time Regulations 1998, inserted by section 35 of the Employment Rights Act 2025 and in force from 6 April 2026, requires employers to keep records adequate to show compliance with specified annual-leave entitlement and pay duties and to retain them for six years from the date made. Acas's practical guidance identifies records such as leave taken, carry-over, holiday pay, payments in lieu and the components included in holiday pay. The current application has no persistent leave-year ledger or record-retention facility. It must be described as a calculator/estimator, not an employer's statutory recordkeeping solution.
+
+The UI and estimator documentation now disclose the six-year duty and state that employers must retain their own adequate records. This does not make the application compliant with regulation 16B and no recordkeeping feature is claimed.
+
+Sources: [Employment Rights Act 2025, section 35, in force 6 April 2026](https://www.legislation.gov.uk/ukpga/2025/36/section/35/2026-04-06); [Working Time Regulations 1998, regulation 16B](https://www.legislation.gov.uk/uksi/1998/1833/regulation/16B); [Acas, keeping holiday records](https://www.acas.org.uk/checking-holiday-entitlement/keeping-records).
+
+Required reviewer/product output:
+- Confirm which party in the umbrella employment chain is the employer responsible for each record.
+- Define the minimum evidence set for leave entitlement, leave taken, carry-over, holiday-pay amounts and pay components.
+- Keep a six-year retention requirement out of scope for this calculator unless a separate recordkeeping product and privacy/security design are approved.
+
 ## Code-level limitations confirmed
 
 - Enforced week-ending weekday and complete-week date boundary; no independent proof that the submitted payroll data itself covers a complete week.
 - No payroll-item classification or source payslip reconciliation.
 - No persisted 52-week history or leave-year ledger.
 - No automated worker-status determination.
-- No full handling of sickness/family-leave protections, carry-over, enhanced contractual leave, termination or all statutory edge cases.
+- No additional leave accrual during sickness/statutory family leave, and no associated average rolled-up holiday-pay payment during those periods.
+- No carry-over, enhanced contractual leave, termination or all statutory edge cases.
 - No automatic fair-pay calculation when the reference data is absent or insufficient.
-- The calculator is not an employer's statutory holiday-pay or annual-leave recordkeeping system.
+- No persistent annual-leave recordkeeping, six-year retention, or audit trail; the calculator is not an employer's regulation 16B recordkeeping system.
 
 ## Recommended acceptance gate
 
 Do not describe this holiday-pay workflow as independently validated or payroll-grade until:
-1. A UK payroll practitioner signs off HPR-01 to HPR-04 in writing.
+1. A UK payroll practitioner signs off HPR-01 to HPR-06 in writing.
 2. At least three independently calculated fixtures are supplied: ordinary variable-hours history, mixed holiday/work weeks, and a holiday-only week.
 3. Week-boundary and 104-week selection tests match the practitioner's confirmed convention.
 4. Any resulting calculation changes have regression tests and a fresh passing CI run.
@@ -110,3 +137,7 @@ Do not describe this holiday-pay workflow as independently validated or payroll-
 - GOV.UK — Holiday pay and entitlement reforms from 1 January 2024: https://www.gov.uk/government/publications/simplifying-holiday-entitlement-and-holiday-pay-calculations/holiday-pay-and-entitlement-reforms-from-1-january-2024
 - Acas — Calculating holiday pay: https://www.acas.org.uk/checking-holiday-entitlement/calculating-holiday-pay
 - Acas — Holiday pay for irregular-hours and part-year workers: https://www.acas.org.uk/irregular-hours-and-part-year-workers/calculating-holiday-pay
+- Acas — Rolled-up holiday pay during sickness or statutory leave: https://www.acas.org.uk/irregular-hours-and-part-year-workers/rolled-up-holiday-pay
+- Employment Rights Act 2025, section 35: https://www.legislation.gov.uk/ukpga/2025/36/section/35/2026-04-06
+- Working Time Regulations 1998, regulation 16B: https://www.legislation.gov.uk/uksi/1998/1833/regulation/16B
+- Acas — Keeping holiday records: https://www.acas.org.uk/checking-holiday-entitlement/keeping-records
