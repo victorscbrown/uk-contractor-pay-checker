@@ -242,3 +242,10 @@ main { max-width: 1180px; margin: 0 auto; padding: 48px 28px 64px; }
 }
 .calculate-button { background: #087665; }
 .calculate-button:hover { background: #075f53; }
+
+
+/* Ensure result labels and captions meet 4.5:1 contrast on light surfaces. */
+.result-line,
+.result-caption {
+  color: #4b5563;
+}
