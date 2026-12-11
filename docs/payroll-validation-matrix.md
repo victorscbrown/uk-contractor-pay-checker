@@ -56,3 +56,33 @@ This document records reference scenarios used to validate the Phase 1 calculati
 - HMRC, [Collection of student loans from 6 April 2026](https://www.gov.uk/government/publications/payroll-technical-specifications-student-loans/collection-of-student-loans-from-6-april-2026).
 - HMRC, [2026 to 2027 Student and Postgraduate Loan deduction tables](https://www.gov.uk/government/publications/sl3-student-loan-deduction-tables/2026-to-2027-student-and-postgraduate-loan-deduction-tables).
 - The Pensions Regulator, [Earnings thresholds for 2026 to 2027](https://www.thepensionsregulator.gov.uk/employers/new-employers/im-an-employer-who-doesnt-have-to-provide-a-pension-now/declare-your-compliance/ongoing-duties-for-employers/earnings-thresholds).
+
+
+## Historical anonymised umbrella payslip — arithmetic-only fixture
+
+A one-page pay advice document supplied for validation is dated **12 August 2022** (the uploaded filename says August 2026, but the document itself says 2022). It is therefore retained as historical structural evidence only, not as a 2026/27 statutory benchmark.
+
+| Payslip line | Amount |
+|---|---:|
+| Funds received | £2,500.00 |
+| Employer statutory costs (combined; not itemised) | £308.21 |
+| Employer pension | £25.41 |
+| Company margin | £15.00 |
+| Employee gross pay | £2,151.38 |
+| Salary | £1,911.32 |
+| Holiday pay | £240.06 |
+| PAYE tax | £570.40 |
+| Employee NIC | £134.55 |
+| Employee pension | £33.88 |
+| Net pay / bank payment | £1,412.55 |
+
+The document's printed figures reconcile arithmetically:
+
+- £2,500.00 − £308.21 − £25.41 − £15.00 = £2,151.38.
+- £1,911.32 + £240.06 = £2,151.38.
+- £570.40 + £134.55 + £33.88 = £738.83 deductions.
+- £2,151.38 − £738.83 = £1,412.55 net pay.
+
+**Validation boundary:** the source combines employer statutory costs into one figure and does not disclose the employer NI threshold/rate, levy allocation, pension basis, tax code, NI category, pension method, holiday-pay eligibility/treatment, or enough year-to-date payroll context to reproduce the calculations independently. The tax year is 2022/23, whereas the current engine is configured for 2026/27. Consequently, no PAYE, NI, pension, holiday entitlement, or umbrella-cost algorithm is marked as validated by this payslip. The automated fixture test checks only the four arithmetic identities above and the source date.
+
+The salary/holiday split is recorded exactly as printed. It is not evidence that the £240.06 holiday line was calculated using the current 12.07% statutory method; that method was not in force for this 2022 payslip.
