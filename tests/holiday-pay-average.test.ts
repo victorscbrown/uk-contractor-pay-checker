@@ -56,6 +56,19 @@ describe("52-week holiday pay average",()=>{
     const r=calculateHolidayPayAverage({holidayStartDate:"2026-12-05",weekEndingDay:5,weeks:variable});
     expect(r.weeksConsidered).toBe(2); expect(r.averageWeeklyPayPence).toBe(50_000); expect(r.averageHourlyRatePence).toBe(1_429);
   });
+  it("includes a holiday-only paid week in remuneration but counts only hours actually worked",()=>{
+    // 50 variable-hours weeks at £700 / 35h, one at £600 / 30h,
+    // and one holiday-only week paid £700 with zero hours actually worked.
+    const weeks=fridayWeeks(52,70_000,35);
+    weeks[0]={...weeks[0],hoursWorked:0};
+    weeks[1]={...weeks[1],normalRemunerationPence:60_000,hoursWorked:30};
+    const r=calculateHolidayPayAverage({holidayStartDate:"2026-12-05",weekEndingDay:5,weeks});
+    expect(r.weeksConsidered).toBe(52);
+    expect(r.totalNormalRemunerationPence).toBe(3_630_000);
+    expect(r.totalHoursWorked).toBe(1_780);
+    expect(r.averageWeeklyPayPence).toBe(69_808);
+    expect(r.averageHourlyRatePence).toBe(2_039);
+  });
   it("rejects invalid money and invalid week-ending-day values",()=>{
     expect(()=>calculateHolidayPayAverage({holidayStartDate:"2026-12-05",weekEndingDay:5,weeks:[{...fridayWeeks(1)[0],normalRemunerationPence:-1}]})).toThrow(/integer pence/);
     expect(()=>calculateHolidayPayAverage({holidayStartDate:"2026-12-05",weekEndingDay:7,weeks:[]})).toThrow(/integer from 0/);
