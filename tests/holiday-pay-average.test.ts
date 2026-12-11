@@ -39,7 +39,7 @@ describe("52-week holiday pay average",()=>{
   it("defaults to Saturday-ending weeks and anchors 104 weeks to the last complete week",()=>{
     const r=calculateHolidayPayAverage({holidayStartDate:"2026-12-06",weeks:saturdayWeeks(1)});
     expect(r.latestCompleteWeekEndingDate).toBe("2026-12-05");
-    expect(r.earliestAllowedWeekEndingDate).toBe("2024-12-07");
+    expect(r.earliestAllowedWeekEndingDate).toBe("2024-12-14");
     expect(r.weeksConsidered).toBe(1);
   });
   it("uses the previous complete week when holiday starts on the selected week-ending day",()=>{
