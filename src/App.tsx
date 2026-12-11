@@ -8,6 +8,7 @@ import type { PayFrequency, PayeBasis } from "./calculator/payroll/paye-income-t
 import type { StudentLoanPlan } from "./calculator/payroll/student-loans";
 import type { TaxJurisdiction } from "./calculator/tax/income-tax";
 import { calculateHolidayPayAverage, type HolidayPayReferenceWeek } from "./calculator/payroll/holiday-pay-average";
+import { calculateRolledUpHolidayPayPence } from "./calculator/payroll/holiday-pay";
 import { parseHolidayReferenceCsv } from "./calculator/payroll/holiday-reference-csv";
 
 const WEEKS_PER_PERIOD: Record<PayFrequency, number> = {
@@ -176,9 +177,9 @@ function App() {
         if (holidayTreatment === "rolled-up") {
           const gross = assignmentPreview.grossEmploymentPay;
           workPay = Math.floor(gross / 1.1207);
-          while (workPay > 0 && workPay + Math.round(workPay * 0.1207) > gross) workPay--;
-          while (workPay + Math.round(workPay * 0.1207) < gross) workPay++;
-          if (workPay + Math.round(workPay * 0.1207) !== gross) throw new RangeError("This gross amount cannot be reconciled exactly to rolled-up holiday pay. Adjust the assignment inputs slightly.");
+          while (workPay > 0 && workPay + calculateRolledUpHolidayPayPence(workPay) > gross) workPay--;
+          while (workPay + calculateRolledUpHolidayPayPence(workPay) < gross) workPay++;
+          if (workPay + calculateRolledUpHolidayPayPence(workPay) !== gross) throw new RangeError("This gross amount cannot be reconciled exactly to rolled-up holiday pay. Adjust the assignment inputs slightly.");
         } else if (hoursTaken > 0) {
           if (!holidayStartDate) throw new RangeError("Enter the date your holiday starts.");
           const weeks = parseHolidayReferenceCsv(holidayReferenceCsv);
