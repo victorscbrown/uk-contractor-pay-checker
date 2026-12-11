@@ -8,7 +8,7 @@ The 2026/27 estimator calculates employee Class 1 National Insurance for standar
 |---|---:|---:|
 | Weekly | £242 | £967 |
 | Fortnightly | £484 | £1,934 |
-| Four-weekly | £967 | £3,868 |
+| Four-weekly | £967 | £3,867 |
 | Monthly | £1,048 | £4,189 |
 
 Rates: 8% on earnings above the primary threshold up to the upper earnings limit; 2% above the upper earnings limit.

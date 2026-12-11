@@ -25,7 +25,7 @@ This document records reference scenarios used to validate the Phase 1 calculati
 ## Statutory reference points checked
 
 - **Income Tax:** 2026/27 Personal Allowance £12,570; rUK basic/higher/additional rates 20%/40%/45%; Scottish taxable-income bands 19%, 20%, 21%, 42%, 45% and 48%. The Scottish advanced-rate taxable band runs from £62,431 to £125,140, giving a band width of £62,710.
-- **Employee Class 1 NI:** standard category A rates 8% between the Primary Threshold and Upper Earnings Limit, then 2%; 2026/27 monthly thresholds £1,048 and £4,189.
+- **Employee Class 1 NI:** standard category A rates 8% between the Primary Threshold and Upper Earnings Limit, then 2%; 2026/27 weekly thresholds £242 and £967, fortnightly £484 and £1,934, four-weekly £967 and £3,867, monthly £1,048 and £4,189.
 - **Employer Class 1 NI:** standard category A rate 15%; 2026/27 monthly Secondary Threshold £417. The assignment module requires the caller to supply the correct threshold for the pay period.
 - **Student and postgraduate loans:** Plan 1 £26,900, Plan 2 £29,385, Plan 4 £33,795, Plan 5 £25,000, postgraduate £21,000; recovery rates 9% and 6%. The payroll earnings basis is the same gross pay used for employer secondary Class 1 NI.
 - **Workplace pension qualifying earnings:** 2026/27 lower and upper qualifying earnings limits £6,240 and £50,270 annually, with period-specific bands supplied by The Pensions Regulator.

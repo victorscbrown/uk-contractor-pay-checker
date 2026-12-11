@@ -10,7 +10,7 @@ This module adds indicative weekly, fortnightly, four-weekly and monthly PAYE In
 
 ## Calculation method
 
-For cumulative operation, the estimator calculates an indicative tax liability on year-to-date gross pay using the cumulative fraction of annual allowances and bands, then subtracts Income Tax already deducted earlier in the tax year.
+For cumulative operation, the estimator calculates an indicative tax liability on year-to-date gross pay using the cumulative fraction of annual allowances and bands, then subtracts Income Tax already deducted earlier in the tax year. From period 2 onwards, the caller must supply year-to-date tax already paid; the estimator rejects missing history rather than assuming it is zero.
 
 For non-cumulative operation, it applies the relevant fraction of annual allowances and bands to the current pay period only.
 
