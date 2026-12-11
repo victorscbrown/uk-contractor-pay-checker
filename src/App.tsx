@@ -1,0 +1,431 @@
+import { useState, type FormEvent } from "react";
+import { poundsToPence, penceToPounds } from "./calculator/money";
+import { reconcileAssignment } from "./calculator/assignment/reconcile";
+import type { AssignmentCostInput } from "./calculator/assignment/types";
+import { estimateEmployeePension, type PensionTaxReliefMethod } from "./calculator/payroll/employee-pension";
+import { calculateUmbrellaTakeHome, type UmbrellaTakeHomeResult } from "./calculator/payroll/umbrella-take-home";
+import type { PayFrequency, PayeBasis } from "./calculator/payroll/paye-income-tax";
+import type { StudentLoanPlan } from "./calculator/payroll/student-loans";
+import type { TaxJurisdiction } from "./calculator/tax/income-tax";
+
+const WEEKS_PER_PERIOD: Record<PayFrequency, number> = {
+  weekly: 1,
+  fortnightly: 2,
+  "four-weekly": 4,
+  monthly: 52 / 12
+};
+
+const EMPLOYER_NI_THRESHOLDS: Record<PayFrequency, number> = {
+  weekly: 96,
+  fortnightly: 193,
+  "four-weekly": 385,
+  monthly: 417
+};
+
+const TAX_PERIODS: Record<PayFrequency, number> = {
+  weekly: 52,
+  fortnightly: 26,
+  "four-weekly": 13,
+  monthly: 12
+};
+
+function money(valueInPence: number): string {
+  return new Intl.NumberFormat("en-GB", {
+    style: "currency",
+    currency: "GBP",
+    maximumFractionDigits: 2
+  }).format(penceToPounds(valueInPence));
+}
+
+function numberFrom(value: string, label: string, min = 0, max = Number.POSITIVE_INFINITY): number {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed < min || parsed > max) {
+    throw new RangeError(`${label} must be between ${min} and ${max === Number.POSITIVE_INFINITY ? "a valid amount" : max}.`);
+  }
+  return parsed;
+}
+
+function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <label className="field">
+      <span className="field-label">{label}</span>
+      {children}
+      {hint ? <span className="field-hint">{hint}</span> : null}
+    </label>
+  );
+}
+
+function App() {
+  const [dayRate, setDayRate] = useState("400");
+  const [daysPerWeek, setDaysPerWeek] = useState("5");
+  const [umbrellaMarginPerWeek, setUmbrellaMarginPerWeek] = useState("20");
+  const [frequency, setFrequency] = useState<PayFrequency>("monthly");
+  const [jurisdiction, setJurisdiction] = useState<TaxJurisdiction>("england");
+  const [taxCode, setTaxCode] = useState("1257L");
+  const [payeBasis, setPayeBasis] = useState<PayeBasis>("non-cumulative");
+  const [periodNumber, setPeriodNumber] = useState("1");
+  const [grossPayToDate, setGrossPayToDate] = useState("");
+  const [taxPaidToDate, setTaxPaidToDate] = useState("");
+  const [pensionGrossToDate, setPensionGrossToDate] = useState("");
+  const [studentLoanPlan, setStudentLoanPlan] = useState<StudentLoanPlan | "none">("none");
+  const [postgraduateLoan, setPostgraduateLoan] = useState(false);
+  const [pensionEnabled, setPensionEnabled] = useState(false);
+  const [employeePensionRate, setEmployeePensionRate] = useState("5");
+  const [pensionMethod, setPensionMethod] = useState<PensionTaxReliefMethod>("relief-at-source");
+  const [employerPensionRate, setEmployerPensionRate] = useState("0");
+  const [levyRate, setLevyRate] = useState("0");
+  const [result, setResult] = useState<UmbrellaTakeHomeResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  function calculate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+    try {
+      const rate = numberFrom(dayRate, "Day rate", 0.01);
+      const days = numberFrom(daysPerWeek, "Days worked per week", 0.1, 7);
+      const weeklyMargin = numberFrom(umbrellaMarginPerWeek, "Umbrella margin per week");
+      const employerPension = numberFrom(employerPensionRate, "Employer pension rate", 0, 100);
+      const levy = numberFrom(levyRate, "Apprenticeship Levy allocation", 0, 0.5);
+      const employeeRate = numberFrom(employeePensionRate, "Employee pension rate", 0, 100);
+      const period = numberFrom(periodNumber, "Pay period number", 1, TAX_PERIODS[frequency]);
+      if (!Number.isInteger(period)) throw new RangeError("Pay period number must be a whole number.");
+
+      const weeks = WEEKS_PER_PERIOD[frequency];
+      const assignmentInput: AssignmentCostInput = {
+        assignmentIncome: poundsToPence(rate * days * weeks),
+        umbrellaMargin: poundsToPence(weeklyMargin * weeks),
+        employerNiThreshold: poundsToPence(EMPLOYER_NI_THRESHOLDS[frequency]),
+        employerNiRate: 15,
+        apprenticeshipLevyRate: levy,
+        employerPensionRate: employerPension
+      };
+      const assignmentPreview = reconcileAssignment(assignmentInput);
+      const payroll: {
+        frequency: PayFrequency;
+        periodNumber: number;
+        jurisdiction: TaxJurisdiction;
+        taxCode: string;
+        payeBasis: PayeBasis;
+        grossPayToDate?: number;
+        taxPaidToDate?: number;
+        pensionGrossContributionToDate?: number;
+        studentLoanPlan?: StudentLoanPlan;
+        postgraduateLoan?: boolean;
+        pension?: { employeeRatePercent: number; taxReliefMethod: PensionTaxReliefMethod };
+      } = {
+        frequency,
+        periodNumber: period,
+        jurisdiction,
+        taxCode: taxCode.trim(),
+        payeBasis
+      };
+
+      if (studentLoanPlan !== "none") payroll.studentLoanPlan = studentLoanPlan;
+      if (postgraduateLoan) payroll.postgraduateLoan = true;
+      if (pensionEnabled) {
+        payroll.pension = {
+          employeeRatePercent: employeeRate,
+          taxReliefMethod: pensionMethod
+        };
+      }
+
+      if (payeBasis === "cumulative") {
+        if (period === 1) {
+          payroll.grossPayToDate = assignmentPreview.grossEmploymentPay;
+          payroll.taxPaidToDate = 0;
+          if (pensionEnabled && pensionMethod === "net-pay") {
+            const previewPension = estimateEmployeePension({
+              pensionablePay: assignmentPreview.grossEmploymentPay,
+              frequency,
+              employeeRatePercent: employeeRate,
+              employerRatePercent: 0,
+              taxReliefMethod: pensionMethod
+            });
+            payroll.pensionGrossContributionToDate = previewPension.grossEmployeeContribution;
+          }
+        } else {
+          payroll.grossPayToDate = poundsToPence(numberFrom(grossPayToDate, "Gross employment pay to date", 0.01));
+          payroll.taxPaidToDate = poundsToPence(numberFrom(taxPaidToDate, "Income Tax already paid", 0));
+          if (pensionEnabled && pensionMethod === "net-pay") {
+            payroll.pensionGrossContributionToDate = poundsToPence(numberFrom(pensionGrossToDate, "Gross pension contributions to date", 0));
+          }
+        }
+      }
+
+      setResult(calculateUmbrellaTakeHome({ assignment: assignmentInput, payroll }));
+    } catch (cause) {
+      setResult(null);
+      setError(cause instanceof Error ? cause.message : "The estimate could not be calculated. Check the inputs and try again.");
+    }
+  }
+
+  const periodLabel = frequency === "monthly" ? "month" : frequency === "weekly" ? "week" : frequency === "fortnightly" ? "fortnight" : "4-week period";
+  const pensionGross = result?.pension?.grossEmployeeContribution ?? 0;
+  const pensionRelief = result?.pension?.basicRateTaxRelief ?? 0;
+  const studentLoan = result?.studentLoans.studentLoan?.deduction ?? 0;
+  const postgraduate = result?.studentLoans.postgraduateLoan?.deduction ?? 0;
+
+  return (
+    <div className="site-shell">
+      <header className="topbar">
+        <a className="brand" href="/" aria-label="UK Contractor Pay Checker home">
+          <span className="brand-mark">CP</span>
+          <span className="brand-name">UK Contractor <strong>Pay Checker</strong></span>
+        </a>
+        <span className="tax-year-pill">2026/27 tax year</span>
+      </header>
+
+      <main>
+        <section className="hero">
+          <div className="hero-copy">
+            <span className="eyebrow"><span className="eyebrow-dot" /> UK UMBRELLA PAYE ESTIMATOR</span>
+            <h1>Know your take-home before you accept the contract.</h1>
+            <p>See how your day rate translates into estimated take-home pay after umbrella costs, Income Tax, National Insurance and common deductions.</p>
+            <div className="trust-points">
+              <span><i>✓</i> No sign-up</span>
+              <span><i>✓</i> Calculated in your browser</span>
+              <span><i>✓</i> Transparent assumptions</span>
+            </div>
+          </div>
+          <div className="hero-aside">
+            <div className="aside-icon">£</div>
+            <div>
+              <strong>Your rate is not your salary.</strong>
+              <p>We separate the umbrella assignment costs from your gross employment pay, then calculate employee deductions.</p>
+            </div>
+          </div>
+        </section>
+
+        <div className="workspace">
+          <section className="calculator-panel" aria-labelledby="calculator-title">
+            <div className="panel-heading">
+              <div>
+                <span className="section-kicker">YOUR CONTRACT</span>
+                <h2 id="calculator-title">Build your estimate</h2>
+                <p>Enter the details from your contract and umbrella quote.</p>
+              </div>
+              <span className="step-indicator">01 / 03</span>
+            </div>
+
+            <form onSubmit={calculate}>
+              <div className="form-section">
+                <h3><span className="number-chip">1</span> Contract and umbrella costs</h3>
+                <div className="field-grid">
+                  <Field label="Contract day rate" hint="Before VAT. Enter the rate paid to the umbrella, not your take-home rate.">
+                    <div className="input-with-prefix"><span>£</span><input inputMode="decimal" type="number" min="0.01" step="0.01" value={dayRate} onChange={e => setDayRate(e.target.value)} required /></div>
+                  </Field>
+                  <Field label="Days worked per week" hint="Used to estimate an average pay period.">
+                    <input inputMode="decimal" type="number" min="0.1" max="7" step="0.1" value={daysPerWeek} onChange={e => setDaysPerWeek(e.target.value)} required />
+                  </Field>
+                  <Field label="Pay frequency">
+                    <select value={frequency} onChange={e => setFrequency(e.target.value as PayFrequency)}>
+                      <option value="weekly">Weekly</option>
+                      <option value="fortnightly">Fortnightly</option>
+                      <option value="four-weekly">Every four weeks</option>
+                      <option value="monthly">Monthly</option>
+                    </select>
+                  </Field>
+                  <Field label="Umbrella margin per week" hint="Use the fee quoted by your umbrella company. It is converted to your pay period.">
+                    <div className="input-with-prefix"><span>£</span><input inputMode="decimal" type="number" min="0" step="0.01" value={umbrellaMarginPerWeek} onChange={e => setUmbrellaMarginPerWeek(e.target.value)} required /></div>
+                  </Field>
+                </div>
+                <div className="calculation-note">
+                  <span className="note-symbol">i</span>
+                  <span>For monthly pay, the estimate uses an average 52 ÷ 12 weeks. Actual invoice values can vary with the number of billable days in each period.</span>
+                </div>
+              </div>
+
+              <div className="form-section">
+                <h3><span className="number-chip">2</span> Your tax and payroll details</h3>
+                <div className="field-grid">
+                  <Field label="Tax jurisdiction">
+                    <select value={jurisdiction} onChange={e => setJurisdiction(e.target.value as TaxJurisdiction)}>
+                      <option value="england">England</option>
+                      <option value="wales">Wales</option>
+                      <option value="scotland">Scotland</option>
+                      <option value="northern-ireland">Northern Ireland</option>
+                    </select>
+                  </Field>
+                  <Field label="Tax code" hint="For example 1257L. Select Scotland above for Scottish rates.">
+                    <input autoCapitalize="characters" value={taxCode} onChange={e => setTaxCode(e.target.value)} required />
+                  </Field>
+                  <Field label="PAYE calculation basis">
+                    <select value={payeBasis} onChange={e => setPayeBasis(e.target.value as PayeBasis)}>
+                      <option value="non-cumulative">Non-cumulative (Week 1 / Month 1)</option>
+                      <option value="cumulative">Cumulative (year to date)</option>
+                    </select>
+                  </Field>
+                  {payeBasis === "cumulative" ? (
+                    <Field label="Pay period number" hint={`1 to ${TAX_PERIODS[frequency]} for the selected frequency.`}>
+                      <input type="number" min="1" max={TAX_PERIODS[frequency]} step="1" value={periodNumber} onChange={e => setPeriodNumber(e.target.value)} required />
+                    </Field>
+                  ) : null}
+                </div>
+
+                {payeBasis === "cumulative" && Number(periodNumber) > 1 ? (
+                  <div className="subsection">
+                    <h4>Year-to-date payroll figures</h4>
+                    <p>Use your latest payslip. Gross pay includes this pay period; tax paid is the amount deducted before this payday.</p>
+                    <div className="field-grid">
+                      <Field label="Gross employment pay to date">
+                        <div className="input-with-prefix"><span>£</span><input type="number" min="0.01" step="0.01" value={grossPayToDate} onChange={e => setGrossPayToDate(e.target.value)} required /></div>
+                      </Field>
+                      <Field label="Income Tax already paid">
+                        <div className="input-with-prefix"><span>£</span><input type="number" min="0" step="0.01" value={taxPaidToDate} onChange={e => setTaxPaidToDate(e.target.value)} required /></div>
+                      </Field>
+                      {pensionEnabled && pensionMethod === "net-pay" ? (
+                        <Field label="Gross net-pay pension contributions to date" hint="Include this pay period's gross contribution.">
+                          <div className="input-with-prefix"><span>£</span><input type="number" min="0" step="0.01" value={pensionGrossToDate} onChange={e => setPensionGrossToDate(e.target.value)} required /></div>
+                        </Field>
+                      ) : null}
+                    </div>
+                  </div>
+                ) : payeBasis === "cumulative" ? (
+                  <p className="inline-guidance">For period 1, the calculator assumes no earlier pay or tax in this employment.</p>
+                ) : null}
+              </div>
+
+              <div className="form-section">
+                <h3><span className="number-chip">3</span> Optional deductions</h3>
+                <div className="field-grid">
+                  <Field label="Student loan plan">
+                    <select value={studentLoanPlan} onChange={e => setStudentLoanPlan(e.target.value as StudentLoanPlan | "none")}>
+                      <option value="none">No student loan</option>
+                      <option value="plan-1">Plan 1</option>
+                      <option value="plan-2">Plan 2</option>
+                      <option value="plan-4">Plan 4 (Scotland)</option>
+                      <option value="plan-5">Plan 5</option>
+                    </select>
+                  </Field>
+                  <Field label="Postgraduate loan">
+                    <select value={postgraduateLoan ? "yes" : "no"} onChange={e => setPostgraduateLoan(e.target.value === "yes")}>
+                      <option value="no">No</option>
+                      <option value="yes">Yes</option>
+                    </select>
+                  </Field>
+                </div>
+
+                <div className="toggle-row">
+                  <div>
+                    <strong>Include an employee pension contribution</strong>
+                    <span>Uses the statutory qualifying-earnings band as an illustration.</span>
+                  </div>
+                  <label className="switch">
+                    <input type="checkbox" checked={pensionEnabled} onChange={e => setPensionEnabled(e.target.checked)} />
+                    <span className="switch-track" />
+                  </label>
+                </div>
+
+                {pensionEnabled ? (
+                  <div className="field-grid compact-grid">
+                    <Field label="Employee contribution">
+                      <div className="input-with-suffix"><input type="number" min="0" max="100" step="0.1" value={employeePensionRate} onChange={e => setEmployeePensionRate(e.target.value)} /><span>%</span></div>
+                    </Field>
+                    <Field label="Pension tax treatment">
+                      <select value={pensionMethod} onChange={e => setPensionMethod(e.target.value as PensionTaxReliefMethod)}>
+                        <option value="relief-at-source">Relief at source</option>
+                        <option value="net-pay">Net pay</option>
+                      </select>
+                    </Field>
+                  </div>
+                ) : null}
+
+                <details className="advanced-options">
+                  <summary>Advanced employer cost assumptions</summary>
+                  <div className="field-grid compact-grid">
+                    <Field label="Employer pension cost (% of gross)" hint="Only enter this if your umbrella confirms it is funded from the assignment rate.">
+                      <div className="input-with-suffix"><input type="number" min="0" max="100" step="0.1" value={employerPensionRate} onChange={e => setEmployerPensionRate(e.target.value)} /><span>%</span></div>
+                    </Field>
+                    <Field label="Apprenticeship Levy allocation" hint="Leave at 0 unless your umbrella confirms an allocation. Maximum statutory rate is 0.5%.">
+                      <div className="input-with-suffix"><input type="number" min="0" max="0.5" step="0.01" value={levyRate} onChange={e => setLevyRate(e.target.value)} /><span>%</span></div>
+                    </Field>
+                  </div>
+                </details>
+              </div>
+
+              <div className="holiday-notice">
+                <strong>Holiday pay is not yet included in this screen.</strong>
+                <span>If holiday pay is being paid or rolled up in this period, the estimate may not match your umbrella payslip. Holiday entitlement and payment timing are being validated separately.</span>
+              </div>
+
+              {error ? <div className="error-message" role="alert">{error}</div> : null}
+              <button className="calculate-button" type="submit">Calculate my take-home <span>→</span></button>
+              <p className="privacy-note">Your inputs are processed locally in this browser. This page does not send or store your financial inputs.</p>
+            </form>
+          </section>
+
+          <aside className="results-column" aria-live="polite">
+            <section className={`result-panel ${result ? "has-result" : ""}`}>
+              <div className="result-topline">
+                <span className="section-kicker">YOUR ESTIMATE</span>
+                <span className="estimate-tag">Illustrative</span>
+              </div>
+              {result ? (
+                <>
+                  <p className="result-caption">Estimated take-home per {periodLabel}</p>
+                  <div className="net-figure">{money(result.netTakeHomePay)}</div>
+                  <p className="result-subtitle">After estimated employee deductions</p>
+                  <div className="result-divider" />
+                  <div className="result-line"><span>Gross employment pay</span><strong>{money(result.grossEmploymentPay)}</strong></div>
+                  <div className="result-line"><span>Income Tax</span><strong>{money(result.paye.estimatedTaxThisPeriod)}</strong></div>
+                  <div className="result-line"><span>Employee National Insurance</span><strong>{money(result.employeeNi.employeeNi)}</strong></div>
+                  <div className="result-line"><span>Employee pension from pay</span><strong>{money(result.employeePensionPayrollDeduction)}</strong></div>
+                  <div className="result-line"><span>Student loan</span><strong>{money(studentLoan)}</strong></div>
+                  <div className="result-line"><span>Postgraduate loan</span><strong>{money(postgraduate)}</strong></div>
+                  <div className="result-total"><span>Estimated take-home</span><strong>{money(result.netTakeHomePay)}</strong></div>
+                  <div className="result-divider" />
+                  <h3 className="mini-heading">How your assignment rate is used</h3>
+                  <div className="result-line"><span>Assignment income</span><strong>{money(result.assignment.assignmentIncome)}</strong></div>
+                  <div className="result-line"><span>Umbrella margin</span><strong>−{money(result.employerCosts.umbrellaMargin)}</strong></div>
+                  <div className="result-line"><span>Employer National Insurance</span><strong>−{money(result.employerCosts.employerNationalInsurance)}</strong></div>
+                  <div className="result-line"><span>Apprenticeship Levy allocation</span><strong>−{money(result.employerCosts.apprenticeshipLevy)}</strong></div>
+                  <div className="result-line"><span>Employer pension cost</span><strong>−{money(result.employerCosts.employerPension)}</strong></div>
+                  <div className="gross-callout"><span>Gross taxable employment pay</span><strong>{money(result.grossEmploymentPay)}</strong></div>
+                  {result.pension ? (
+                    <div className="pension-note">
+                      <span>Gross employee pension contribution: <strong>{money(pensionGross)}</strong></span>
+                      {pensionRelief > 0 ? <span>Basic-rate relief added to pension: <strong>{money(pensionRelief)}</strong></span> : null}
+                    </div>
+                  ) : null}
+                  <p className="result-footnote">The assignment-rate breakdown is before employee deductions. Employer costs are not deducted again from gross employment pay.</p>
+                </>
+              ) : (
+                <div className="empty-result">
+                  <div className="empty-icon">£</div>
+                  <h3>Your take-home estimate will appear here.</h3>
+                  <p>Complete the contract details and calculate to see your estimated pay breakdown.</p>
+                  <div className="empty-checks">
+                    <span>01 <b>Assignment income</b></span>
+                    <span>02 <b>Employer-side costs</b></span>
+                    <span>03 <b>Employee deductions</b></span>
+                  </div>
+                </div>
+              )}
+            </section>
+            {result ? (
+              <section className="assumptions-panel">
+                <h3>Important assumptions</h3>
+                <ul>
+                  {Array.from(new Set(result.warnings)).map(warning => <li key={warning}>{warning}</li>)}
+                </ul>
+                {result.pension ? <p>Employee pension: gross contribution {money(pensionGross)}; payroll deduction {money(result.employeePensionPayrollDeduction)}.</p> : null}
+              </section>
+            ) : (
+              <div className="side-note">
+                <span className="side-note-icon">i</span>
+                <div><strong>Estimate, not a payslip</strong><p>Actual take-home depends on your tax code, payroll history, umbrella's scheme and any deductions not included here.</p></div>
+              </div>
+            )}
+          </aside>
+        </div>
+      </main>
+
+      <footer className="footer">
+        <span>UK Contractor Pay Checker</span>
+        <span>2026/27 umbrella PAYE estimate · Not financial, tax or legal advice</span>
+      </footer>
+    </div>
+  );
+}
+
+export default App;

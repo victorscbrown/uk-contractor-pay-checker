@@ -28,9 +28,11 @@ Employer-side costs must not be presented as deductions from employee gross pay.
 - Unit, integration and browser-level regression tests.
 - Static-first deployment; hosting provider to be selected after a deployment proof of concept.
 
-## Phase 1 status
+## Current development status
 
-The `phase-1-calculation-foundation` branch contains the initial calculation modules, tax-rule baseline, documentation, regression tests and a GitHub Actions workflow. The current implementation covers assignment reconciliation and annualised 2026/27 Income Tax and category A National Insurance estimates only.
+The `phase-1-calculation-foundation` branch contains the 2026/27 calculation engine, integrated umbrella take-home pipeline, pay-period PAYE, category A employee NI, student and postgraduate loans, employee pension estimates, holiday-pay components, regression tests and a first responsive React interface.
 
-It is **not yet a complete umbrella payslip calculator**. Pay-period PAYE, tax codes, student loans, employee pension deductions, holiday pay and independent payroll validation remain outstanding. See `docs/calculation-methodology.md` and `docs/assumptions-and-limitations.md`.
+The interface currently estimates day-rate contracts using average pay periods. It does not yet expose the full holiday-pay workflow and is not ready for public launch. PAYE and pension outputs remain indicative; specialist payroll review and comparison against HMRC Basic PAYE Tools / recognised payroll software are still required.
+
+See `docs/payroll-validation-matrix.md`, `docs/umbrella-take-home-pipeline.md` and `docs/assumptions-and-limitations.md` for current coverage and limitations.
 
