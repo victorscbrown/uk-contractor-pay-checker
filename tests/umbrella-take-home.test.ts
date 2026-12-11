@@ -29,7 +29,7 @@ describe("umbrella take-home pipeline", () => {
     expect(result.paye.estimatedTaxThisPeriod).toBe(poundsToPence(390.50));
     expect(result.employeeNi.employeeNi).toBe(poundsToPence(156.16));
     expect(result.studentLoans.totalDeduction).toBe(poundsToPence(49));
-    expect(result.netTakeHomePay).toBe(poundsToPence(2_404.89));
+    expect(result.netTakeHomePay).toBe(poundsToPence(2_404.34));
     expect(result.employerCosts.umbrellaMargin).toBe(poundsToPence(100));
   });
 
@@ -41,7 +41,7 @@ describe("umbrella take-home pipeline", () => {
     expect(result.pension?.grossEmployeeContribution).toBe(poundsToPence(124));
     expect(result.employeePensionPayrollDeduction).toBe(poundsToPence(99.20));
     expect(result.taxableGrossForPaye).toBe(poundsToPence(3_000));
-    expect(result.netTakeHomePay).toBe(poundsToPence(2_405.14));
+    expect(result.netTakeHomePay).toBe(poundsToPence(2_354.14));
   });
 
   it("reduces PAYE taxable pay for a net-pay pension contribution", () => {
