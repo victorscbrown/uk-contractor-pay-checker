@@ -110,4 +110,26 @@ describe("2026/27 student and postgraduate loan deductions", () => {
       niableEarnings: poundsToPence(3_000), frequency: "monthly", studentLoanPlan: "plan-3" as never
     })).toThrow(/Unsupported student loan plan/);
   });
+
+  it("matches HMRC's published weekly Plan 1 worked example", () => {
+    const result = estimateStudentLoanDeductions({
+      niableEarnings: poundsToPence(565),
+      frequency: "weekly",
+      studentLoanPlan: "plan-1"
+    });
+    // (£565 - £517.30) × 9% = £4.293; HMRC rounds down to £4.
+    expect(result.studentLoan?.threshold).toBe(poundsToPence(517.30));
+    expect(result.studentLoan?.deduction).toBe(poundsToPence(4));
+  });
+
+  it("matches HMRC's published monthly postgraduate-loan worked example", () => {
+    const result = estimateStudentLoanDeductions({
+      niableEarnings: poundsToPence(2_083),
+      frequency: "monthly",
+      postgraduateLoan: true
+    });
+    // (£2,083 - £1,750) × 6% = £19.98; HMRC rounds down to £19.
+    expect(result.postgraduateLoan?.threshold).toBe(poundsToPence(1_750));
+    expect(result.postgraduateLoan?.deduction).toBe(poundsToPence(19));
+  });
 });

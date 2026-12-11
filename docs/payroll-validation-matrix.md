@@ -17,6 +17,8 @@ This document records reference scenarios used to validate the Phase 1 calculati
 | Employee NI | Monthly £3,000, category A | £156.16 employee NI | Period NI tests |
 | Student loan | Monthly £3,000, Plan 2 | £49 deduction after whole-pound rounding | Student-loan tests |
 | Postgraduate loan | Monthly £3,000 | £75 deduction after whole-pound rounding | Student-loan tests |
+| Student loan — HMRC worked example | Weekly £565, Plan 1 | £4 deduction (HMRC published example) | Student-loan regression test |
+| Postgraduate loan — HMRC worked example | Monthly £2,083 | £19 deduction (HMRC published example) | Student-loan regression test |
 | Combined loans | Monthly £3,000, Plan 2 plus postgraduate | £124 total | Student-loan tests |
 | Pension — relief at source | Monthly £3,000, 5% of £2,480 qualifying earnings | £124 gross contribution; £99.20 payroll deduction; £24.80 basic-rate relief | Pension tests |
 | Pension — net pay | Same qualifying earnings and 5% employee rate | £124 gross contribution deducted before PAYE taxable pay is calculated | Pension and pipeline tests |
@@ -43,7 +45,11 @@ This document records reference scenarios used to validate the Phase 1 calculati
 
 ## Independent reference checks added
 
-The holiday-pay regression suite now includes two worked examples published by GOV.UK:
+The regression suite now includes worked examples published by GOV.UK:
+- Student Loan Plan 1: weekly earnings of £565 produce a £4 deduction after 9% calculation and whole-pound rounding.
+- Postgraduate Loan: monthly earnings of £2,083 produce a £19 deduction after 6% calculation and whole-pound rounding.
+
+The holiday-pay regression suite also includes:
 - 68 hours worked × 12.07% = 8.2076 hours, rounded to 8 hours.
 - £1,000 total pay × 12.07% = £120.70 rolled-up holiday pay.
 
