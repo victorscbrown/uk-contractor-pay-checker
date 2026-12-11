@@ -83,6 +83,10 @@ export function estimateHolidayPay(input: HolidayPayInput): HolidayPayResult {
   assertNonNegativeMoney(input.workPay, "Work pay");
   assertNonNegativeMoney(input.currentHourlyRate, "Current hourly rate");
 
+  if (input.treatment === "rolled-up" && (input.holidayHoursTaken ?? 0) > 0) {
+    throw new RangeError("Holiday pay for leave must not be paid separately when rolled-up holiday pay is selected");
+  }
+
   const openingAccruedHolidayHours = input.openingAccruedHolidayHours ?? 0;
   const holidayHoursTaken = input.holidayHoursTaken ?? 0;
   assertNonNegativeNumber(openingAccruedHolidayHours, "Opening accrued holiday hours");
