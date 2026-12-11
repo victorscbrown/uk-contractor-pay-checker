@@ -6,7 +6,7 @@ The holiday foundation separates (1) statutory leave accrual, (2) the 52-week ho
 ## Statutory entitlement
 For leave years beginning on or after 1 April 2024, qualifying irregular-hours and part-year workers accrue statutory holiday at 12.07% of hours worked in each pay period. Accrual is rounded to the nearest whole hour: below 30 minutes down; 30 minutes or more up.
 
-The statutory minimum is 5.6 weeks, subject to a maximum of 28 days. The ledger therefore requires the caller to supply the 5.6-week cap converted into hours for the worker's contractual working pattern. It tracks available hours separately from total accrued entitlement: leave taken reduces the available balance but does not erase prior accrual. The cap is not inferred from an assumed five-day week.
+The statutory minimum is 5.6 weeks, subject to a maximum of 28 days. The separate `holiday-entitlement.ts` helper can cap accrual when the caller supplies the 5.6-week maximum converted into hours for the worker's contractual working pattern. However, the current calculator UI and umbrella payroll integration use the period-level `holiday-pay.ts` estimate and do not pass that cap or a separate total-accrued balance. The displayed period accrual and closing balance are therefore pre-cap estimates, not a complete statutory leave-year ledger. The cap is not inferred from an assumed five-day week.
 
 The module does not decide whether the worker legally meets the irregular-hours or part-year definition. An umbrella or agency worker is not automatically in either category.
 
