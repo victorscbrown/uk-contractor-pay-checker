@@ -85,6 +85,12 @@ main { max-width: 1180px; margin: 0 auto; padding: 48px 28px 64px; }
 .compact-grid { margin-top: 15px; }
 .advanced-options { margin-top: 17px; }
 .advanced-options summary { color: #4d5c73; font-size: 11px; font-weight: 750; cursor: pointer; }
+.optional-deductions { margin-top: 2px; padding: 13px 14px; border: 1px solid #e7edf2; border-radius: 10px; background: #fbfcfe; }
+.optional-deductions summary { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; min-height: 24px; color: #35435c; font-size: 12px; font-weight: 750; cursor: pointer; }
+.optional-deductions summary span { color: #59677d; font-size: 11px; font-weight: 500; }
+.optional-deductions[open] summary { margin-bottom: 14px; }
+.optional-deductions .toggle-row { margin-top: 15px; }
+.optional-deductions .advanced-options { margin-top: 16px; }
 .advanced-options .field-grid { margin-top: 15px; }
 .holiday-notice { display: flex; flex-direction: column; gap: 5px; margin: 20px 0 16px; padding: 13px 14px; border-left: 3px solid #d8a54c; border-radius: 6px; background: #fff9ee; }
 .holiday-notice strong { color: #75531f; font-size: 11px; }
