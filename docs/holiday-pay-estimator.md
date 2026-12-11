@@ -11,7 +11,7 @@ The statutory minimum is 5.6 weeks, subject to a maximum of 28 days. The ledger 
 The module does not decide whether the worker legally meets the irregular-hours or part-year definition. An umbrella or agency worker is not automatically in either category.
 
 ## 52-week holiday-pay reference period
-For qualifying irregular-hours and part-year workers, the calculation selects up to 52 eligible paid weeks before the first day of holiday, looking back no more than 104 weeks. The supplied records must represent complete pay weeks, using the worker's actual pay-week convention; the code validates that dates precede the holiday and fall within the 104-week window, but it does not independently verify that a row is a complete week. It excludes weeks marked ineligible (for example, weeks requiring replacement because of no pay, sickness or statutory leave), and weeks with no remuneration. It uses fewer than 52 weeks if that is all that is available.
+For qualifying irregular-hours and part-year workers, the calculation selects up to 52 eligible paid weeks before the first day of holiday, looking back no more than 104 weeks. The supplied records must represent complete pay weeks, using the worker's actual pay-week convention. The interface asks the user to select the week-ending weekday (Saturday by default), and the code validates that every supplied date uses that weekday. It anchors the reference window to the last complete pay week before the first day of holiday, then permits the 104 complete weeks ending on or before that boundary. This date check cannot independently prove that a CSV row contains a complete and accurate payroll week. It excludes weeks marked ineligible (for example, weeks requiring replacement because of no pay, sickness or statutory leave), and weeks with no remuneration. It uses fewer than 52 weeks if that is all that is available.
 
 It returns average weekly remuneration and an average hourly rate (total remuneration divided by total hours in selected weeks). The hourly rate is unavailable where the selected weeks contain no hours. If no eligible paid weeks exist, a fair-pay assessment is required rather than assuming zero pay.
 
@@ -20,7 +20,7 @@ The caller must provide correctly classified weekly payroll data. For irregular-
 ## Integration requirements
 - Maintain the entitlement ledger by leave year; do not infer opening balances from one pay-period calculation.
 - Derive the 5.6-week cap in hours from the worker's actual contractual pattern and review if it changes.
-- Supply complete weekly payroll records and the correct pay-week convention (normally Sunday to Saturday unless the worker's pay week is calculated differently).
+- Supply complete weekly payroll records and select the correct pay-week ending weekday (Saturday is the default for a Sunday-to-Saturday week; choose another day only where that reflects the worker's actual payroll week).
 - Holiday pay becomes taxable gross when paid. Accrued entitlement is not an employee deduction or umbrella margin.
 - Do not combine rolled-up pay with a second payment for the same entitlement.
 - Rolled-up pay follows the GOV.UK worked-example sequence: round total pay divided by 100 to the nearest penny, multiply by 12.07, then round the holiday-pay amount to the nearest penny.
