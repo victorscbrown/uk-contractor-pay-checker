@@ -21,7 +21,8 @@ test("holiday accrual can be included in the take-home estimate", async ({ page 
   await page.goto("/");
   await page.getByLabel(/Contract day rate/).fill("500");
   await page.getByLabel(/Umbrella margin per week/).fill("20");
-  await page.getByRole("checkbox", { name: "Include statutory holiday-pay treatment" }).check();
+  await page.locator(".holiday-section .switch-track").click();
+  await expect(page.getByRole("checkbox", { name: "Include statutory holiday-pay treatment" })).toBeChecked();
   await page.getByLabel("Current hourly rate").fill("25");
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
 
