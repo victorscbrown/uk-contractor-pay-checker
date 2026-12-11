@@ -21,6 +21,11 @@ describe("2026/27 holiday pay estimator", () => {
     expect(result.holidayPayCashThisPeriodPence).toBe(0);
   });
 
+  it("matches the GOV.UK 68-hour statutory accrual example", () => {
+    const result = estimateHolidayPay({ ...base, hoursWorked: 68 });
+    expect(result.accruedHolidayHoursThisPeriod).toBe(8);
+  });
+
   it("rounds accrued hours down below 30 minutes and up at 30 minutes", () => {
     expect(estimateHolidayPay({ ...base, hoursWorked: 4 }).accruedHolidayHoursThisPeriod).toBe(0);
     expect(estimateHolidayPay({ ...base, hoursWorked: 5 }).accruedHolidayHoursThisPeriod).toBe(1);
@@ -37,6 +42,13 @@ describe("2026/27 holiday pay estimator", () => {
     expect(result.closingAccruedHolidayHours).toBe(24);
     expect(result.holidayPayForLeavePence).toBe(poundsToPence(240));
     expect(result.additionalTaxableGrossPayPence).toBe(poundsToPence(240));
+  });
+
+  it("matches the GOV.UK £1,000 rolled-up holiday-pay example", () => {
+    const result = estimateHolidayPay({
+      ...base, treatment: "rolled-up", workPay: poundsToPence(1_000)
+    });
+    expect(result.rolledUpHolidayPayPence).toBe(poundsToPence(120.70));
   });
 
   it("calculates rolled-up holiday pay at 12.07% of period work pay", () => {

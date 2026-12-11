@@ -20,7 +20,7 @@ This document records reference scenarios used to validate the Phase 1 calculati
 | Combined loans | Monthly £3,000, Plan 2 plus postgraduate | £124 total | Student-loan tests |
 | Pension — relief at source | Monthly £3,000, 5% of £2,480 qualifying earnings | £124 gross contribution; £99.20 payroll deduction; £24.80 basic-rate relief | Pension tests |
 | Pension — net pay | Same qualifying earnings and 5% employee rate | £124 gross contribution deducted before PAYE taxable pay is calculated | Pension and pipeline tests |
-| Rolled-up holiday | £1,000 work pay at 12.07% | £120.70 holiday pay; £1,120.70 total gross component | Holiday integration tests |
+| Rolled-up holiday | £1,000 work pay at 12.07% | £120.70 holiday pay; £1,120.70 total gross component | Holiday estimator and integration tests; matches GOV.UK example |\n| Holiday accrual | 68 hours worked × 12.07% | 8.2076 hours, rounded to 8 hours | Holiday estimator test; matches GOV.UK example |
 
 ## Statutory reference points checked
 
@@ -40,6 +40,20 @@ This document records reference scenarios used to validate the Phase 1 calculati
 6. **Holiday pay requires correct classification and payroll data.** The caller remains responsible for irregular-hours/part-year eligibility, normal remuneration, leave-year records and statutory protections.
 7. **Umbrella-specific items are not yet included.** Examples include attachment orders, salary advances, insurance, benefits, expenses, statutory payments and provider-specific deductions.
 8. **Employer-side cost assumptions matter.** Apprenticeship Levy is only an explicitly supplied allocation; the statutory levy depends on the employer's annual pay bill and allowance. Employment Allowance or umbrella-specific allocation policies are not inferred.
+
+## Independent reference checks added
+
+The holiday-pay regression suite now includes two worked examples published by GOV.UK:
+- 68 hours worked × 12.07% = 8.2076 hours, rounded to 8 hours.
+- £1,000 total pay × 12.07% = £120.70 rolled-up holiday pay.
+
+These checks validate the corresponding statutory arithmetic examples. They do not validate worker classification, the complete leave-year ledger, payroll-provider implementation or all holiday-pay protections.
+
+## Independent payroll-software comparison — outstanding
+
+HMRC Basic PAYE Tools is the preferred reference implementation for a controlled PAYE comparison. The current HMRC download page lists version 26.1.26134.173934 for the 2026/27 year. The software is intended for employers with fewer than 10 employees and requires employer registration and PAYE Online access. It is therefore not available as an unauthenticated public calculator in this workflow. No claim of comparison with Basic PAYE Tools or another commercial payroll engine is made.
+
+The next comparison pack should record, for each scenario: tax year; payment date and pay period; tax code and cumulative/non-cumulative basis; taxable and NI-able gross; year-to-date pay and tax; NI category; pension scheme method and pensionable pay; student-loan notices; employer-side assignment costs; and holiday-pay treatment. Compare PAYE, employee NI, loan deductions, pension deductions, gross pay and net pay separately. Record the exact software/version and any rounding differences.
 
 ## Required before public launch
 
