@@ -38,6 +38,7 @@ function money(valueInPence: number): string {
 }
 
 function numberFrom(value: string, label: string, min = 0, max = Number.POSITIVE_INFINITY): number {
+  if (value.trim() === "") throw new RangeError(`${label} is required.`);
   const parsed = Number(value);
   if (!Number.isFinite(parsed) || parsed < min || parsed > max) {
     throw new RangeError(`${label} must be between ${min} and ${max === Number.POSITIVE_INFINITY ? "a valid amount" : max}.`);
@@ -56,9 +57,9 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 }
 
 function App() {
-  const [dayRate, setDayRate] = useState("400");
+  const [dayRate, setDayRate] = useState("");
   const [daysPerWeek, setDaysPerWeek] = useState("5");
-  const [umbrellaMarginPerWeek, setUmbrellaMarginPerWeek] = useState("20");
+  const [umbrellaMarginPerWeek, setUmbrellaMarginPerWeek] = useState("");
   const [frequency, setFrequency] = useState<PayFrequency>("monthly");
   const [jurisdiction, setJurisdiction] = useState<TaxJurisdiction>("england");
   const [taxCode, setTaxCode] = useState("1257L");
