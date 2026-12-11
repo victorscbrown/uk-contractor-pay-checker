@@ -139,4 +139,17 @@ test("calculator has no automated WCAG 2.2 A/AA violations in its initial and re
 
   const resultViolations = await scan();
   expect(resultViolations, JSON.stringify(resultViolations, null, 2)).toEqual([]);
+
+  await page.getByLabel(/Contract day rate/).fill("100");
+  await page.getByLabel(/Umbrella margin per week/).fill("600");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  await expect(page.getByRole("alert")).toBeVisible();
+  const errorViolations = await scan();
+  expect(errorViolations, JSON.stringify(errorViolations, null, 2)).toEqual([]);
+
+  await page.getByLabel(/Umbrella margin per week/).fill("20");
+  await page.locator(".holiday-section .switch-track").click();
+  await expect(page.getByLabel("Current hourly rate")).toBeVisible();
+  const holidayViolations = await scan();
+  expect(holidayViolations, JSON.stringify(holidayViolations, null, 2)).toEqual([]);
 });
