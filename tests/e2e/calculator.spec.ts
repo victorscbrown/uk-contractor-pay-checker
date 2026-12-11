@@ -42,7 +42,7 @@ test("rolled-up holiday pay continues to track leave accrued and taken", async (
   await page.getByLabel(/Contract day rate/).fill("500");
   await page.getByLabel(/Umbrella margin per week/).fill("20");
   await page.locator(".holiday-section .switch-track").click();
-  await page.locator(".holiday-section select").selectOption("rolled-up");
+  await page.getByLabel(/Holiday-pay treatment/).selectOption("rolled-up");
   await page.getByLabel("Current hourly rate").fill("25");
   await page.getByLabel("Total holiday entitlement accrued so far (hours)").fill("0");
   await page.getByLabel("Statutory annual cap for your working pattern (hours)").fill("224");
