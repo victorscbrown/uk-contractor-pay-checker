@@ -120,9 +120,9 @@ main { max-width: 1180px; margin: 0 auto; padding: 48px 28px 64px; }
 .empty-checks b { margin-left: 10px; color: #66748a; font-weight: 650; }
 .assumptions-panel { padding: 18px 20px; }
 .assumptions-panel h3 { margin: 0 0 12px; color: var(--navy); font-size: 12px; }
-.assumptions-panel ul { display: flex; flex-direction: column; gap: 8px; margin: 0; padding-left: 15px; color: #778499; font-size: 9px; line-height: 1.5; }
+.assumptions-panel ul { display: flex; flex-direction: column; gap: 8px; margin: 0; padding-left: 15px; color: #53627a; font-size: 12px; line-height: 1.55; }
 .assumptions-panel li::marker { color: #8ca69f; }
-.assumptions-panel p { margin: 12px 0 0; color: #778499; font-size: 9px; line-height: 1.5; }
+.assumptions-panel p { margin: 12px 0 0; color: #53627a; font-size: 12px; line-height: 1.55; }
 .side-note { display: flex; gap: 11px; padding: 15px 16px; border: 1px solid #e3e9ef; border-radius: 12px; background: rgba(255,255,255,.75); }
 .side-note-icon { width: 19px; height: 19px; flex: 0 0 19px; display: grid; place-items: center; border-radius: 50%; background: #e9eef4; color: #60718a; font-size: 11px; font-weight: 800; }
 .side-note strong { color: #42516a; font-size: 11px; }
