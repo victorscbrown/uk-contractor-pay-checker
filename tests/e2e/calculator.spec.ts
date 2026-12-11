@@ -19,6 +19,18 @@ test("calculator renders and produces an umbrella PAYE estimate", async ({ page 
   await expect(page.getByText("Estimated take-home per month", { exact: true })).toHaveCount(0);
 });
 
+test("optional deductions stay out of the initial form until requested", async ({ page }) => {
+  await page.goto("/");
+  const optional = page.locator("details.optional-deductions");
+  await expect(optional).toBeVisible();
+  await expect(optional).not.toHaveAttribute("open", "");
+  await expect(page.getByText("Open only if these apply to you")).toBeVisible();
+  await optional.locator("summary").click();
+  await expect(optional).toHaveAttribute("open", "");
+  await expect(page.getByLabel("Student loan plan")).toBeVisible();
+  await expect(page.getByLabel("Include an employee pension contribution")).toBeVisible();
+});
+
 test("holiday accrual can be included in the take-home estimate", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel(/Contract day rate/).fill("500");
