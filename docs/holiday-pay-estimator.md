@@ -28,7 +28,14 @@ Use gross qualifying remuneration before employee tax, National Insurance and pe
 - Rolled-up pay follows the GOV.UK worked-example sequence: round total pay divided by 100 to the nearest penny, multiply by 12.07, then round the holiday-pay amount to the nearest penny.
 
 ## Limitations / controls
-No automatic worker classification, payroll-component interpretation, carry-over, family-leave, long-term sickness, termination, enhanced contractual entitlement or special absence calculations. Independent payroll/legal review is required before public launch.
+No automatic worker classification, payroll-component interpretation, carry-over, family-leave, long-term sickness, termination, enhanced contractual entitlement or special absence calculations. In particular, this estimator does not calculate additional statutory leave accrual during sickness or statutory family leave, or the average holiday-pay payments due during those periods where rolled-up holiday pay is in use. These protections require separate treatment and must not be inferred from hours worked in the current pay period.
+
+### Annual-leave recordkeeping duty from 6 April 2026
+Regulation 16B of the Working Time Regulations 1998, inserted by section 35 of the Employment Rights Act 2025 and in force from 6 April 2026, requires employers to keep records adequate to show compliance with specified annual-leave entitlement and pay duties and to retain those records for six years from the date they were made. Acas describes the practical records as including leave taken, carry-over, holiday pay, payments in lieu and the components included in holiday pay (for example, commission or bonus where relevant).
+
+This calculator is a client-side estimate. It does not maintain a leave-year ledger, preserve payroll history, record leave taken or carried over, or retain evidence of holiday-pay components. It is not an annual-leave management or statutory recordkeeping system. Employers must maintain their own adequate records and retention controls.
+
+Independent payroll/legal review is required before public launch.
 
 ## Official references
 - GOV.UK, Holiday pay: https://www.gov.uk/holiday-entitlement-rights/holiday-pay
@@ -36,3 +43,6 @@ No automatic worker classification, payroll-component interpretation, carry-over
 - GOV.UK, Holiday pay and entitlement reforms: https://www.gov.uk/government/publications/simplifying-holiday-entitlement-and-holiday-pay-calculations/holiday-pay-and-entitlement-reforms-from-1-january-2024
 - Acas, Holiday pay for irregular-hours and part-year workers: https://www.acas.org.uk/irregular-hours-and-part-year-workers/calculating-holiday-pay
 - Acas, Building up holiday: https://www.acas.org.uk/irregular-hours-and-part-year-workers
+- Employment Rights Act 2025, section 35 (annual-leave records, in force 6 April 2026): https://www.legislation.gov.uk/ukpga/2025/36/section/35/2026-04-06
+- Working Time Regulations 1998, regulation 16B: https://www.legislation.gov.uk/uksi/1998/1833/regulation/16B
+- Acas, Keeping holiday records: https://www.acas.org.uk/checking-holiday-entitlement/keeping-records
