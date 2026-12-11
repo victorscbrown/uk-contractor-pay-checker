@@ -26,6 +26,12 @@ describe("2026/27 holiday pay estimator", () => {
     expect(result.accruedHolidayHoursThisPeriod).toBe(8);
   });
 
+  it("discloses protected-absence and six-year recordkeeping exclusions", () => {
+    const result = estimateHolidayPay(base);
+    expect(result.warnings.join(" ")).toMatch(/sickness or statutory family leave/i);
+    expect(result.warnings.join(" ")).toMatch(/retain them for six years/i);
+  });
+
   it("rounds accrued hours down below 30 minutes and up at 30 minutes", () => {
     expect(estimateHolidayPay({ ...base, hoursWorked: 4 }).accruedHolidayHoursThisPeriod).toBe(0);
     expect(estimateHolidayPay({ ...base, hoursWorked: 5 }).accruedHolidayHoursThisPeriod).toBe(1);
