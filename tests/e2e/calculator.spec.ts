@@ -30,7 +30,8 @@ test("holiday accrual can be included in the take-home estimate", async ({ page 
 
   await expect(page.getByText("Holiday hours accrued this period")).toBeVisible();
   await expect(page.getByText("Accrued holiday value (not cash pay)")).toBeVisible();
-  await expect(page.getByText("Closing accrued holiday balance")).toBeVisible();
+  await expect(page.getByText("Estimated holiday accrual this period (before annual cap)")).toBeVisible();
+  await expect(page.getByText("Indicative closing balance (before annual cap)")).toBeVisible();
   await expect(page.getByText(/does not calculate additional holiday accrual or average holiday-pay payments during sickness or statutory family leave/i)).toBeVisible();
   await expect(page.getByText(/employers must keep adequate annual-leave and holiday-pay records for six years/i)).toBeVisible();
 });
