@@ -25,7 +25,7 @@ test("optional deductions stay out of the initial form until requested", async (
   await expect(optional).toBeVisible();
   await expect(optional).not.toHaveAttribute("open", "");
   await expect(page.getByText("Open only if these apply to you")).toBeVisible();
-  await optional.locator("summary").click();
+  await optional.locator(":scope > summary").click();
   await expect(optional).toHaveAttribute("open", "");
   await expect(page.getByLabel("Student loan plan")).toBeVisible();
   await expect(page.getByLabel("Include an employee pension contribution")).toBeVisible();
