@@ -94,3 +94,30 @@ No hosting account access was requested or used. The user must explicitly author
 - Netlify headers: https://docs.netlify.com/manage/routing/headers/
 - Netlify pricing: https://www.netlify.com/pricing/
 - Netlify credit-based pricing: https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/credit-based-pricing-plans/
+
+
+## Decision update — Cloudflare Workers Static Assets (11 December 2026)
+
+The user has approved **Cloudflare Workers Static Assets** as the preview hosting target, superseding the Pages-first recommendation above. Pages is no longer the planned route for this proof of concept.
+
+A Wrangler configuration has now been added at the repository root as `wrangler.jsonc`:
+
+- Worker name: `uk-contractor-pay-checker`
+- Static asset directory: `./dist`
+- SPA fallback: `single-page-application`
+- No bindings, database, secrets, environment variables, custom domain or routes are configured.
+
+This is repository configuration only. It does **not** create a Worker, connect GitHub Builds, or deploy anything.
+
+### Remaining deployment work
+
+1. Confirm the Cloudflare GitHub source-control integration is authorised for this repository.
+2. Create or initialise the Worker and its Workers Builds configuration using the authorised account integration.
+3. Configure the production branch as `main`, but do not run a production build or deploy.
+4. Enable branch previews and restrict the initial preview to `phase-1-calculation-foundation`.
+5. Set the build command to `npm install && npm run build` for the current no-lockfile state, and the deploy command to `npx wrangler deploy` using the committed configuration.
+6. Trigger only the development-branch preview, then run the acceptance tests above, including security-header and CSP verification.
+
+The Cloudflare account API currently lists no existing Worker scripts. The previously declined Pages-project API path will not be retried. Workers Builds API setup may still require Cloudflare's GitHub integration authorisation and the appropriate Workers CI permissions. If that authorisation is not available through the connected account, stop and request the user to complete the specific Cloudflare authorisation step; do not work around it.
+
+**Release boundary:** no merge to `main`, production build/deployment, custom domain, DNS change, or production traffic routing without the user's separate explicit approval.
