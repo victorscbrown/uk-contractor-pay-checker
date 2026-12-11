@@ -83,6 +83,8 @@ test("holiday reference history enforces the selected complete pay-week ending d
     "2026-12-04,1000,40,true\\n2026-11-27,950,38,true"
   );
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  const calculationErrors = await page.locator('[role="alert"]').allTextContents();
+  expect(calculationErrors, calculationErrors.join("; ")).toEqual([]);
   await expect(page.getByText("Reference weeks used")).toBeVisible();
 
   await page.getByLabel("Your normal pay-week ending day").selectOption("6");
