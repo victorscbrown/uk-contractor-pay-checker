@@ -15,7 +15,7 @@ Files reviewed:
 
 The reference-period function currently:
 1. Accepts weekly records with an ISO week-ending date, remuneration in integer pence, hours worked and a caller-supplied eligibility flag.
-2. Rejects duplicate dates, dates on/after the holiday start, dates more than 104 weeks before the holiday, invalid money and negative/non-finite hours.
+2. Validates a selected week-ending weekday (Saturday by default), rejects duplicate dates and rows not aligned to that weekday, anchors the reference window to the last complete pay week before the holiday starts, and rejects dates outside the 104 complete weeks ending on or before that boundary. It also validates money and hours.
 3. Selects the latest 52 records marked eligible with remuneration greater than zero.
 4. Calculates average weekly remuneration as total selected remuneration divided by selected week count.
 5. Calculates average hourly rate as total selected remuneration divided by total selected hours worked.
@@ -43,12 +43,12 @@ Required reviewer output:
 - Provide a worked fixture with at least one holiday-only week and one variable-hours week.
 
 ### HPR-02 — complete-week boundaries
-The code validates only that a date is before the holiday and within a 104-week date window. It cannot prove a CSV row represents a complete pay week or that all rows use the same pay-week convention.
+The code now asks for a week-ending weekday (Saturday by default), checks each row against that weekday and calculates the 104-week window from the last complete pay week before the holiday. It still cannot prove that a CSV row contains a complete and accurate payroll week.
 
 Required reviewer output:
 - Confirm the default Sunday–Saturday convention and the permitted alternative convention.
-- Specify whether the UI should require the user's week-ending weekday and validate every row against it.
-- Confirm the precise 104-complete-week boundary relative to the first holiday day.
+- Review the implemented week-ending weekday selector and confirm the chosen definition of the last complete week.
+- Confirm the implemented boundary: 104 complete weeks ending on or before the last selected weekday before the first holiday day.
 
 ### HPR-03 — eligibility classification
 The caller supplies a Boolean `eligible` value. The calculation cannot determine whether a week includes sickness, statutory leave, no pay, reduced statutory pay or other excluded circumstances.
@@ -67,7 +67,7 @@ Required reviewer output:
 
 ## Code-level limitations confirmed
 
-- No enforced week-ending weekday or proof of complete weeks.
+- Enforced week-ending weekday and complete-week date boundary; no independent proof that the submitted payroll data itself covers a complete week.
 - No payroll-item classification or source payslip reconciliation.
 - No persisted 52-week history or leave-year ledger.
 - No automated worker-status determination.
