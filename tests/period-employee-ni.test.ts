@@ -35,6 +35,15 @@ describe("pay-period employee Class 1 NI — 2026/27 category A", () => {
       .toBe(poundsToPence(2.64));
   });
 
+  it("uses the 4-weekly upper earnings limit before applying the 2% rate", () => {
+    const result = estimatePeriodEmployeeNi({ grossPay: poundsToPence(4_000), frequency: "four-weekly" });
+    expect(result.primaryThreshold).toBe(poundsToPence(967));
+    expect(result.upperEarningsLimit).toBe(poundsToPence(3_867));
+    expect(result.mainRateEarnings).toBe(poundsToPence(2_900));
+    expect(result.upperRateEarnings).toBe(poundsToPence(133));
+    expect(result.employeeNi).toBe(poundsToPence(234.66));
+  });
+
   it("rejects negative pay, fractional pence and unsupported NI categories", () => {
     expect(() => estimatePeriodEmployeeNi({ grossPay: -1, frequency: "weekly" })).toThrow(/Gross pay/);
     expect(() => estimatePeriodEmployeeNi({ grossPay: 100.5, frequency: "weekly" })).toThrow(/Gross pay/);

@@ -26,7 +26,7 @@ export interface PeriodEmployeeNiResult {
 const THRESHOLDS: Record<NiPayFrequency, { primary: Pence; upper: Pence }> = {
   weekly: { primary: 24_200, upper: 96_700 },
   fortnightly: { primary: 48_400, upper: 193_400 },
-  "four-weekly": { primary: 96_700, upper: 386_800 },
+  "four-weekly": { primary: 96_700, upper: 386_700 },
   monthly: { primary: 104_800, upper: 418_900 }
 };
 
