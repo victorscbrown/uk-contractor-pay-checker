@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { poundsToPence, penceToPounds } from "./calculator/money";
 import { reconcileAssignment } from "./calculator/assignment/reconcile";
 import type { AssignmentCostInput } from "./calculator/assignment/types";
@@ -91,6 +91,11 @@ function App() {
   const [holidayReferenceCsv, setHolidayReferenceCsv] = useState("");
   const [result, setResult] = useState<UmbrellaTakeHomeResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (error) errorRef.current?.focus();
+  }, [error]);
 
   function calculate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -429,13 +434,16 @@ function App() {
                 ) : null}
               </div>
 
-              {error ? <div className="error-message" role="alert">{error}</div> : null}
+              {error ? <div ref={errorRef} id="calculation-error" className="error-message" role="alert" tabIndex={-1}>{error}</div> : null}
               <button className="calculate-button" type="submit">Calculate my take-home <span>→</span></button>
               <p className="privacy-note">Your inputs are processed locally in this browser. This page does not send or store your financial inputs.</p>
             </form>
           </section>
 
-          <aside className="results-column" aria-live="polite">
+          <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+            {result ? `Estimate calculated. Estimated take-home per ${periodLabel}: ${money(result.netTakeHomePay)}.` : ""}
+          </p>
+          <aside className="results-column">
             <section className={`result-panel ${result ? "has-result" : ""}`}>
               <div className="result-topline">
                 <span className="section-kicker">YOUR ESTIMATE</span>
