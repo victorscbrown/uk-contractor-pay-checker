@@ -67,3 +67,25 @@ test("shows a clear validation error when the umbrella margin exceeds assignment
   await expect(page.getByRole("alert")).toContainText(/margin cannot exceed assignment income/i);
   await expect(page.getByText("Estimated take-home per month")).toHaveCount(0);
 });
+
+
+test("holiday reference history enforces the selected complete pay-week ending day", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel(/Contract day rate/).fill("500");
+  await page.getByLabel(/Umbrella margin per week/).fill("20");
+  await page.locator(".holiday-section .switch-track").click();
+  await page.getByLabel("Current hourly rate").fill("25");
+  await page.getByLabel("Opening accrued holiday balance (hours)").fill("8");
+  await page.getByLabel("Holiday hours taken in this pay period").fill("8");
+  await page.getByLabel("First day of holiday").fill("2026-12-05");
+  await page.getByLabel("Your normal pay-week ending day").selectOption("5");
+  await page.getByLabel("52-week holiday-pay reference history").fill(
+    "2026-12-04,1000,40,true\\n2026-11-27,950,38,true"
+  );
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  await expect(page.getByText("Reference weeks used")).toBeVisible();
+
+  await page.getByLabel("Your normal pay-week ending day").selectOption("6");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  await expect(page.getByRole("alert")).toContainText(/selected pay-week ending day/);
+});
