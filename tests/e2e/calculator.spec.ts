@@ -51,7 +51,7 @@ test("rolled-up holiday pay continues to track leave accrued and taken", async (
   await page.getByLabel("Holiday hours taken in this pay period").fill("4");
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
 
-  await expect(page.getByText("Estimated holiday accrual this period (before annual cap)")).toBeVisible();
+  await expect(page.getByText("Statutory holiday accrual this period")).toBeVisible();
   await expect(page.getByText("Holiday hours taken")).toBeVisible();
   await expect(page.getByText("Closing available holiday balance")).toContainText("9.0 hrs");
   await expect(page.getByText("Rolled-up holiday pay included in gross")).toBeVisible();
