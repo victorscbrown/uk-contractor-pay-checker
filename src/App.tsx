@@ -178,7 +178,7 @@ function App() {
         const hourlyRate = numberFrom(currentHourlyRate, "Current hourly rate", 0.01);
         let workPay = assignmentPreview.grossEmploymentPay;
         let referencePeriod: { holidayStartDate: string; weeks: HolidayPayReferenceWeek[]; weekEndingDay: number } | undefined;
-        const hoursTaken = holidayTreatment === "accrue-and-pay-when-taken" ? numberFrom(holidayHoursTaken, "Holiday hours taken", 0) : 0;
+        const hoursTaken = numberFrom(holidayHoursTaken, "Holiday hours taken", 0);
         const openingBalance = numberFrom(openingHolidayBalance, "Opening accrued holiday balance", 0);
         if (holidayTreatment === "rolled-up") {
           const gross = assignmentPreview.grossEmploymentPay;
@@ -186,7 +186,7 @@ function App() {
           while (workPay > 0 && workPay + calculateRolledUpHolidayPayPence(workPay) > gross) workPay--;
           while (workPay + calculateRolledUpHolidayPayPence(workPay) < gross) workPay++;
           if (workPay + calculateRolledUpHolidayPayPence(workPay) !== gross) throw new RangeError("This gross amount cannot be reconciled exactly to rolled-up holiday pay. Adjust the assignment inputs slightly.");
-        } else if (hoursTaken > 0) {
+        } else if (hoursTaken > 0 && holidayTreatment === "accrue-and-pay-when-taken") {
           if (!holidayStartDate) throw new RangeError("Enter the date your holiday starts.");
           const weeks = parseHolidayReferenceCsv(holidayReferenceCsv);
           referencePeriod = { holidayStartDate, weeks, weekEndingDay: Number(holidayWeekEndingDay) };
@@ -410,26 +410,22 @@ function App() {
                       <Field label="Hours worked this pay period" hint="Enter hours actually worked, excluding any holiday hours taken."><input type="number" min="0" step="0.25" value={hoursWorked} onChange={e => setHoursWorked(e.target.value)} required /></Field>
                       <Field label="Current hourly rate" hint="Used to value accrued entitlement, not to calculate current take-home."><div className="input-with-prefix"><span>£</span><input type="number" min="0.01" step="0.01" value={currentHourlyRate} onChange={e => setCurrentHourlyRate(e.target.value)} required /></div></Field>
                     </div>
-                    {holidayTreatment === "accrue-and-pay-when-taken" ? (
-                      <>
-                        <div className="field-grid compact-grid">
-                          <Field label="Opening accrued holiday balance (hours)" hint="Available balance before this pay period."><input type="number" min="0" step="0.5" value={openingHolidayBalance} onChange={e => setOpeningHolidayBalance(e.target.value)} /></Field>
-                          <Field label="Holiday hours taken in this pay period"><input type="number" min="0" step="0.5" value={holidayHoursTaken} onChange={e => setHolidayHoursTaken(e.target.value)} /></Field>
-                          {Number(holidayHoursTaken) > 0 ? <Field label="First day of holiday" hint="Reference weeks must end before this date."><input type="date" value={holidayStartDate} onChange={e => setHolidayStartDate(e.target.value)} required /></Field> : null}
-                        </div>
-                        {Number(holidayHoursTaken) > 0 ? <>
-                          <Field label="Your normal pay-week ending day" hint="Choose the day your complete seven-day payroll week ends. The calculator checks each CSV date against this day.">
-                            <select value={holidayWeekEndingDay} onChange={e => setHolidayWeekEndingDay(e.target.value)}>
-                              <option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday (usual default)</option>
-                            </select>
-                          </Field>
-                          <Field label="52-week holiday-pay reference history" hint="Enter complete pay weeks only, ending on the day selected above. Use gross pay before employee tax, NI and pension deductions. Include holiday pay for irregular-hours/part-year workers, even if it is the only pay in a week: enter the holiday pay, 0 hours worked and eligible=true. Exclude and mark the whole week eligible=false if any sickness or statutory family leave occurred, or no pay was due; use earlier qualifying paid weeks instead. Do not count SSP, SMP or other statutory-leave payments as normal remuneration. Include qualifying task-linked commission, status-related payments and regularly paid overtime. Bonus and allowance treatment depends on the payment; do not assume reimbursements qualify. Format: week-ending date, total qualifying remuneration in £, hours actually worked, eligible (true/false). Supply up to 104 complete weeks.">
-                          <textarea className="reference-history-input" rows={7} value={holidayReferenceCsv} onChange={e => setHolidayReferenceCsv(e.target.value)} placeholder={"2026-11-28,1000.00,40,true\n2026-11-21,950.00,38,true\n2026-11-14,0,0,false"} />
-                        </Field>
-                        </> : null}
-                      </>
-                    ) : null}
-                    <div className="calculation-note"><span className="note-symbol">i</span><span>{holidayTreatment === "rolled-up" ? "12.07% rolled-up pay is included within gross employment pay and itemised separately. Eligibility and payslip presentation must be confirmed." : "When leave is taken, the estimate uses the latest eligible paid weeks from the supplied 104-week window. Correctly classify normal remuneration and excluded weeks using payroll records; enhanced contractual leave and special statutory protections are not fully modelled."}</span></div>
+                    <div className="field-grid compact-grid">
+                      <Field label="Opening accrued holiday balance (hours)" hint="Available leave balance before this pay period."><input type="number" min="0" step="0.5" value={openingHolidayBalance} onChange={e => setOpeningHolidayBalance(e.target.value)} /></Field>
+                      <Field label="Holiday hours taken in this pay period" hint="Leave taken reduces the available-hours balance under both payment methods."><input type="number" min="0" step="0.5" value={holidayHoursTaken} onChange={e => setHolidayHoursTaken(e.target.value)} /></Field>
+                      {holidayTreatment === "accrue-and-pay-when-taken" && Number(holidayHoursTaken) > 0 ? <Field label="First day of holiday" hint="Reference weeks must end before this date."><input type="date" value={holidayStartDate} onChange={e => setHolidayStartDate(e.target.value)} required /></Field> : null}
+                    </div>
+                    {holidayTreatment === "accrue-and-pay-when-taken" && Number(holidayHoursTaken) > 0 ? <>
+                      <Field label="Your normal pay-week ending day" hint="Choose the day your complete seven-day payroll week ends. The calculator checks each CSV date against this day.">
+                        <select value={holidayWeekEndingDay} onChange={e => setHolidayWeekEndingDay(e.target.value)}>
+                          <option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday (usual default)</option>
+                        </select>
+                      </Field>
+                      <Field label="52-week holiday-pay reference history" hint="Enter complete pay weeks only, ending on the day selected above. Use gross pay before employee tax, NI and pension deductions. Include holiday pay for irregular-hours/part-year workers, even if it is the only pay in a week: enter the holiday pay, 0 hours worked and eligible=true. Exclude and mark the whole week eligible=false if any sickness or statutory family leave occurred, or no pay was due; use earlier qualifying paid weeks instead. Do not count SSP, SMP or other statutory-leave payments as normal remuneration. Include qualifying task-linked commission, status-related payments and regularly paid overtime. Bonus and allowance treatment depends on the payment; do not assume reimbursements qualify. Format: week-ending date, total qualifying remuneration in £, hours actually worked, eligible (true/false). Supply up to 104 complete weeks.">
+                        <textarea className="reference-history-input" rows={7} value={holidayReferenceCsv} onChange={e => setHolidayReferenceCsv(e.target.value)} placeholder={"2026-11-28,1000.00,40,true\n2026-11-21,950.00,38,true\n2026-11-14,0,0,false"} />
+                      </Field>
+                    </> : null}
+                    <div className="calculation-note"><span className="note-symbol">i</span><span>{holidayTreatment === "rolled-up" ? "12.07% rolled-up pay is included within gross employment pay and itemised separately. Leave hours still accrue and leave taken reduces the available-hours balance; no second holiday payment is added when leave is taken." : "When leave is taken, the estimate uses the latest eligible paid weeks from the supplied 104-week window. Correctly classify normal remuneration and excluded weeks using payroll records; enhanced contractual leave and special statutory protections are not fully modelled."}</span></div>
                     <div className="calculation-note"><span className="note-symbol">!</span><span>The displayed period accrual is before applying the full statutory annual cap; this calculator does not maintain a leave-year ledger. It does not calculate additional holiday accrual or average holiday-pay payments during sickness or statutory family leave. It is not a leave-management or statutory recordkeeping system. Since 6 April 2026, employers must keep adequate annual-leave and holiday-pay records for six years; retain your employer's payroll and leave records separately.</span></div>
                   </>
                 ) : null}
@@ -459,7 +455,7 @@ function App() {
                   <div className="result-line"><span>Gross employment pay</span><strong>{money(result.grossEmploymentPay)}</strong></div>
                   {result.holiday ? <>
                     <div className="result-line"><span>Estimated holiday accrual this period (before annual cap)</span><strong>{result.holiday.holiday.accruedHolidayHoursThisPeriod.toFixed(0)} hrs</strong></div>
-                    <div className="result-line"><span>Accrued holiday value (not cash pay)</span><strong>{money(result.holiday.holiday.accruedHolidayPayValuePence)}</strong></div>
+                    {holidayTreatment === "accrue-and-pay-when-taken" ? <div className="result-line"><span>Accrued holiday value (not cash pay)</span><strong>{money(result.holiday.holiday.accruedHolidayPayValuePence)}</strong></div> : null}
                     <div className="result-line"><span>Holiday hours taken</span><strong>{result.holiday.holiday.holidayHoursTaken.toFixed(1)} hrs</strong></div>
                     {result.holiday.holiday.holidayPayForLeavePence > 0 ? <div className="result-line"><span>Holiday pay included in gross</span><strong>{money(result.holiday.holiday.holidayPayForLeavePence)}</strong></div> : null}
                     <div className="result-line"><span>Indicative closing balance (before annual cap)</span><strong>{result.holiday.holiday.closingAccruedHolidayHours.toFixed(1)} hrs</strong></div>
