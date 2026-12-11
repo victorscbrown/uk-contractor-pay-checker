@@ -35,7 +35,13 @@ These sources support including relevant holiday pay in the reference-period rem
 ## Practitioner decisions required — do not silently assume
 
 ### HPR-01 — hourly-rate numerator and denominator
-The current implementation divides all selected remuneration (including holiday pay where supplied) by the sum of hours actually worked in those selected weeks. Confirm that this is the correct hourly-rate construction for the specific irregular-hours / part-year worker cases the product intends to support. In particular, confirm how paid holiday in a week with zero hours actually worked is treated in both numerator and denominator.
+The current implementation divides all selected remuneration (including holiday pay where supplied) by the sum of hours actually worked in those selected weeks.
+
+**Desk-review finding (11 December 2026; not independent practitioner sign-off):** the detailed GOV.UK guidance distinguishes workers without regular working hours from workers with regular hours but variable pay. For workers without regular hours, it says holiday pay is included in the reference-period calculation, including a week where holiday pay is the only pay received; for regular-hours workers with variable pay, holiday weeks are excluded from the hourly-rate calculation. Acas's current guidance for irregular-hours and part-year workers also says holiday pay in the reference period is included, whether leave covered part or all of a week. Regulation 16(1A) of the Working Time Regulations 1998 defines the hourly rate as average week's pay divided by average hours worked in the weeks used to calculate that pay. On that basis, aggregating qualifying remuneration and dividing by actual hours worked is mathematically consistent for the intended no-normal-hours population: a holiday-only week contributes its qualifying pay to the numerator and zero actual hours to the denominator.
+
+A regression fixture now covers 50 weeks at £700 / 35 hours, one variable week at £600 / 30 hours, and one holiday-only week at £700 / zero hours. It produces £36,300 total remuneration, 1,780 actual hours and an average hourly rate of £20.39. This supports the arithmetic implementation, but does not determine whether a particular umbrella worker has no normal working hours or whether every payroll item is qualifying remuneration. No legal or payroll specialist sign-off is claimed.
+
+Sources: [GOV.UK detailed guidance, section 14](https://www.gov.uk/government/publications/calculating-holiday-pay-for-workers-without-fixed-hours-or-pay/calculating-holiday-pay-for-workers-without-fixed-hours-or-pay--2); [Acas guidance](https://www.acas.org.uk/checking-holiday-entitlement/calculating-holiday-pay); [Working Time Regulations 1998, regulation 16](https://www.legislation.gov.uk/uksi/1998/1833/regulation/16).
 
 Required reviewer output:
 - Confirm or reject `total qualifying remuneration / total hours actually worked` as the hourly-rate formula.
