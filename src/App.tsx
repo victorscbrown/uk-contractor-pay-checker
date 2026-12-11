@@ -418,7 +418,7 @@ function App() {
                             </select>
                           </Field>
                           <Field label="52-week holiday-pay reference history" hint="Enter complete pay weeks only, ending on the day selected above. Include holiday pay and other normal remuneration. Mark weeks that must be replaced (for example, no pay, sickness or statutory leave) as ineligible. Format: week-ending date, total remuneration in £, hours worked, eligible (true/false). Supply up to 104 complete weeks.">
-                          <textarea className="reference-history-input" rows={7} value={holidayReferenceCsv} onChange={e => setHolidayReferenceCsv(e.target.value)} placeholder={"2026-11-27,1000.00,40,true\n2026-11-20,950.00,38,true\n2026-11-13,0,0,false"} />
+                          <textarea className="reference-history-input" rows={7} value={holidayReferenceCsv} onChange={e => setHolidayReferenceCsv(e.target.value)} placeholder={"2026-11-28,1000.00,40,true\n2026-11-21,950.00,38,true\n2026-11-14,0,0,false"} />
                         </Field>
                         </> : null}
                       </>
