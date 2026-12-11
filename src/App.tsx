@@ -88,6 +88,8 @@ function App() {
   const [holidayWeekEndingDay, setHolidayWeekEndingDay] = useState("6");
   const [holidayHoursTaken, setHolidayHoursTaken] = useState("0");
   const [openingHolidayBalance, setOpeningHolidayBalance] = useState("0");
+  const [openingTotalHolidayAccrued, setOpeningTotalHolidayAccrued] = useState("0");
+  const [statutoryHolidayCapHours, setStatutoryHolidayCapHours] = useState("");
   const [holidayReferenceCsv, setHolidayReferenceCsv] = useState("");
   const [result, setResult] = useState<UmbrellaTakeHomeResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -179,7 +181,9 @@ function App() {
         let workPay = assignmentPreview.grossEmploymentPay;
         let referencePeriod: { holidayStartDate: string; weeks: HolidayPayReferenceWeek[]; weekEndingDay: number } | undefined;
         const hoursTaken = numberFrom(holidayHoursTaken, "Holiday hours taken", 0);
-        const openingBalance = numberFrom(openingHolidayBalance, "Opening accrued holiday balance", 0);
+        const openingBalance = numberFrom(openingHolidayBalance, "Opening available holiday balance", 0);
+        const openingTotalAccrued = numberFrom(openingTotalHolidayAccrued, "Opening total accrued holiday entitlement", 0);
+        const capHours = numberFrom(statutoryHolidayCapHours, "Statutory annual cap in hours", 0.01);
         if (holidayTreatment === "rolled-up") {
           const gross = assignmentPreview.grossEmploymentPay;
           workPay = Math.floor(gross / 1.1207);
@@ -200,6 +204,7 @@ function App() {
           workerCategory: holidayWorker, leaveYearStartDate: leaveYearStart,
           treatment: holidayTreatment, hoursWorked: workedHours, workPay,
           currentHourlyRate: poundsToPence(hourlyRate), openingAccruedHolidayHours: openingBalance,
+          openingAccruedTotalHolidayHours: openingTotalAccrued, statutoryCapHours: capHours,
           ...(hoursTaken > 0 ? { holidayHoursTaken: hoursTaken } : {})
         }, ...(referencePeriod ? { referencePeriod } : {}) };
       }
@@ -412,6 +417,8 @@ function App() {
                     </div>
                     <div className="field-grid compact-grid">
                       <Field label="Opening accrued holiday balance (hours)" hint="Available leave balance before this pay period."><input type="number" min="0" step="0.5" value={openingHolidayBalance} onChange={e => setOpeningHolidayBalance(e.target.value)} /></Field>
+                      <Field label="Total holiday entitlement accrued so far (hours)" hint="Include leave already taken. This is the leave-year total accrued, not the remaining available balance."><input type="number" min="0" step="0.5" value={openingTotalHolidayAccrued} onChange={e => setOpeningTotalHolidayAccrued(e.target.value)} /></Field>
+                      <Field label="Statutory annual cap for your working pattern (hours)" hint="Enter 5.6 times your normal weekly hours, subject to the statutory 28-day maximum. Do not assume a five-day week."><input type="number" min="0.5" step="0.5" value={statutoryHolidayCapHours} onChange={e => setStatutoryHolidayCapHours(e.target.value)} required /></Field>
                       <Field label="Holiday hours taken in this pay period" hint="Leave taken reduces the available-hours balance under both payment methods."><input type="number" min="0" step="0.5" value={holidayHoursTaken} onChange={e => setHolidayHoursTaken(e.target.value)} /></Field>
                       {holidayTreatment === "accrue-and-pay-when-taken" && Number(holidayHoursTaken) > 0 ? <Field label="First day of holiday" hint="Reference weeks must end before this date."><input type="date" value={holidayStartDate} onChange={e => setHolidayStartDate(e.target.value)} required /></Field> : null}
                     </div>
@@ -454,11 +461,13 @@ function App() {
                   <div className="result-divider" />
                   <div className="result-line"><span>Gross employment pay</span><strong>{money(result.grossEmploymentPay)}</strong></div>
                   {result.holiday ? <>
-                    <div className="result-line"><span>Estimated holiday accrual this period (before annual cap)</span><strong>{result.holiday.holiday.accruedHolidayHoursThisPeriod.toFixed(0)} hrs</strong></div>
+                    <div className="result-line"><span>Statutory holiday accrual this period</span><strong>{result.holiday.holiday.accruedHolidayHoursThisPeriod.toFixed(0)} hrs</strong></div>
                     {holidayTreatment === "accrue-and-pay-when-taken" ? <div className="result-line"><span>Accrued holiday value (not cash pay)</span><strong>{money(result.holiday.holiday.accruedHolidayPayValuePence)}</strong></div> : null}
                     <div className="result-line"><span>Holiday hours taken</span><strong>{result.holiday.holiday.holidayHoursTaken.toFixed(1)} hrs</strong></div>
                     {result.holiday.holiday.holidayPayForLeavePence > 0 ? <div className="result-line"><span>Holiday pay included in gross</span><strong>{money(result.holiday.holiday.holidayPayForLeavePence)}</strong></div> : null}
-                    <div className="result-line"><span>Indicative closing balance (before annual cap)</span><strong>{result.holiday.holiday.closingAccruedHolidayHours.toFixed(1)} hrs</strong></div>
+                    <div className="result-line"><span>Closing available holiday balance</span><strong>{result.holiday.holiday.closingAccruedHolidayHours.toFixed(1)} hrs</strong></div>
+                    <div className="result-line"><span>Total accrued entitlement</span><strong>{result.holiday.holiday.closingAccruedTotalHolidayHours.toFixed(1)} / {result.holiday.holiday.statutoryCapHours?.toFixed(1)} hrs</strong></div>
+                    <div className="result-line"><span>Statutory annual cap</span><strong>{result.holiday.holiday.statutoryCapReached ? "Reached" : "Not reached"}</strong></div>
                     {result.holiday.holiday.rolledUpHolidayPayPence > 0 ? <div className="result-line"><span>Rolled-up holiday pay included in gross</span><strong>{money(result.holiday.holiday.rolledUpHolidayPayPence)}</strong></div> : null}
                     {result.holiday.referencePeriodAverage ? <div className="result-line"><span>Reference weeks used</span><strong>{result.holiday.referencePeriodAverage.weeksConsidered}</strong></div> : null}
                   </> : null}
