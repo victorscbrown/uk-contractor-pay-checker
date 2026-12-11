@@ -430,6 +430,7 @@ function App() {
                       </>
                     ) : null}
                     <div className="calculation-note"><span className="note-symbol">i</span><span>{holidayTreatment === "rolled-up" ? "12.07% rolled-up pay is included within gross employment pay and itemised separately. Eligibility and payslip presentation must be confirmed." : "When leave is taken, the estimate uses the latest eligible paid weeks from the supplied 104-week window. Correctly classify normal remuneration and excluded weeks using payroll records; enhanced contractual leave and special statutory protections are not fully modelled."}</span></div>
+                    <div className="calculation-note"><span className="note-symbol">!</span><span>This estimate does not calculate additional holiday accrual or average holiday-pay payments during sickness or statutory family leave. It is not a leave-management or statutory recordkeeping system. Since 6 April 2026, employers must keep adequate annual-leave and holiday-pay records for six years; retain your employer's payroll and leave records separately.</span></div>
                   </>
                 ) : null}
               </div>
