@@ -153,3 +153,48 @@ test("calculator has no automated WCAG 2.2 A/AA violations in its initial and re
   const holidayViolations = await scan();
   expect(holidayViolations, JSON.stringify(holidayViolations, null, 2)).toEqual([]);
 });
+
+
+test("keyboard traversal reaches the calculator action without a focus trap", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to calculator" })).toBeFocused();
+
+  let reachedCalculate = false;
+  for (let index = 0; index < 60; index += 1) {
+    const active = await page.evaluate(() => {
+      const element = document.activeElement as HTMLElement | null;
+      if (!element || element === document.body) return null;
+      const rect = element.getBoundingClientRect();
+      const style = window.getComputedStyle(element);
+      return {
+        tag: element.tagName,
+        text: (element.innerText || element.getAttribute("aria-label") || element.getAttribute("name") || "").trim(),
+        visible: rect.width > 0 && rect.height > 0 && style.visibility !== "hidden" && style.display !== "none"
+      };
+    });
+    expect(active, "Keyboard focus should remain on a rendered control").not.toBeNull();
+    expect(active?.visible, JSON.stringify(active)).toBe(true);
+    if (active?.tag === "BUTTON" && /Calculate my take-home/i.test(active.text)) {
+      reachedCalculate = true;
+      break;
+    }
+    await page.keyboard.press("Tab");
+  }
+
+  expect(reachedCalculate, "Tab navigation should reach the calculate action").toBe(true);
+});
+
+test("layout reflows at a 320px viewport without horizontal page overflow", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium-mobile", "Narrow viewport check runs in the mobile Chromium project.");
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/");
+  const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth,
+    body: document.body.scrollWidth
+  }));
+  expect(dimensions.document, JSON.stringify(dimensions)).toBeLessThanOrEqual(dimensions.viewport);
+  expect(dimensions.body, JSON.stringify(dimensions)).toBeLessThanOrEqual(dimensions.viewport);
+  await expect(page.getByRole("button", { name: /Calculate my take-home/ })).toBeVisible();
+});
