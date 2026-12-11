@@ -68,6 +68,18 @@ The dedicated HMRC umbrella calculator is the preferred end-to-end comparator fo
 The next comparison pack should record, for each scenario: tax year; payment date and pay period; tax code and cumulative/non-cumulative basis; taxable and NI-able gross; year-to-date pay and tax; NI category; pension scheme method and pensionable pay; student-loan notices; employer-side assignment costs; and holiday-pay treatment. Compare PAYE, employee NI, loan deductions, pension deductions, gross pay and net pay separately. Record the exact software/version and any rounding differences.
 
 
+## HMRC pay-period reference checks — source review completed, live comparison outstanding
+
+The 2026/27 HMRC employer guide confirms the estimator's four standard pay frequencies are distinct statutory earnings periods. Fortnightly PAYE uses tax weeks 2, 4, 6 and so on; four-weekly PAYE uses weeks 4, 8, 12 and so on. A 27th fortnightly payday or 14th four-weekly payday requires separate handling, as does weekly week 53. Those additional-payday cases are not implemented by the current estimator and remain explicitly out of scope.
+
+HMRC's 2026/27 employee National Insurance calculator was updated on 6 April 2026 and supports weekly, fortnightly, four-weekly and monthly pay frequencies. The public guidance says it can be used by software developers to check payroll calculations. However, opening its live "Start now" journey in this browser session redirects to HMRC's cookie/session-blocked page. No interactive NI result has therefore been captured and no direct HMRC calculator comparison is claimed.
+
+HMRC's National Insurance Manual, NIM11002 (updated 12 November 2026), states that the exact-percentage method calculates employee and employer NICs separately and rounds each contribution calculation to the nearest penny, disregarding amounts below £0.005. This is the relevant official rounding reference for the estimator's standard category A percentage method. It does not, by itself, certify the complete implementation or replace a live calculator/payroll-software comparison.
+
+The 2026/27 "Taxable pay tables: manual method" PDF is specifically intended for the small number of employers exempt from online RTI filing. It describes the manual Tables A and B–D method, including rounding taxable pay down to whole pounds. It is useful evidence of HMRC manual-table mechanics, but it is not a substitute for comparing the current estimator with HMRC's live PAYE calculator or RTI payroll software.
+
+**Result of this source review:** published statutory period thresholds and the supported standard category A rates are documented and covered by automated regression tests. The source review has also confirmed the important additional-payday exclusions. Live period-by-period reconciliation remains outstanding because the HMRC calculator journeys are session-blocked here. No claim of HMRC live calculator parity or payroll-software certification is made.
+
 ## External annualised umbrella benchmark — completed, limited scope
 
 A published 2026/27 example from [Pay Maths' umbrella calculator](https://paymaths.co.uk/calculators/umbrella-company/) was transcribed into a regression fixture. The source scenario is £500/day × 5 days × 46 weeks, £25 weekly umbrella margin, England, no Apprenticeship Levy, no employer or employee pension, no student loan, and standard category A NI.
@@ -108,6 +120,9 @@ The next independent validation step remains a genuine HMRC session or an approv
 - HMRC, [Income Tax rates and allowances for 2026 to 2027](https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past).
 - HMRC, [Collection of student loans from 6 April 2026](https://www.gov.uk/government/publications/payroll-technical-specifications-student-loans/collection-of-student-loans-from-6-april-2026).
 - HMRC, [2026 to 2027 Student and Postgraduate Loan deduction tables](https://www.gov.uk/government/publications/sl3-student-loan-deduction-tables/2026-to-2027-student-and-postgraduate-loan-deduction-tables).
+- HMRC, [Work out an employee's National Insurance contributions](https://www.gov.uk/guidance/work-out-an-employees-national-insurance-contributions) (2026/27 calculator guidance; updated 6 April 2026).
+- HMRC, [NIM11002 — Class 1 exact percentage method](https://www.gov.uk/hmrc-internal-manuals/national-insurance-manual/nim11002) (employee/employer NIC calculation and penny rounding; updated 12 November 2026).
+- HMRC, [Taxable pay tables: manual method](https://www.gov.uk/government/publications/taxable-pay-tables-manual-method) (2026/27 manual tables; intended for employers exempt from online RTI filing).
 - The Pensions Regulator, [Earnings thresholds for 2026 to 2027](https://www.thepensionsregulator.gov.uk/employers/new-employers/im-an-employer-who-doesnt-have-to-provide-a-pension-now/declare-your-compliance/ongoing-duties-for-employers/earnings-thresholds).
 
 
