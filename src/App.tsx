@@ -75,6 +75,12 @@ function App() {
   const [pensionMethod, setPensionMethod] = useState<PensionTaxReliefMethod>("relief-at-source");
   const [employerPensionRate, setEmployerPensionRate] = useState("0");
   const [levyRate, setLevyRate] = useState("0");
+  const [holidayEnabled, setHolidayEnabled] = useState(false);
+  const [holidayWorker, setHolidayWorker] = useState<"irregular-hours" | "part-year">("irregular-hours");
+  const [holidayTreatment, setHolidayTreatment] = useState<"accrue-and-pay-when-taken" | "rolled-up">("accrue-and-pay-when-taken");
+  const [leaveYearStart, setLeaveYearStart] = useState("2026-04-06");
+  const [hoursWorked, setHoursWorked] = useState("40");
+  const [currentHourlyRate, setCurrentHourlyRate] = useState("");
   const [result, setResult] = useState<UmbrellaTakeHomeResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -153,7 +159,25 @@ function App() {
         }
       }
 
-      setResult(calculateUmbrellaTakeHome({ assignment: assignmentInput, payroll }));
+      let holiday: Parameters<typeof calculateUmbrellaTakeHome>[0]["holiday"];
+      if (holidayEnabled) {
+        const workedHours = numberFrom(hoursWorked, "Hours worked in this pay period", 0);
+        const hourlyRate = numberFrom(currentHourlyRate, "Current hourly rate", 0.01);
+        let workPay = assignmentPreview.grossEmploymentPay;
+        if (holidayTreatment === "rolled-up") {
+          const gross = assignmentPreview.grossEmploymentPay;
+          workPay = Math.floor(gross / 1.1207);
+          while (workPay > 0 && workPay + Math.round(workPay * 0.1207) > gross) workPay--;
+          while (workPay + Math.round(workPay * 0.1207) < gross) workPay++;
+          if (workPay + Math.round(workPay * 0.1207) !== gross) throw new RangeError("This gross amount cannot be reconciled exactly to rolled-up holiday pay. Adjust the assignment inputs slightly.");
+        }
+        holiday = { holiday: {
+          workerCategory: holidayWorker, leaveYearStartDate: leaveYearStart,
+          treatment: holidayTreatment, hoursWorked: workedHours,
+          workPay, currentHourlyRate: poundsToPence(hourlyRate)
+        }};
+      }
+      setResult(calculateUmbrellaTakeHome({ assignment: assignmentInput, payroll, ...(holiday ? { holiday } : {}) }));
     } catch (cause) {
       setResult(null);
       setError(cause instanceof Error ? cause.message : "The estimate could not be calculated. Check the inputs and try again.");
@@ -344,9 +368,24 @@ function App() {
                 </details>
               </div>
 
-              <div className="holiday-notice">
-                <strong>Holiday pay is not yet included in this screen.</strong>
-                <span>If holiday pay is being paid or rolled up in this period, the estimate may not match your umbrella payslip. Holiday entitlement and payment timing are being validated separately.</span>
+              <div className="form-section holiday-section">
+                <h3><span className="number-chip">4</span> Holiday pay</h3>
+                <div className="toggle-row">
+                  <div><strong>Include statutory holiday-pay treatment</strong><span>For eligible irregular-hours and part-year workers only.</span></div>
+                  <label className="switch"><input type="checkbox" checked={holidayEnabled} onChange={e => setHolidayEnabled(e.target.checked)} /><span className="switch-track" /></label>
+                </div>
+                {holidayEnabled ? (
+                  <>
+                    <div className="field-grid compact-grid">
+                      <Field label="Worker pattern"><select value={holidayWorker} onChange={e => setHolidayWorker(e.target.value as typeof holidayWorker)}><option value="irregular-hours">Irregular-hours worker</option><option value="part-year">Part-year worker</option></select></Field>
+                      <Field label="Holiday-pay treatment"><select value={holidayTreatment} onChange={e => setHolidayTreatment(e.target.value as typeof holidayTreatment)}><option value="accrue-and-pay-when-taken">Accrue and pay when leave is taken</option><option value="rolled-up">Rolled-up holiday pay</option></select></Field>
+                      <Field label="Leave year start date" hint="Must be 1 April 2024 or later."><input type="date" value={leaveYearStart} onChange={e => setLeaveYearStart(e.target.value)} required /></Field>
+                      <Field label="Hours worked this pay period"><input type="number" min="0" step="0.25" value={hoursWorked} onChange={e => setHoursWorked(e.target.value)} required /></Field>
+                      <Field label="Current hourly rate" hint="Used to value accrued entitlement, not to calculate current take-home."><div className="input-with-prefix"><span>£</span><input type="number" min="0.01" step="0.01" value={currentHourlyRate} onChange={e => setCurrentHourlyRate(e.target.value)} required /></div></Field>
+                    </div>
+                    <div className="calculation-note"><span className="note-symbol">i</span><span>{holidayTreatment === "rolled-up" ? "12.07% rolled-up pay is included within gross employment pay and itemised separately. Eligibility and payslip presentation must be confirmed." : "This estimates accrued holiday hours and value. Accrued entitlement is not take-home cash. Paying holiday when taken is not enabled here because the compliant 52-week reference-period history is not yet collected."}</span></div>
+                  </>
+                ) : null}
               </div>
 
               {error ? <div className="error-message" role="alert">{error}</div> : null}
@@ -368,6 +407,11 @@ function App() {
                   <p className="result-subtitle">After estimated employee deductions</p>
                   <div className="result-divider" />
                   <div className="result-line"><span>Gross employment pay</span><strong>{money(result.grossEmploymentPay)}</strong></div>
+                  {result.holiday ? <>
+                    <div className="result-line"><span>Holiday hours accrued this period</span><strong>{result.holiday.holiday.accruedHolidayHoursThisPeriod.toFixed(0)} hrs</strong></div>
+                    <div className="result-line"><span>Accrued holiday value (not cash pay)</span><strong>{money(result.holiday.holiday.accruedHolidayPayValuePence)}</strong></div>
+                    {result.holiday.holiday.rolledUpHolidayPayPence > 0 ? <div className="result-line"><span>Rolled-up holiday pay included in gross</span><strong>{money(result.holiday.holiday.rolledUpHolidayPayPence)}</strong></div> : null}
+                  </> : null}
                   <div className="result-line"><span>Income Tax</span><strong>{money(result.paye.estimatedTaxThisPeriod)}</strong></div>
                   <div className="result-line"><span>Employee National Insurance</span><strong>{money(result.employeeNi.employeeNi)}</strong></div>
                   <div className="result-line"><span>Employee pension from pay</span><strong>{money(result.employeePensionPayrollDeduction)}</strong></div>
