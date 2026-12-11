@@ -17,6 +17,8 @@ export interface LoanDeduction {
   excessEarnings: Pence;
   ratePercent: 9 | 6;
   deduction: Pence;
+  calculationBasis: "weekly-multiplied" | "monthly";
+  periodMultiplier: number;
 }
 
 export interface StudentLoanResult {
@@ -44,49 +46,53 @@ const ANNUAL_THRESHOLDS: Record<StudentLoanPlan | "postgraduate", Pence> = {
   postgraduate: 2_100_000
 };
 
-function periodThreshold(annualThreshold: Pence, periods: number): Pence {
-  // HMRC specifies periodic thresholds as annual threshold / periods,
-  // rounded down to the nearest penny.
-  return Math.floor(annualThreshold / periods);
-}
-
 function calculateDeduction(
   earnings: Pence,
-  threshold: Pence,
+  annualThreshold: Pence,
+  frequency: LoanPayFrequency,
   ratePercent: 9 | 6
 ): LoanDeduction {
+  if (frequency === "monthly") {
+    // HMRC monthly thresholds are annual threshold / 12, rounded down to a penny.
+    const threshold = Math.floor(annualThreshold / 12);
+    const excessEarnings = Math.max(0, earnings - threshold);
+    const deduction = Math.floor((excessEarnings * ratePercent) / 10_000) * 100;
+    return { threshold, excessEarnings, ratePercent, deduction, calculationBasis: "monthly", periodMultiplier: 1 };
+  }
+
+  // HMRC requires fortnightly and four-weekly payroll to calculate the
+  // deduction on average weekly earnings, round the weekly deduction down
+  // to whole pounds, then multiply by the number of weeks in the period.
+  const weeks = frequency === "weekly" ? 1 : frequency === "fortnightly" ? 2 : 4;
+  const weeklyThreshold = Math.floor(annualThreshold / 52);
+  const threshold = weeklyThreshold * weeks;
   const excessEarnings = Math.max(0, earnings - threshold);
-  // HMRC rounds the calculated deduction down to a whole pound.
-  const deduction = Math.floor((excessEarnings * ratePercent) / 10_000) * 100;
-  return { threshold, excessEarnings, ratePercent, deduction };
+  const weeklyWholePounds = Math.floor((excessEarnings * ratePercent) / (weeks * 10_000));
+  const deduction = weeklyWholePounds * 100 * weeks;
+  return { threshold, excessEarnings, ratePercent, deduction, calculationBasis: "weekly-multiplied", periodMultiplier: weeks };
 }
 
 /**
  * Indicative 2026/27 PAYE student loan deductions for one student-loan plan
  * and, optionally, a postgraduate loan. Uses NI-able earnings and HMRC
- * period thresholds; deductions are rounded down to whole pounds.
+ * monthly thresholds or HMRC's weekly-multiplied method for fortnightly and
+ * four-weekly pay; deductions are rounded down to whole pounds per calculation period.
  */
 export function estimateStudentLoanDeductions(input: StudentLoanInput): StudentLoanResult {
   const { niableEarnings, frequency, studentLoanPlan, postgraduateLoan = false } = input;
   if (!Number.isSafeInteger(niableEarnings) || niableEarnings < 0) {
     throw new RangeError("NI-able earnings must be a non-negative integer number of pence");
   }
-  const periods = PERIODS[frequency];
-  if (!periods) throw new RangeError("Unsupported pay frequency");
+  if (!PERIODS[frequency]) throw new RangeError("Unsupported pay frequency");
+  if (studentLoanPlan !== undefined && !Object.prototype.hasOwnProperty.call(ANNUAL_THRESHOLDS, studentLoanPlan)) {
+    throw new RangeError("Unsupported student loan plan");
+  }
 
   const studentLoan = studentLoanPlan
-    ? calculateDeduction(
-        niableEarnings,
-        periodThreshold(ANNUAL_THRESHOLDS[studentLoanPlan], periods),
-        9
-      )
+    ? calculateDeduction(niableEarnings, ANNUAL_THRESHOLDS[studentLoanPlan], frequency, 9)
     : undefined;
   const postgraduate = postgraduateLoan
-    ? calculateDeduction(
-        niableEarnings,
-        periodThreshold(ANNUAL_THRESHOLDS.postgraduate, periods),
-        6
-      )
+    ? calculateDeduction(niableEarnings, ANNUAL_THRESHOLDS.postgraduate, frequency, 6)
     : undefined;
 
   return {

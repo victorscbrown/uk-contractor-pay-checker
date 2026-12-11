@@ -52,7 +52,7 @@ describe("2026/27 student and postgraduate loan deductions", () => {
     expect(result.totalDeduction).toBe(poundsToPence(124));
   });
 
-  it("calculates weekly, fortnightly and four-weekly thresholds using HMRC period counts", () => {
+  it("uses weekly thresholds multiplied for fortnightly and four-weekly periods", () => {
     const weekly = estimateStudentLoanDeductions({
       niableEarnings: poundsToPence(600),
       frequency: "weekly",
@@ -69,8 +69,30 @@ describe("2026/27 student and postgraduate loan deductions", () => {
       studentLoanPlan: "plan-1"
     });
     expect(weekly.studentLoan?.threshold).toBe(poundsToPence(517.30));
-    expect(fortnightly.studentLoan?.threshold).toBe(poundsToPence(1_034.61));
-    expect(fourWeekly.studentLoan?.threshold).toBe(poundsToPence(2_069.23));
+    expect(fortnightly.studentLoan?.threshold).toBe(poundsToPence(1_034.60));
+    expect(fourWeekly.studentLoan?.threshold).toBe(poundsToPence(2_069.20));
+    expect(weekly.studentLoan?.deduction).toBe(poundsToPence(7));
+    expect(fortnightly.studentLoan?.deduction).toBe(poundsToPence(14));
+    expect(fourWeekly.studentLoan?.deduction).toBe(poundsToPence(28));
+  });
+
+  it("rounds weekly loan deductions before multiplying a multi-week pay period", () => {
+    const fortnightly = estimateStudentLoanDeductions({
+      niableEarnings: poundsToPence(1_152),
+      frequency: "fortnightly",
+      studentLoanPlan: "plan-2"
+    });
+    const fourWeekly = estimateStudentLoanDeductions({
+      niableEarnings: poundsToPence(2_304),
+      frequency: "four-weekly",
+      studentLoanPlan: "plan-2"
+    });
+    // £576 average weekly pay is only £10.91 above the Plan 2 weekly threshold.
+    // 9% is less than £1, so the weekly deduction rounds to £0 before multiplying.
+    expect(fortnightly.studentLoan?.deduction).toBe(0);
+    expect(fourWeekly.studentLoan?.deduction).toBe(0);
+    expect(fortnightly.studentLoan?.calculationBasis).toBe("weekly-multiplied");
+    expect(fourWeekly.studentLoan?.periodMultiplier).toBe(4);
   });
 
   it("returns zero below threshold and rejects invalid earnings", () => {
@@ -84,5 +106,8 @@ describe("2026/27 student and postgraduate loan deductions", () => {
       frequency: "weekly",
       studentLoanPlan: "plan-1"
     })).toThrow(/NI-able earnings/);
+    expect(() => estimateStudentLoanDeductions({
+      niableEarnings: poundsToPence(3_000), frequency: "monthly", studentLoanPlan: "plan-3" as never
+    })).toThrow(/Unsupported student loan plan/);
   });
 });

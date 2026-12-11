@@ -6,8 +6,9 @@
 - A postgraduate loan can be deducted at the same time.
 - Deductions use earnings subject to Class 1 National Insurance.
 - Student loans are calculated at 9%; postgraduate loans at 6%.
-- Annual thresholds are converted to the pay-period threshold by dividing by the number of periods (52 weekly, 26 fortnightly, 13 four-weekly, 12 monthly), rounded down to the penny.
-- Each loan deduction is rounded down to a whole pound.
+- Monthly pay uses the annual threshold divided by 12, rounded down to the penny; the deduction is rounded down to a whole pound.
+- Weekly pay uses the annual threshold divided by 52, rounded down to the penny; the deduction is rounded down to a whole pound.
+- Fortnightly and four-weekly pay follow HMRC's specific method: calculate the deduction on average weekly earnings, round the weekly deduction down to a whole pound, then multiply by 2 or 4. The weekly threshold is also multiplied by 2 or 4 for reporting.
 
 | Loan type | Annual threshold | Rate |
 |---|---:|---:|
@@ -24,4 +25,4 @@ This is an indicative standard PAYE period calculator. It does not model attachm
 ## Official sources
 
 - HMRC, *Collection of student loans from 6 April 2026*: thresholds, rates, period calculation, NI-able earnings basis and whole-pound rounding.
-- HMRC, *2026 to 2027 Student and Postgraduate Loan deduction tables*: payroll table examples and period deductions.
+- HMRC, *2026 to 2027 Student and Postgraduate Loan deduction tables*: payroll table examples and period deductions. In particular, the guidance for periods other than weekly or monthly requires weekly calculations to be multiplied for multi-week periods.
