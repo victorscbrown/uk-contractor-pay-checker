@@ -32,7 +32,7 @@ Employer-side costs must not be presented as deductions from employee gross pay.
 
 The `phase-1-calculation-foundation` branch contains the 2026/27 calculation engine, integrated umbrella take-home pipeline, pay-period PAYE, category A employee NI, student and postgraduate loans, employee pension estimates, holiday-pay components, regression tests and a first responsive React interface.
 
-The interface currently estimates day-rate contracts using average pay periods. It does not yet expose the full holiday-pay workflow and is not ready for public launch. PAYE and pension outputs remain indicative; specialist payroll review and comparison against HMRC Basic PAYE Tools / recognised payroll software are still required.
+The interface currently estimates day-rate contracts using average pay periods and exposes an indicative holiday-pay workflow for qualifying irregular-hours and part-year workers. It does not maintain a persistent leave-year ledger or calculate every statutory absence, carry-over, contractual enhancement or payroll edge case. PAYE and pension outputs remain indicative; specialist payroll review and comparison against HMRC Basic PAYE Tools / recognised payroll software are still required before public launch. Browser-level visual and interaction testing also remains outstanding.
 
 See `docs/payroll-validation-matrix.md`, `docs/umbrella-take-home-pipeline.md` and `docs/assumptions-and-limitations.md` for current coverage and limitations.
 

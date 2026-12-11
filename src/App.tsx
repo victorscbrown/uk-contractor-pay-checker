@@ -355,7 +355,7 @@ function App() {
                     <span>Uses the statutory qualifying-earnings band as an illustration.</span>
                   </div>
                   <label className="switch">
-                    <input type="checkbox" checked={pensionEnabled} onChange={e => setPensionEnabled(e.target.checked)} />
+                    <input type="checkbox" aria-label="Include an employee pension contribution" checked={pensionEnabled} onChange={e => setPensionEnabled(e.target.checked)} />
                     <span className="switch-track" />
                   </label>
                 </div>
@@ -391,7 +391,7 @@ function App() {
                 <h3><span className="number-chip">4</span> Holiday pay</h3>
                 <div className="toggle-row">
                   <div><strong>Include statutory holiday-pay treatment</strong><span>For eligible irregular-hours and part-year workers only.</span></div>
-                  <label className="switch"><input type="checkbox" checked={holidayEnabled} onChange={e => setHolidayEnabled(e.target.checked)} /><span className="switch-track" /></label>
+                  <label className="switch"><input type="checkbox" aria-label="Include statutory holiday-pay treatment" checked={holidayEnabled} onChange={e => setHolidayEnabled(e.target.checked)} /><span className="switch-track" /></label>
                 </div>
                 {holidayEnabled ? (
                   <>
@@ -399,7 +399,7 @@ function App() {
                       <Field label="Worker pattern"><select value={holidayWorker} onChange={e => setHolidayWorker(e.target.value as typeof holidayWorker)}><option value="irregular-hours">Irregular-hours worker</option><option value="part-year">Part-year worker</option></select></Field>
                       <Field label="Holiday-pay treatment"><select value={holidayTreatment} onChange={e => setHolidayTreatment(e.target.value as typeof holidayTreatment)}><option value="accrue-and-pay-when-taken">Accrue and pay when leave is taken</option><option value="rolled-up">Rolled-up holiday pay</option></select></Field>
                       <Field label="Leave year start date" hint="Must be 1 April 2024 or later."><input type="date" value={leaveYearStart} onChange={e => setLeaveYearStart(e.target.value)} required /></Field>
-                      <Field label="Hours worked this pay period"><input type="number" min="0" step="0.25" value={hoursWorked} onChange={e => setHoursWorked(e.target.value)} required /></Field>
+                      <Field label="Hours worked this pay period" hint="Enter hours actually worked, excluding any holiday hours taken."><input type="number" min="0" step="0.25" value={hoursWorked} onChange={e => setHoursWorked(e.target.value)} required /></Field>
                       <Field label="Current hourly rate" hint="Used to value accrued entitlement, not to calculate current take-home."><div className="input-with-prefix"><span>£</span><input type="number" min="0.01" step="0.01" value={currentHourlyRate} onChange={e => setCurrentHourlyRate(e.target.value)} required /></div></Field>
                     </div>
                     {holidayTreatment === "accrue-and-pay-when-taken" ? (
