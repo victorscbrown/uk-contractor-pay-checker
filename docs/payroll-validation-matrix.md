@@ -1,0 +1,58 @@
+# Payroll validation matrix — 2026/27
+
+## Purpose and status
+
+This document records reference scenarios used to validate the Phase 1 calculation engine. The expected values below are deterministic module-level calculations using the published 2026/27 parameters. They are not a claim that the calculator reproduces every HMRC Basic PAYE Tools result or an umbrella provider's actual payslip.
+
+**Validation status:** automated calculation and regression tests pass. Independent payroll-specialist review and comparison against real payroll software / anonymised umbrella payslips remain outstanding.
+
+## Reference scenarios
+
+| Area | Scenario | Expected result | Test coverage |
+|---|---|---:|---|
+| Assignment | £1,000 weekly assignment income, £20 margin, £96 employer NI threshold, 15% employer NI | Gross employment pay £864.69; employer NI £115.30; residual £0.01 | Assignment reconciliation tests |
+| PAYE — rUK | Monthly £3,000, 1257L, non-cumulative | £390.50 estimated tax | PAYE tests |
+| PAYE — Scotland | Monthly £3,000, S1257L, non-cumulative | £392.59 estimated tax | PAYE tests |
+| PAYE — Scottish advanced/top boundary | Monthly £15,000, S1257L, non-cumulative | £5,666.72 estimated tax under the estimator's band-proration model | Scottish upper-band regression test |
+| Employee NI | Monthly £3,000, category A | £156.16 employee NI | Period NI tests |
+| Student loan | Monthly £3,000, Plan 2 | £49 deduction after whole-pound rounding | Student-loan tests |
+| Postgraduate loan | Monthly £3,000 | £75 deduction after whole-pound rounding | Student-loan tests |
+| Combined loans | Monthly £3,000, Plan 2 plus postgraduate | £124 total | Student-loan tests |
+| Pension — relief at source | Monthly £3,000, 5% of £2,480 qualifying earnings | £124 gross contribution; £99.20 payroll deduction; £24.80 basic-rate relief | Pension tests |
+| Pension — net pay | Same qualifying earnings and 5% employee rate | £124 gross contribution deducted before PAYE taxable pay is calculated | Pension and pipeline tests |
+| Rolled-up holiday | £1,000 work pay at 12.07% | £120.70 holiday pay; £1,120.70 total gross component | Holiday integration tests |
+
+## Statutory reference points checked
+
+- **Income Tax:** 2026/27 Personal Allowance £12,570; rUK basic/higher/additional rates 20%/40%/45%; Scottish taxable-income bands 19%, 20%, 21%, 42%, 45% and 48%. The Scottish advanced-rate taxable band runs from £62,431 to £125,140, giving a band width of £62,710.
+- **Employee Class 1 NI:** standard category A rates 8% between the Primary Threshold and Upper Earnings Limit, then 2%; 2026/27 monthly thresholds £1,048 and £4,189.
+- **Employer Class 1 NI:** standard category A rate 15%; 2026/27 monthly Secondary Threshold £417. The assignment module requires the caller to supply the correct threshold for the pay period.
+- **Student and postgraduate loans:** Plan 1 £26,900, Plan 2 £29,385, Plan 4 £33,795, Plan 5 £25,000, postgraduate £21,000; recovery rates 9% and 6%. The payroll earnings basis is the same gross pay used for employer secondary Class 1 NI.
+- **Workplace pension qualifying earnings:** 2026/27 lower and upper qualifying earnings limits £6,240 and £50,270 annually, with period-specific bands supplied by The Pensions Regulator.
+
+## Important modelling qualifications
+
+1. **PAYE is an estimator, not HMRC payroll software.** It prorates annual allowances and bands. HMRC payroll tables use their own pay-adjustment and rounding conventions. Week 53, 27th fortnightly payday, 14th four-weekly payday, K codes, prior-employer adjustments and many special tax-code cases are not implemented.
+2. **PAYE comparison is not yet independently certified.** The reference figures above verify the engine's published-band calculations; they do not constitute a complete reconciliation against HMRC Basic PAYE Tools.
+3. **Employee NI supports category A only.** Directors' annual method, deferment, category-specific rates and irregular/additional NI periods are excluded.
+4. **Pension uses the statutory qualifying-earnings band as an illustration.** Scheme-specific pensionable pay, enrolment eligibility, salary sacrifice, employer contribution rules and higher-rate relief are not determined.
+5. **Student loans use Class 1 NI-able earnings.** Only one undergraduate plan plus a postgraduate loan is modelled. Priority attachment orders, protected earnings, notices and unusual pay periods are excluded. Multi-week calculations follow HMRC's average-weekly method and multiply the rounded weekly deduction.
+6. **Holiday pay requires correct classification and payroll data.** The caller remains responsible for irregular-hours/part-year eligibility, normal remuneration, leave-year records and statutory protections.
+7. **Umbrella-specific items are not yet included.** Examples include attachment orders, salary advances, insurance, benefits, expenses, statutory payments and provider-specific deductions.
+8. **Employer-side cost assumptions matter.** Apprenticeship Levy is only an explicitly supplied allocation; the statutory levy depends on the employer's annual pay bill and allowance. Employment Allowance or umbrella-specific allocation policies are not inferred.
+
+## Required before public launch
+
+- Obtain payroll-specialist review of the calculation sequence, PAYE code handling, pension treatment and holiday-pay implementation.
+- Compare a controlled set of weekly, fortnightly, four-weekly and monthly scenarios with HMRC Basic PAYE Tools or a recognised payroll system.
+- Compare at least three anonymised umbrella payslips with known assignment income, margin, employer NI, pension treatment and deductions. Do not retain personal identifiers.
+- Record each discrepancy, its explanation, and a regression test before accepting the scenario.
+- Complete dependency/security audit and review the npm audit findings before production deployment.
+
+## Official sources
+
+- HMRC, [Rates and thresholds for employers 2026 to 2027](https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027).
+- HMRC, [Income Tax rates and allowances for 2026 to 2027](https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past).
+- HMRC, [Collection of student loans from 6 April 2026](https://www.gov.uk/government/publications/payroll-technical-specifications-student-loans/collection-of-student-loans-from-6-april-2026).
+- HMRC, [2026 to 2027 Student and Postgraduate Loan deduction tables](https://www.gov.uk/government/publications/sl3-student-loan-deduction-tables/2026-to-2027-student-and-postgraduate-loan-deduction-tables).
+- The Pensions Regulator, [Earnings thresholds for 2026 to 2027](https://www.thepensionsregulator.gov.uk/employers/new-employers/im-an-employer-who-doesnt-have-to-provide-a-pension-now/declare-your-compliance/ongoing-duties-for-employers/earnings-thresholds).
