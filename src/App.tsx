@@ -7,6 +7,7 @@ import { calculateUmbrellaTakeHome, type UmbrellaTakeHomeResult } from "./calcul
 import type { PayFrequency, PayeBasis } from "./calculator/payroll/paye-income-tax";
 import type { StudentLoanPlan } from "./calculator/payroll/student-loans";
 import type { TaxJurisdiction } from "./calculator/tax/income-tax";
+import { calculateHolidayPayAverage, type HolidayPayReferenceWeek } from "./calculator/payroll/holiday-pay-average";
 
 const WEEKS_PER_PERIOD: Record<PayFrequency, number> = {
   weekly: 1,
@@ -56,6 +57,23 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   );
 }
 
+function parseHolidayReferenceCsv(csv: string): HolidayPayReferenceWeek[] {
+  const lines = csv.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  if (lines.length === 0) throw new RangeError("Enter at least one reference-period week.");
+  const rows = lines[0].toLowerCase().includes("weekendingdate") ? lines.slice(1) : lines;
+  return rows.map((line, index) => {
+    const columns = line.split(",").map(value => value.trim());
+    if (columns.length !== 4) throw new RangeError("Reference week row " + (index + 1) + " must have four comma-separated values.");
+    const [weekEndingDate, payText, hoursText, eligibleText] = columns;
+    const pay = Number(payText); const hours = Number(hoursText); const eligible = eligibleText.toLowerCase();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(weekEndingDate)) throw new RangeError("Reference week row " + (index + 1) + " has an invalid date.");
+    if (!Number.isFinite(pay) || pay < 0) throw new RangeError("Reference week row " + (index + 1) + " has invalid remuneration.");
+    if (!Number.isFinite(hours) || hours < 0) throw new RangeError("Reference week row " + (index + 1) + " has invalid hours.");
+    if (!["true", "false", "yes", "no"].includes(eligible)) throw new RangeError("Reference week row " + (index + 1) + " eligibility must be true/false or yes/no.");
+    return { weekEndingDate, normalRemunerationPence: poundsToPence(pay), hoursWorked: hours, eligible: eligible === "true" || eligible === "yes" };
+  });
+}
+
 function App() {
   const [dayRate, setDayRate] = useState("");
   const [daysPerWeek, setDaysPerWeek] = useState("5");
@@ -81,6 +99,10 @@ function App() {
   const [leaveYearStart, setLeaveYearStart] = useState("2026-04-06");
   const [hoursWorked, setHoursWorked] = useState("40");
   const [currentHourlyRate, setCurrentHourlyRate] = useState("");
+  const [holidayStartDate, setHolidayStartDate] = useState("");
+  const [holidayHoursTaken, setHolidayHoursTaken] = useState("0");
+  const [openingHolidayBalance, setOpeningHolidayBalance] = useState("0");
+  const [holidayReferenceCsv, setHolidayReferenceCsv] = useState("");
   const [result, setResult] = useState<UmbrellaTakeHomeResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -164,18 +186,31 @@ function App() {
         const workedHours = numberFrom(hoursWorked, "Hours worked in this pay period", 0);
         const hourlyRate = numberFrom(currentHourlyRate, "Current hourly rate", 0.01);
         let workPay = assignmentPreview.grossEmploymentPay;
+        let referencePeriod: { holidayStartDate: string; weeks: HolidayPayReferenceWeek[] } | undefined;
+        const hoursTaken = holidayTreatment === "accrue-and-pay-when-taken" ? numberFrom(holidayHoursTaken, "Holiday hours taken", 0) : 0;
+        const openingBalance = numberFrom(openingHolidayBalance, "Opening accrued holiday balance", 0);
         if (holidayTreatment === "rolled-up") {
           const gross = assignmentPreview.grossEmploymentPay;
           workPay = Math.floor(gross / 1.1207);
           while (workPay > 0 && workPay + Math.round(workPay * 0.1207) > gross) workPay--;
           while (workPay + Math.round(workPay * 0.1207) < gross) workPay++;
           if (workPay + Math.round(workPay * 0.1207) !== gross) throw new RangeError("This gross amount cannot be reconciled exactly to rolled-up holiday pay. Adjust the assignment inputs slightly.");
+        } else if (hoursTaken > 0) {
+          if (!holidayStartDate) throw new RangeError("Enter the date your holiday starts.");
+          const weeks = parseHolidayReferenceCsv(holidayReferenceCsv);
+          referencePeriod = { holidayStartDate, weeks };
+          const average = calculateHolidayPayAverage(referencePeriod);
+          if (average.averageHourlyRatePence === null) throw new RangeError("The reference period has no eligible paid hours. A fair-pay assessment is required.");
+          const holidayPay = Math.round(hoursTaken * average.averageHourlyRatePence);
+          if (holidayPay > assignmentPreview.grossEmploymentPay) throw new RangeError("Holiday pay exceeds the reconciled assignment gross for this period.");
+          workPay = assignmentPreview.grossEmploymentPay - holidayPay;
         }
         holiday = { holiday: {
           workerCategory: holidayWorker, leaveYearStartDate: leaveYearStart,
-          treatment: holidayTreatment, hoursWorked: workedHours,
-          workPay, currentHourlyRate: poundsToPence(hourlyRate)
-        }};
+          treatment: holidayTreatment, hoursWorked: workedHours, workPay,
+          currentHourlyRate: poundsToPence(hourlyRate), openingAccruedHolidayHours: openingBalance,
+          ...(hoursTaken > 0 ? { holidayHoursTaken: hoursTaken } : {})
+        }, ...(referencePeriod ? { referencePeriod } : {}) };
       }
       setResult(calculateUmbrellaTakeHome({ assignment: assignmentInput, payroll, ...(holiday ? { holiday } : {}) }));
     } catch (cause) {
@@ -383,7 +418,19 @@ function App() {
                       <Field label="Hours worked this pay period"><input type="number" min="0" step="0.25" value={hoursWorked} onChange={e => setHoursWorked(e.target.value)} required /></Field>
                       <Field label="Current hourly rate" hint="Used to value accrued entitlement, not to calculate current take-home."><div className="input-with-prefix"><span>£</span><input type="number" min="0.01" step="0.01" value={currentHourlyRate} onChange={e => setCurrentHourlyRate(e.target.value)} required /></div></Field>
                     </div>
-                    <div className="calculation-note"><span className="note-symbol">i</span><span>{holidayTreatment === "rolled-up" ? "12.07% rolled-up pay is included within gross employment pay and itemised separately. Eligibility and payslip presentation must be confirmed." : "This estimates accrued holiday hours and value. Accrued entitlement is not take-home cash. Paying holiday when taken is not enabled here because the compliant 52-week reference-period history is not yet collected."}</span></div>
+                    {holidayTreatment === "accrue-and-pay-when-taken" ? (
+                      <>
+                        <div className="field-grid compact-grid">
+                          <Field label="Opening accrued holiday balance (hours)" hint="Available balance before this pay period."><input type="number" min="0" step="0.5" value={openingHolidayBalance} onChange={e => setOpeningHolidayBalance(e.target.value)} /></Field>
+                          <Field label="Holiday hours taken in this pay period"><input type="number" min="0" step="0.5" value={holidayHoursTaken} onChange={e => setHolidayHoursTaken(e.target.value)} /></Field>
+                          {Number(holidayHoursTaken) > 0 ? <Field label="First day of holiday" hint="Reference weeks must end before this date."><input type="date" value={holidayStartDate} onChange={e => setHolidayStartDate(e.target.value)} required /></Field> : null}
+                        </div>
+                        {Number(holidayHoursTaken) > 0 ? <Field label="52-week holiday-pay reference history" hint="One week per line: week-ending date, normal remuneration in £, hours worked, eligible (true/false). Supply up to 104 weeks; the calculator selects the latest 52 eligible paid weeks.">
+                          <textarea className="reference-history-input" rows={7} value={holidayReferenceCsv} onChange={e => setHolidayReferenceCsv(e.target.value)} placeholder={"2026-11-27,1000.00,40,true\n2026-11-20,950.00,38,true\n2026-11-13,0,0,false"} />
+                        </Field> : null}
+                      </>
+                    ) : null}
+                    <div className="calculation-note"><span className="note-symbol">i</span><span>{holidayTreatment === "rolled-up" ? "12.07% rolled-up pay is included within gross employment pay and itemised separately. Eligibility and payslip presentation must be confirmed." : "When leave is taken, the estimate uses the latest eligible paid weeks from the supplied 104-week window. Correctly classify normal remuneration and excluded weeks using payroll records; enhanced contractual leave and special statutory protections are not fully modelled."}</span></div>
                   </>
                 ) : null}
               </div>
@@ -410,7 +457,11 @@ function App() {
                   {result.holiday ? <>
                     <div className="result-line"><span>Holiday hours accrued this period</span><strong>{result.holiday.holiday.accruedHolidayHoursThisPeriod.toFixed(0)} hrs</strong></div>
                     <div className="result-line"><span>Accrued holiday value (not cash pay)</span><strong>{money(result.holiday.holiday.accruedHolidayPayValuePence)}</strong></div>
+                    <div className="result-line"><span>Holiday hours taken</span><strong>{result.holiday.holiday.holidayHoursTaken.toFixed(1)} hrs</strong></div>
+                    {result.holiday.holiday.holidayPayForLeavePence > 0 ? <div className="result-line"><span>Holiday pay included in gross</span><strong>{money(result.holiday.holiday.holidayPayForLeavePence)}</strong></div> : null}
+                    <div className="result-line"><span>Closing accrued holiday balance</span><strong>{result.holiday.holiday.closingAccruedHolidayHours.toFixed(1)} hrs</strong></div>
                     {result.holiday.holiday.rolledUpHolidayPayPence > 0 ? <div className="result-line"><span>Rolled-up holiday pay included in gross</span><strong>{money(result.holiday.holiday.rolledUpHolidayPayPence)}</strong></div> : null}
+                    {result.holiday.referencePeriodAverage ? <div className="result-line"><span>Reference weeks used</span><strong>{result.holiday.referencePeriodAverage.weeksConsidered}</strong></div> : null}
                   </> : null}
                   <div className="result-line"><span>Income Tax</span><strong>{money(result.paye.estimatedTaxThisPeriod)}</strong></div>
                   <div className="result-line"><span>Employee National Insurance</span><strong>{money(result.employeeNi.employeeNi)}</strong></div>
