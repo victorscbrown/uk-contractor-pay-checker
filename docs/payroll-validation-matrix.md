@@ -4,7 +4,7 @@
 
 This document records reference scenarios used to validate the Phase 1 calculation engine. The expected values below are deterministic module-level calculations using the published 2026/27 parameters. They are not a claim that the calculator reproduces every HMRC Basic PAYE Tools result or an umbrella provider's actual payslip.
 
-**Validation status:** automated calculation and regression tests pass. Published HMRC arithmetic benchmarks are now covered for student loans and holiday pay. A direct run-through against HMRC’s public PAYE calculator, payroll-software comparison and payroll-specialist review remain outstanding.
+**Validation status:** automated calculation and regression tests pass. Published HMRC arithmetic benchmarks are covered for student loans and holiday pay. HMRC also publishes a dedicated umbrella-pay calculator updated for 2026/27; direct scenario comparison against that tool, payroll-software comparison and payroll-specialist review remain outstanding.
 
 ## Reference scenarios
 
@@ -55,19 +55,22 @@ The holiday-pay regression suite also includes:
 
 These checks validate the corresponding statutory arithmetic examples. They do not validate worker classification, the complete leave-year ledger, payroll-provider implementation or all holiday-pay protections.
 
-## Independent PAYE and payroll-software comparison — outstanding
+## Independent umbrella and payroll-software comparison — outstanding
 
-HMRC provides a public PAYE tax calculator for the current tax year, updated for 2026/27. It accepts the employee tax code, payment date, pay frequency and gross pay before deductions; cumulative cases may also require previous-period gross pay and tax due. This is a suitable independent comparator for the PAYE component. The calculator session could not be opened in this browser session because the service requires cookies, so no live result comparison is claimed yet.
+**Primary comparator: HMRC's dedicated umbrella-pay calculator.** HMRC's official [Work out pay from an umbrella company](https://www.gov.uk/guidance/work-out-pay-from-an-umbrella-company) service estimates gross pay, net pay and deductions for a single umbrella role. HMRC updated it on 6 April 2026 for the 2026/27 tax year. It requires the assignment rate and is designed around standard category A National Insurance; HMRC says results are most accurate for workers aged 21 or over and below State Pension age. This is materially closer to this product's end-to-end use case than a standalone PAYE calculator. The live calculator redirected to a cookie/session-blocked page in this browser session, so no live comparison is claimed yet.
+
+**Secondary comparator: HMRC's public PAYE tax calculator.** This is suitable for isolating the Income Tax component and supports weekly, fortnightly, four-weekly and monthly pay periods. HMRC updated it for 2026/27 on 6 April 2026. Cumulative cases may require previous-period gross pay and tax due. The live calculator also requires a working cookie-enabled session, so no live result comparison is claimed yet.
 
 HMRC Basic PAYE Tools remains a separate payroll-software reference. The current HMRC download page lists version 26.1.26134.173934 for 2026/27. It is intended for employers with fewer than 10 employees and requires employer registration and PAYE Online access. It is not an unauthenticated public calculator. No claim of comparison with Basic PAYE Tools or another commercial payroll engine is made.
 
-The public PAYE calculator validates Income Tax only; it does not independently validate employee NI, student-loan deductions, pension deductions, umbrella assignment-cost reconciliation or holiday pay. Those require their own official tables, worked examples, payroll software or anonymised payslips.
+The dedicated HMRC umbrella calculator is the preferred end-to-end comparator for standard umbrella scenarios, but its public guidance does not establish that it validates every feature in this implementation (including holiday accrual/taken, every pension method, loan notices or provider-specific deductions). The standalone PAYE calculator validates Income Tax only. Use each tool only for the scope it supports; other components still require official tables, worked examples, payroll software or anonymised payslips.
 
 The next comparison pack should record, for each scenario: tax year; payment date and pay period; tax code and cumulative/non-cumulative basis; taxable and NI-able gross; year-to-date pay and tax; NI category; pension scheme method and pensionable pay; student-loan notices; employer-side assignment costs; and holiday-pay treatment. Compare PAYE, employee NI, loan deductions, pension deductions, gross pay and net pay separately. Record the exact software/version and any rounding differences.
 
 ## Required before public launch
 
-- Run the HMRC public PAYE calculator against controlled 2026/27 weekly, fortnightly, four-weekly and monthly scenarios, including cumulative and non-cumulative tax codes; record inputs, outputs and any rounding differences.
+- Run HMRC's dedicated umbrella-pay calculator against controlled 2026/27 standard category A scenarios; record the assignment rate, period, inputs, gross/net outputs and each deduction.
+- Run the standalone HMRC PAYE calculator against controlled 2026/27 weekly, fortnightly, four-weekly and monthly scenarios, including cumulative and non-cumulative tax codes; record inputs, outputs and any rounding differences.
 - Obtain payroll-specialist review of the calculation sequence, PAYE code handling, pension treatment and holiday-pay implementation.
 - Compare a controlled set of weekly, fortnightly, four-weekly and monthly scenarios with HMRC Basic PAYE Tools or a recognised payroll system.
 - Compare at least three anonymised umbrella payslips with known assignment income, margin, employer NI, pension treatment and deductions. Do not retain personal identifiers.
@@ -76,6 +79,7 @@ The next comparison pack should record, for each scenario: tax year; payment dat
 
 ## Official sources
 
+- HMRC, [Work out pay from an umbrella company](https://www.gov.uk/guidance/work-out-pay-from-an-umbrella-company) (dedicated umbrella gross/net calculator; updated 6 April 2026).
 - HMRC, [Work out an employee’s Income Tax — public PAYE calculator](https://www.gov.uk/guidance/work-out-an-employees-income-tax).
 - HMRC, [Rates and thresholds for employers 2026 to 2027](https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027).
 - HMRC, [Income Tax rates and allowances for 2026 to 2027](https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past).
