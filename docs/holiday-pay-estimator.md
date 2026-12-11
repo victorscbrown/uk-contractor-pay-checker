@@ -1,55 +1,35 @@
-# Holiday pay estimator — 2026/27
+# Holiday entitlement and pay calculations — 2026/27
 
-## Purpose and legal scope
+## Scope
+The holiday foundation separates (1) statutory leave accrual, (2) the 52-week holiday-pay reference period and (3) payroll treatment. These components do not determine worker status or replace legal review.
 
-This module provides a period-level estimate for workers who legally qualify as either irregular-hours workers or part-year workers. It implements the statutory 12.07% accrual method for leave years beginning on or after 1 April 2024.
+## Statutory entitlement
+For leave years beginning on or after 1 April 2024, qualifying irregular-hours and part-year workers accrue statutory holiday at 12.07% of hours worked in each pay period. Accrual is rounded to the nearest whole hour: below 30 minutes down; 30 minutes or more up.
 
-An umbrella or agency worker is not automatically an irregular-hours or part-year worker. Classification depends on the contract and actual working pattern. A fixed-hours worker does not become an irregular-hours worker merely because their shifts rotate.
+The statutory minimum is 5.6 weeks, subject to a maximum of 28 days. The ledger therefore requires the caller to supply the 5.6-week cap converted into hours for the worker's contractual working pattern. It tracks available hours separately from total accrued entitlement: leave taken reduces the available balance but does not erase prior accrual. The cap is not inferred from an assumed five-day week.
 
-## Supported treatments
+The module does not decide whether the worker legally meets the irregular-hours or part-year definition. An umbrella or agency worker is not automatically in either category.
 
-### Accrue and pay when leave is taken
+## 52-week holiday-pay reference period
+For qualifying irregular-hours and part-year workers, the calculation selects up to 52 eligible paid weeks before the first day of holiday, looking back no more than 104 weeks. It excludes weeks marked ineligible (for example, weeks requiring replacement because of no pay, sickness or statutory leave), and weeks with no remuneration. It uses fewer than 52 weeks if that is all that is available.
 
-- Holiday hours accrue at 12.07% of hours worked in the pay period.
-- The result is rounded to the nearest whole hour: below 30 minutes rounds down; 30 minutes or more rounds up.
-- Accrued hours and their indicative value are tracked separately from current-period cash pay.
-- When leave is taken, the caller supplies the applicable average holiday-pay hourly rate. The resulting holiday payment is reported as additional taxable gross pay for that period.
-- The accrued-hours balance is reduced by the hours taken.
+It returns average weekly remuneration and an average hourly rate (total remuneration divided by total hours in selected weeks). The hourly rate is unavailable where the selected weeks contain no hours. If no eligible paid weeks exist, a fair-pay assessment is required rather than assuming zero pay.
 
-The accrued value uses the supplied current hourly rate only as an estimate. It is not a deduction from gross pay or an umbrella fee.
+The caller must provide correctly classified weekly payroll data. Include relevant regular overtime, commission and status-related payments where legally required. Bonus treatment depends on its nature. This component does not determine which payroll items qualify as normal remuneration.
 
-### Rolled-up holiday pay
+## Integration requirements
+- Maintain the entitlement ledger by leave year; do not infer opening balances from one pay-period calculation.
+- Derive the 5.6-week cap in hours from the worker's actual contractual pattern and review if it changes.
+- Supply complete weekly payroll records and the correct pay-week convention (normally Sunday to Saturday unless the worker's pay week is calculated differently).
+- Holiday pay becomes taxable gross when paid. Accrued entitlement is not an employee deduction or umbrella margin.
+- Do not combine rolled-up pay with a second payment for the same entitlement.
 
-- Available only to eligible irregular-hours and part-year workers for leave years beginning on or after 1 April 2024.
-- Calculated at 12.07% of total pay for work done in the pay period.
-- Paid at the same time as pay for work and reported separately on the payslip.
-- The worker must still be able to take statutory leave. Rolled-up pay does not replace the right to take holiday.
-- The module does not accrue a second holiday balance in rolled-up mode, preventing the same entitlement from being represented as both accrued pay and an additional rolled-up payment.
-
-Employers must not use rolled-up holiday pay for regular-hours workers. Where rolled-up pay is not legally available, use an appropriate regular-hours holiday-pay calculation.
-
-## Payroll integration and double-counting controls
-
-The module returns additionalTaxableGrossPayPence separately. The payroll orchestrator should add this amount to gross taxable pay only when it is actually paid:
-
-- Accrue-and-pay-when-taken: zero uplift in periods when no holiday is taken; holiday pay is added when leave is paid.
-- Rolled-up: add the separately itemised 12.07% amount in each eligible pay period.
-
-Do not deduct the accrued holiday value from employee gross pay as if it were an umbrella margin. Do not add rolled-up pay and a separate holiday payment for the same entitlement.
-
-## Limitations
-
-- Period-level statutory minimum estimate only; no full leave-year entitlement ledger or statutory 28-day cap enforcement.
-- Does not calculate enhanced contractual leave, carry-over, termination payments, or the 52-week reference-period average itself.
-- Does not model holiday accrual/pay during sickness or statutory family leave.
-- Does not determine worker legal status, contract terms, or whether an umbrella's chosen arrangement is valid.
-- Actual umbrella payroll may use a different contract-specific arrangement. Reconcile with the Key Information Document, assignment contract and payslip.
-- Independent payroll/legal review remains required before public launch.
+## Limitations / controls
+No automatic worker classification, payroll-component interpretation, carry-over, family-leave, long-term sickness, termination, enhanced contractual entitlement or special absence calculations. Independent payroll/legal review is required before public launch.
 
 ## Official references
-
-- GOV.UK, Calculate holiday entitlement: https://www.gov.uk/holiday-entitlement-rights/calculate-leave-entitlement
 - GOV.UK, Holiday pay: https://www.gov.uk/holiday-entitlement-rights/holiday-pay
+- GOV.UK, Calculate leave entitlement: https://www.gov.uk/holiday-entitlement-rights/calculate-leave-entitlement
 - GOV.UK, Holiday pay and entitlement reforms: https://www.gov.uk/government/publications/simplifying-holiday-entitlement-and-holiday-pay-calculations/holiday-pay-and-entitlement-reforms-from-1-january-2024
-- Acas, Building up holiday for irregular-hours and part-year workers: https://www.acas.org.uk/irregular-hours-and-part-year-workers
-- Acas, Rolled-up holiday pay: https://www.acas.org.uk/irregular-hours-and-part-year-workers/rolled-up-holiday-pay
+- Acas, Holiday pay for irregular-hours and part-year workers: https://www.acas.org.uk/irregular-hours-and-part-year-workers/calculating-holiday-pay
+- Acas, Building up holiday: https://www.acas.org.uk/irregular-hours-and-part-year-workers
