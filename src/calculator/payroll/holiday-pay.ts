@@ -152,7 +152,9 @@ export function estimateHolidayPay(input: HolidayPayInput): HolidayPayResult {
       "Period-level estimate for statutory minimum holiday only; enhanced contractual entitlement and the full leave-year cap are not calculated.",
       "An agency or umbrella worker is not automatically an irregular-hours or part-year worker. Classification depends on the contract and actual working pattern.",
       "Rolled-up holiday pay is only available for eligible irregular-hours and part-year workers for leave years beginning on or after 1 April 2024. It must be paid with normal pay and shown separately on the payslip; workers must still be able to take leave.",
-      "For leave taken, the caller must supply the applicable average holiday-pay hourly rate. The 52-week reference-period calculation and sickness/statutory-leave protections are not modelled.",
+      "For leave taken, the caller must supply the applicable average holiday-pay hourly rate. The 52-week reference-period calculation is available separately; statutory accrual and pay protections during sickness or statutory leave are not modelled.",
+      "The estimate does not calculate additional holiday accrual during sickness or statutory family leave, or the average holiday-pay payments due during those periods when rolled-up holiday pay is used.",
+      "This calculator does not retain annual-leave records. Since 6 April 2026, employers must keep adequate records showing compliance with statutory annual-leave and holiday-pay duties and retain them for six years.",
       "Accrued holiday pay value is an indicative liability at the supplied current hourly rate, not a payroll deduction. Accrued holiday pay is excluded from current gross until paid.",
       "Do not add rolled-up holiday pay and a separate holiday payment for the same entitlement."
     ]
