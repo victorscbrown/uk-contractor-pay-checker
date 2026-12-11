@@ -53,7 +53,12 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
     <label className="field">
       <span className="field-label">{label}</span>
       {children}
-      {hint ? <span classNamefunction App() {
+      {hint ? <span className="field-hint">{hint}</span> : null}
+    </label>
+  );
+}
+
+function App() {
   const [dayRate, setDayRate] = useState("");
   const [daysPerWeek, setDaysPerWeek] = useState("5");
   const [umbrellaMarginPerWeek, setUmbrellaMarginPerWeek] = useState("");
