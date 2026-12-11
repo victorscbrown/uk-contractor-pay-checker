@@ -1,0 +1,72 @@
+import { describe, expect, it } from "vitest";
+import { estimateHolidayPay } from "../src/calculator/payroll/holiday-pay";
+import { poundsToPence } from "../src/calculator/money";
+
+const base = {
+  workerCategory: "irregular-hours" as const,
+  leaveYearStartDate: "2026-04-06",
+  treatment: "accrue-and-pay-when-taken" as const,
+  hoursWorked: 100,
+  workPay: poundsToPence(2_500),
+  currentHourlyRate: poundsToPence(25)
+};
+
+describe("2026/27 holiday pay estimator", () => {
+  it("accrues 12.07% of hours and rounds to the nearest whole hour", () => {
+    const result = estimateHolidayPay(base);
+    expect(result.accruedHolidayHoursThisPeriod).toBe(12);
+    expect(result.closingAccruedHolidayHours).toBe(12);
+    expect(result.accruedHolidayPayValuePence).toBe(poundsToPence(300));
+    expect(result.additionalTaxableGrossPayPence).toBe(0);
+    expect(result.holidayPayCashThisPeriodPence).toBe(0);
+  });
+
+  it("rounds accrued hours down below 30 minutes and up at 30 minutes", () => {
+    expect(estimateHolidayPay({ ...base, hoursWorked: 4 }).accruedHolidayHoursThisPeriod).toBe(0);
+    expect(estimateHolidayPay({ ...base, hoursWorked: 5 }).accruedHolidayHoursThisPeriod).toBe(1);
+  });
+
+  it("pays holiday taken from accrued balance and reduces the balance", () => {
+    const result = estimateHolidayPay({
+      ...base,
+      openingAccruedHolidayHours: 20,
+      holidayHoursTaken: 8,
+      holidayPayHourlyRate: poundsToPence(30)
+    });
+    expect(result.accruedHolidayHoursThisPeriod).toBe(12);
+    expect(result.closingAccruedHolidayHours).toBe(24);
+    expect(result.holidayPayForLeavePence).toBe(poundsToPence(240));
+    expect(result.additionalTaxableGrossPayPence).toBe(poundsToPence(240));
+  });
+
+  it("calculates rolled-up holiday pay at 12.07% of period work pay", () => {
+    const result = estimateHolidayPay({ ...base, treatment: "rolled-up" });
+    expect(result.rolledUpHolidayPayPence).toBe(poundsToPence(301.75));
+    expect(result.closingAccruedHolidayHours).toBe(0);
+    expect(result.accruedHolidayPayValuePence).toBe(0);
+    expect(result.additionalTaxableGrossPayPence).toBe(poundsToPence(301.75));
+  });
+
+  it("supports part-year workers", () => {
+    expect(estimateHolidayPay({ ...base, workerCategory: "part-year" }).accruedHolidayHoursThisPeriod).toBe(12);
+  });
+
+  it("rejects the 12.07% method for regular-hours workers", () => {
+    expect(() => estimateHolidayPay({ ...base, workerCategory: "regular-hours" })).toThrow(/not supported for regular-hours/);
+  });
+
+  it("rejects leave years before the reform date", () => {
+    expect(() => estimateHolidayPay({ ...base, leaveYearStartDate: "2024-03-31" })).toThrow(/on or after 1 April 2024/);
+  });
+
+  it("rejects taking more holiday than the available accrued balance", () => {
+    expect(() => estimateHolidayPay({
+      ...base, holidayHoursTaken: 13, holidayPayHourlyRate: poundsToPence(25)
+    })).toThrow(/cannot exceed the accrued balance/);
+  });
+
+  it("requires a holiday rate when leave is taken and validates money inputs", () => {
+    expect(() => estimateHolidayPay({ ...base, holidayHoursTaken: 1 })).toThrow(/hourly rate is required/);
+    expect(() => estimateHolidayPay({ ...base, workPay: -1 })).toThrow(/Work pay/);
+  });
+});
