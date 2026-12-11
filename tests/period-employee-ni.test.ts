@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import { estimatePeriodEmployeeNi } from "../src/calculator/payroll/period-employee-ni";
+import { poundsToPence } from "../src/calculator/money";
+
+describe("pay-period employee Class 1 NI — 2026/27 category A", () => {
+  it("charges no NI at or below the weekly primary threshold", () => {
+    expect(estimatePeriodEmployeeNi({ grossPay: poundsToPence(242), frequency: "weekly" }).employeeNi).toBe(0);
+    expect(estimatePeriodEmployeeNi({ grossPay: poundsToPence(200), frequency: "weekly" }).employeeNi).toBe(0);
+  });
+
+  it("calculates the 8% main rate above the weekly threshold", () => {
+    const result = estimatePeriodEmployeeNi({ grossPay: poundsToPence(300), frequency: "weekly" });
+    expect(result.mainRateEarnings).toBe(poundsToPence(58));
+    expect(result.employeeNi).toBe(poundsToPence(4.64));
+  });
+
+  it("applies 2% above the weekly upper earnings limit", () => {
+    const result = estimatePeriodEmployeeNi({ grossPay: poundsToPence(1_000), frequency: "weekly" });
+    expect(result.mainRateEarnings).toBe(poundsToPence(725));
+    expect(result.upperRateEarnings).toBe(poundsToPence(33));
+    expect(result.employeeNi).toBe(poundsToPence(58.66));
+  });
+
+  it("uses the published monthly thresholds", () => {
+    const result = estimatePeriodEmployeeNi({ grossPay: poundsToPence(3_000), frequency: "monthly" });
+    expect(result.primaryThreshold).toBe(poundsToPence(1_048));
+    expect(result.upperEarningsLimit).toBe(poundsToPence(4_189));
+    expect(result.employeeNi).toBe(poundsToPence(156.16));
+  });
+
+  it("supports fortnightly and four-weekly threshold periods", () => {
+    expect(estimatePeriodEmployeeNi({ grossPay: poundsToPence(500), frequency: "fortnightly" }).employeeNi)
+      .toBe(poundsToPence(1.28));
+    expect(estimatePeriodEmployeeNi({ grossPay: poundsToPence(1_000), frequency: "four-weekly" }).employeeNi)
+      .toBe(poundsToPence(2.64));
+  });
+
+  it("rejects negative pay, fractional pence and unsupported NI categories", () => {
+    expect(() => estimatePeriodEmployeeNi({ grossPay: -1, frequency: "weekly" })).toThrow(/Gross pay/);
+    expect(() => estimatePeriodEmployeeNi({ grossPay: 100.5, frequency: "weekly" })).toThrow(/Gross pay/);
+    expect(() => estimatePeriodEmployeeNi({ grossPay: 30_000, frequency: "weekly", category: "A" })).not.toThrow();
+  });
+});
