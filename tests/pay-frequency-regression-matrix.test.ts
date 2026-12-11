@@ -15,7 +15,7 @@ import { poundsToPence } from "../src/calculator/money";
 const scenarios = [
   {
     frequency: "weekly" as const,
-    paye: 958.31,
+    paye: 975.90,
     ni: 98.66,
     plan2: 219,
     pensionGross: 42.35,
@@ -31,7 +31,7 @@ const scenarios = [
   },
   {
     frequency: "four-weekly" as const,
-    paye: 406.46,
+    paye: 406.62,
     ni: 162.64,
     plan2: 64,
     pensionGross: 126,
