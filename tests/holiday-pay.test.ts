@@ -29,6 +29,7 @@ describe("2026/27 holiday pay estimator", () => {
   it("discloses protected-absence and six-year recordkeeping exclusions", () => {
     const result = estimateHolidayPay(base);
     expect(result.warnings.join(" ")).toMatch(/sickness or statutory family leave/i);
+    expect(result.warnings.join(" ")).toMatch(/does not apply the full leave-year statutory cap/i);
     expect(result.warnings.join(" ")).toMatch(/retain them for six years/i);
   });
 
