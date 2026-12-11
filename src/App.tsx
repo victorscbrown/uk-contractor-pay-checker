@@ -7,7 +7,7 @@ import { calculateUmbrellaTakeHome, type UmbrellaTakeHomeResult } from "./calcul
 import type { PayFrequency, PayeBasis } from "./calculator/payroll/paye-income-tax";
 import type { StudentLoanPlan } from "./calculator/payroll/student-loans";
 import type { TaxJurisdiction } from "./calculator/tax/income-tax";
-import { calculateHolidayPayAverage } from "./calculator/payroll/holiday-pay-average";
+import { calculateHolidayPayAverage, type HolidayPayReferenceWeek } from "./calculator/payroll/holiday-pay-average";
 import { parseHolidayReferenceCsv } from "./calculator/payroll/holiday-reference-csv";
 
 const WEEKS_PER_PERIOD: Record<PayFrequency, number> = {
