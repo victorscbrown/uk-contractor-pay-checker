@@ -12,6 +12,7 @@ test("calculator renders and produces an umbrella PAYE estimate", async ({ page 
   await expect(page.getByText("Estimated take-home per month")).toBeVisible();
   await expect(page.locator(".net-figure")).toContainText("£");
   await expect(page.getByText("Gross taxable employment pay")).toBeVisible();
+  await expect(page.getByRole("status")).toContainText(/Estimate calculated\. Estimated take-home per month:/);
 
   await page.getByLabel(/Contract day rate/).fill("550");
   await expect(page.getByText("Estimated take-home per month")).toHaveCount(0);
@@ -65,6 +66,7 @@ test("shows a clear validation error when the umbrella margin exceeds assignment
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
 
   await expect(page.getByRole("alert")).toContainText(/margin cannot exceed assignment income/i);
+  await expect(page.getByRole("alert")).toBeFocused();
   await expect(page.getByText("Estimated take-home per month")).toHaveCount(0);
 });
 
