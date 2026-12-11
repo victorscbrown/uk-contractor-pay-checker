@@ -42,3 +42,28 @@ test("mobile layout places the calculator before the results", async ({ page }, 
   expect(calculator!.y).toBeLessThan(results!.y);
   await expect(page.getByRole("button", { name: /Calculate my take-home/ })).toBeVisible();
 });
+
+
+test("cumulative PAYE accepts year-to-date figures for a later pay period", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel(/Contract day rate/).fill("200");
+  await page.getByLabel(/Umbrella margin per week/).fill("20");
+  await page.getByLabel("PAYE calculation basis").selectOption("cumulative");
+  await page.getByLabel("Pay period number").fill("2");
+  await page.getByLabel("Gross employment pay to date").fill("6000");
+  await page.getByLabel("Income Tax already paid").fill("100");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+
+  await expect(page.getByText("Estimated take-home per month")).toBeVisible();
+  await expect(page.locator(".net-figure")).toContainText("£");
+});
+
+test("shows a clear validation error when the umbrella margin exceeds assignment income", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel(/Contract day rate/).fill("100");
+  await page.getByLabel(/Umbrella margin per week/).fill("600");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+
+  await expect(page.getByRole("alert")).toContainText(/margin cannot exceed assignment income/i);
+  await expect(page.getByText("Estimated take-home per month")).toHaveCount(0);
+});
