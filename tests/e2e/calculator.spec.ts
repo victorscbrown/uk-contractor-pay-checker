@@ -91,3 +91,13 @@ test("holiday reference history enforces the selected complete pay-week ending d
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
   await expect(page.getByRole("alert")).toContainText(/selected pay-week ending day/);
 });
+
+test("keyboard users can skip directly to the main calculator content", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  const skipLink = page.getByRole("link", { name: "Skip to calculator" });
+  await expect(skipLink).toBeFocused();
+  await expect(skipLink).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("main")).toBeFocused();
+});
