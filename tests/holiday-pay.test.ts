@@ -29,7 +29,7 @@ describe("2026/27 holiday pay estimator", () => {
   it("discloses protected-absence and six-year recordkeeping exclusions", () => {
     const result = estimateHolidayPay(base);
     expect(result.warnings.join(" ")).toMatch(/sickness or statutory family leave/i);
-    expect(result.warnings.join(" ")).toMatch(/does not apply the full leave-year statutory cap/i);
+    expect(result.warnings.join(" ")).toMatch(/working-pattern-based statutory cap was supplied/i);
     expect(result.warnings.join(" ")).toMatch(/retain them for six years/i);
   });
 
@@ -86,6 +86,43 @@ describe("2026/27 holiday pay estimator", () => {
     expect(result.rolledUpHolidayPayPence).toBe(poundsToPence(301.75));
     expect(result.additionalTaxableGrossPayPence).toBe(poundsToPence(301.75));
     expect(result.accruedHolidayPayValuePence).toBe(0);
+  });
+
+  it("applies the statutory cap without reducing total accrued entitlement when leave is taken", () => {
+    const result = estimateHolidayPay({
+      ...base,
+      hoursWorked: 100,
+      openingAccruedHolidayHours: 10,
+      openingAccruedTotalHolidayHours: 98,
+      statutoryCapHours: 100,
+      holidayHoursTaken: 5,
+      holidayPayHourlyRate: poundsToPence(25)
+    });
+    expect(result.accruedHolidayHoursThisPeriod).toBe(2);
+    expect(result.closingAccruedHolidayHours).toBe(7);
+    expect(result.closingAccruedTotalHolidayHours).toBe(100);
+    expect(result.statutoryCapReached).toBe(true);
+    expect(result.holidayPayForLeavePence).toBe(poundsToPence(125));
+  });
+
+  it("requires the opening total accrued balance when a statutory cap is supplied", () => {
+    expect(() => estimateHolidayPay({ ...base, statutoryCapHours: 100 })).toThrow(/Opening total accrued holiday hours are required/);
+  });
+
+  it("does not accrue beyond the cap under rolled-up holiday pay", () => {
+    const result = estimateHolidayPay({
+      ...base,
+      treatment: "rolled-up",
+      openingAccruedHolidayHours: 8,
+      openingAccruedTotalHolidayHours: 98,
+      statutoryCapHours: 100,
+      holidayHoursTaken: 4
+    });
+    expect(result.accruedHolidayHoursThisPeriod).toBe(2);
+    expect(result.closingAccruedHolidayHours).toBe(6);
+    expect(result.closingAccruedTotalHolidayHours).toBe(100);
+    expect(result.holidayPayForLeavePence).toBe(0);
+    expect(result.rolledUpHolidayPayPence).toBe(poundsToPence(301.75));
   });
 
   it("supports part-year workers", () => {
