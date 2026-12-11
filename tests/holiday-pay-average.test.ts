@@ -69,6 +69,25 @@ describe("52-week holiday pay average",()=>{
     expect(r.averageWeeklyPayPence).toBe(69_808);
     expect(r.averageHourlyRatePence).toBe(2_039);
   });
+  it("accepts the earliest complete week at the inclusive 104-week boundary",()=>{
+    const boundary={...fridayWeeks(1)[0],weekEndingDate:"2024-12-13"};
+    const r=calculateHolidayPayAverage({holidayStartDate:"2026-12-05",weekEndingDay:5,weeks:[boundary]});
+    expect(r.earliestAllowedWeekEndingDate).toBe("2024-12-13");
+    expect(r.weeksConsidered).toBe(1);
+    expect(()=>calculateHolidayPayAverage({holidayStartDate:"2026-12-05",weekEndingDay:5,weeks:[{...boundary,weekEndingDate:"2024-12-06"}]})).toThrow(/104 complete weeks/);
+  });
+  it("replaces paid sickness/statutory-leave weeks and unpaid weeks with earlier qualifying weeks",()=>{
+    const weeks=fridayWeeks(55,10_000,10);
+    weeks[0]={...weeks[0],normalRemunerationPence:5_000,eligible:false}; // statutory payment week
+    weeks[1]={...weeks[1],normalRemunerationPence:8_000,eligible:false}; // sickness week
+    weeks[2]={...weeks[2],normalRemunerationPence:0,eligible:false}; // no-pay week
+    const r=calculateHolidayPayAverage({holidayStartDate:"2026-12-05",weekEndingDay:5,weeks});
+    expect(r.weeksConsidered).toBe(52);
+    expect(r.newestWeekEndingDate).toBe(weeks[3].weekEndingDate);
+    expect(r.oldestWeekEndingDate).toBe(weeks[54].weekEndingDate);
+    expect(r.totalNormalRemunerationPence).toBe(520_000);
+    expect(r.totalHoursWorked).toBe(520);
+  });
   it("rejects invalid money and invalid week-ending-day values",()=>{
     expect(()=>calculateHolidayPayAverage({holidayStartDate:"2026-12-05",weekEndingDay:5,weeks:[{...fridayWeeks(1)[0],normalRemunerationPence:-1}]})).toThrow(/integer pence/);
     expect(()=>calculateHolidayPayAverage({holidayStartDate:"2026-12-05",weekEndingDay:7,weeks:[]})).toThrow(/integer from 0/);
