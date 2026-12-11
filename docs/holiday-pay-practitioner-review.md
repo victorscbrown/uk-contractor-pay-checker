@@ -49,27 +49,41 @@ Required reviewer output:
 - Provide a worked fixture with at least one holiday-only week and one variable-hours week.
 
 ### HPR-02 — complete-week boundaries
-The code now asks for a week-ending weekday (Saturday by default), checks each row against that weekday and calculates the 104-week window from the last complete pay week before the holiday. It still cannot prove that a CSV row contains a complete and accurate payroll week.
+
+**Desk-review finding (11 December 2026; not independent practitioner sign-off):** GOV.UK's current 2024 reform guidance and Acas both describe the reference period as starting from the last complete pay week ending on or before the first day of leave. The usual week is Sunday–Saturday; a different seven-day week is appropriate where the worker is paid weekly on that different week-ending day. A week that is not complete because leave starts on its ending day must not be treated as the prior complete working week. The implementation's "day before holiday, then previous selected week-ending day" approach is consistent with that rule. Its 104-week range is inclusive of the latest complete week and the 103 preceding complete weeks.
+
+Regression coverage now checks the Saturday default, a Friday alternative, a holiday beginning on the selected week-ending day, the exact earliest permitted 104-week boundary and rejection of the preceding week. The code still cannot prove that the CSV rows are complete, contiguous or accurate.
+
+Sources: [GOV.UK 2024 reforms, section 6.3](https://www.gov.uk/government/publications/simplifying-holiday-entitlement-and-holiday-pay-calculations/holiday-pay-and-entitlement-reforms-from-1-january-2024); [Acas week definition](https://www.acas.org.uk/checking-holiday-entitlement/calculating-holiday-pay).
 
 Required reviewer output:
-- Confirm the default Sunday–Saturday convention and the permitted alternative convention.
-- Review the implemented week-ending weekday selector and confirm the chosen definition of the last complete week.
-- Confirm the implemented boundary: 104 complete weeks ending on or before the last selected weekday before the first holiday day.
+- Confirm the worker's actual weekly payroll period and the chosen week-ending day.
+- Confirm that the reference period begins at the last complete pay week before leave, including when leave begins on the normal week-ending day.
+- Confirm the inclusive 104-complete-week boundary and that the supplied source records represent complete weeks.
 
 ### HPR-03 — eligibility classification
-The caller supplies a Boolean `eligible` value. The calculation cannot determine whether a week includes sickness, statutory leave, no pay, reduced statutory pay or other excluded circumstances.
+
+**Desk-review finding (11 December 2026; not independent practitioner sign-off):** GOV.UK says the reference period excludes weeks with no pay and weeks in which the worker was on sickness or statutory leave; Acas also identifies weeks with reduced SSP or statutory family-leave pay as weeks to replace with earlier weeks. A holiday week is different for irregular-hours and part-year workers: holiday pay received in the reference period is included, including where it is the only pay in the week. The UI now instructs users to mark the whole sickness/statutory-leave week ineligible, even where statutory pay was received, and to retain a qualifying holiday-only week as eligible.
+
+A regression test now verifies that paid sickness/statutory-pay weeks and an unpaid week are skipped, and that earlier qualifying weeks are selected to reach 52 where available. The code still trusts the caller's eligibility flag and cannot determine from payroll data whether a week legally qualifies.
+
+Sources: [GOV.UK 2024 reforms, sections 6.3–6.4](https://www.gov.uk/government/publications/simplifying-holiday-entitlement-and-holiday-pay-calculations/holiday-pay-and-entitlement-reforms-from-1-january-2024); [Acas holiday-pay guidance](https://www.acas.org.uk/checking-holiday-entitlement/calculating-holiday-pay).
 
 Required reviewer output:
-- Supply a classification table for normal pay, holiday pay, SSP, statutory family-leave pay, unpaid leave and mixed weeks.
-- Confirm when earlier paid weeks must replace an ineligible week.
-- Confirm the approach where fewer than 52 paid weeks exist or no usable pay/hour history exists; the current code correctly avoids returning a zero hourly rate but requires a separate fair-pay assessment.
+- Confirm classification for normal work pay, holiday pay, SSP, statutory family-leave pay, unpaid weeks and mixed work/absence weeks.
+- Confirm the exclusion of an entire week where any sickness or statutory family leave occurs, and the replacement sequence.
+- Confirm the approach where fewer than 52 qualifying paid weeks exist or no usable pay/hour history exists; no automatic fair-pay assessment is currently implemented.
 
 ### HPR-04 — normal remuneration scope
-The current module accepts a single caller-classified remuneration total. It does not classify commission, overtime, allowances, bonuses, expenses, pension or other payroll elements.
+
+**Desk-review finding (11 December 2026; not independent practitioner sign-off):** Acas and GOV.UK identify task-linked commission, payments linked to professional/personal status (such as seniority or qualifications) and other payments such as overtime where regularly paid during the preceding 52 weeks as relevant components of normal remuneration. Bonus treatment depends on its nature. For irregular-hours and part-year workers using the 52-week method, GOV.UK states statutory holiday pay is based on the worker's total pay over the reference period. The implementation accepts a single caller-classified weekly remuneration total; it does not classify payslip components. The UI now makes clear that gross pay before employee deductions is required and that statutory payments, reimbursements and uncertain bonus/allowance items must not be included as normal remuneration without correct classification.
+
+Sources: [GOV.UK 2024 reforms, sections 6.1 and 6.3](https://www.gov.uk/government/publications/simplifying-holiday-entitlement-and-holiday-pay-calculations/holiday-pay-and-entitlement-reforms-from-1-january-2024); [Acas holiday-pay guidance](https://www.acas.org.uk/checking-holiday-entitlement/calculating-holiday-pay).
 
 Required reviewer output:
-- Confirm included and excluded pay elements for the product's intended statutory holiday-pay scope.
-- Provide examples for regular overtime, commission, status-related allowances and discretionary/annual bonuses.
+- Confirm the qualifying gross pay elements for the umbrella worker population and the appropriate treatment of each element.
+- Supply examples for task-linked commission, regular overtime, status-related allowances, bonuses, expenses and reimbursements.
+- Confirm the correct payroll source figure to use where umbrella payslips separate gross employment pay, holiday pay, employer costs and other deductions.
 
 ## Code-level limitations confirmed
 
