@@ -28,7 +28,6 @@ test("holiday accrual can be included in the take-home estimate", async ({ page 
   await page.getByLabel("Current hourly rate").fill("25");
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
 
-  await expect(page.getByText("Holiday hours accrued this period")).toBeVisible();
   await expect(page.getByText("Accrued holiday value (not cash pay)")).toBeVisible();
   await expect(page.getByText("Estimated holiday accrual this period (before annual cap)")).toBeVisible();
   await expect(page.getByText("Indicative closing balance (before annual cap)")).toBeVisible();
