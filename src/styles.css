@@ -156,3 +156,72 @@ main { max-width: 1180px; margin: 0 auto; padding: 48px 28px 64px; }
 }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; } }
+
+
+/* Accessibility refinements: readable supporting text and concise live announcements. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.field-hint,
+.subsection > p,
+.inline-guidance,
+.calculation-note,
+.privacy-note,
+.result-line,
+.result-subtitle,
+.result-footnote,
+.pension-note,
+.side-note p,
+.hero-aside p,
+.empty-result p,
+.toggle-row > div > span,
+.footer {
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.result-line strong {
+  font-size: 12px;
+}
+
+.error-message {
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.error-message:focus {
+  outline: 3px solid #087665;
+  outline-offset: 3px;
+}
+
+:root {
+  --muted: #53627a;
+}
+
+@media (max-width: 600px) {
+  .field-hint,
+  .subsection > p,
+  .inline-guidance,
+  .calculation-note,
+  .privacy-note,
+  .result-line,
+  .result-subtitle,
+  .result-footnote,
+  .pension-note,
+  .side-note p,
+  .hero-aside p,
+  .empty-result p,
+  .toggle-row > div > span,
+  .footer {
+    font-size: 12px;
+  }
+}
