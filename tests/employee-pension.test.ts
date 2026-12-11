@@ -36,7 +36,7 @@ describe("2026/27 employee workplace pension estimator", () => {
     ] as const;
     for (const [frequency, lower, upper] of expected) {
       const result = estimateEmployeePension({
-        pensionablePay: poundsToPence(2_000),
+        pensionablePay: poundsToPence(6_000),
         frequency,
         employeeRatePercent: 0,
         employerRatePercent: 0
