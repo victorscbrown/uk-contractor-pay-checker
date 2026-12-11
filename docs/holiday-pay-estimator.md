@@ -15,7 +15,7 @@ For qualifying irregular-hours and part-year workers, the calculation selects up
 
 It returns average weekly remuneration and an average hourly rate (total remuneration divided by total hours in selected weeks). The hourly rate is unavailable where the selected weeks contain no hours. If no eligible paid weeks exist, a fair-pay assessment is required rather than assuming zero pay.
 
-The caller must provide correctly classified weekly payroll data. For irregular-hours and part-year workers, holiday pay received during the reference period is included in the average. Include relevant regular overtime, commission and status-related payments where legally required. Bonus treatment depends on its nature. This component does not determine which payroll items qualify as normal remuneration.
+The caller must provide correctly classified weekly payroll data. For irregular-hours and part-year workers, holiday pay received during the reference period is included in the average, including a week where holiday pay is the only pay received. Record that week as eligible, enter the holiday remuneration, and enter zero hours actually worked. Do not apply this treatment to regular-hours workers with variable pay, for whom holiday weeks are treated differently. Include relevant regular overtime, commission and status-related payments where legally required. Bonus treatment depends on its nature. This component does not determine which payroll items qualify as normal remuneration.
 
 ## Integration requirements
 - Maintain the entitlement ledger by leave year; do not infer opening balances from one pay-period calculation.
