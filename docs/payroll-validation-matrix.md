@@ -55,6 +55,12 @@ The holiday-pay regression suite also includes:
 
 These checks validate the corresponding statutory arithmetic examples. They do not validate worker classification, the complete leave-year ledger, payroll-provider implementation or all holiday-pay protections.
 
+## External comparison scenario pack — prepared, execution outstanding
+
+A repeatable [external payroll comparison pack](./external-payroll-comparison-pack.md) now defines isolated weekly, fortnightly, four-weekly and monthly PAYE/NI cases, cumulative PAYE inputs, umbrella assignment-cost inputs, holiday-pay fixtures and a results register. It separates known arithmetic expectations from results that must be captured from HMRC or a recognised payroll engine. No external run is claimed until the results register is completed with the comparator version, run date and exact inputs.
+
+The pack also records the GOV.UK employer recordkeeping requirement effective 6 April 2026: detailed annual-leave and holiday-pay records must be retained for at least six years. The calculator does not provide that recordkeeping function.
+
 ## Independent umbrella and payroll-software comparison — outstanding
 
 **Primary comparator: HMRC's dedicated umbrella-pay calculator.** HMRC's official [Work out pay from an umbrella company](https://www.gov.uk/guidance/work-out-pay-from-an-umbrella-company) service estimates gross pay, net pay and deductions for a single umbrella role. HMRC updated it on 6 April 2026 for the 2026/27 tax year. It requires the assignment rate and is designed around standard category A National Insurance; HMRC says results are most accurate for workers aged 21 or over and below State Pension age. This is materially closer to this product's end-to-end use case than a standalone PAYE calculator. The live calculator redirected to a cookie/session-blocked page in this browser session, so no live comparison is claimed yet.
