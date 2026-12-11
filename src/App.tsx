@@ -213,6 +213,7 @@ function App() {
 
   return (
     <div className="site-shell">
+      <a className="skip-link" href="#main-content">Skip to calculator</a>
       <header className="topbar">
         <a className="brand" href="/" aria-label="UK Contractor Pay Checker home">
           <span className="brand-mark">CP</span>
@@ -221,7 +222,7 @@ function App() {
         <span className="tax-year-pill">2026/27 tax year</span>
       </header>
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section className="hero">
           <div className="hero-copy">
             <span className="eyebrow"><span className="eyebrow-dot" /> UK UMBRELLA PAYE ESTIMATOR</span>
