@@ -220,7 +220,7 @@ function App() {
     <div className="site-shell">
       <a className="skip-link" href="#main-content">Skip to calculator</a>
       <header className="topbar">
-        <a className="brand" href="/" aria-label="UK Contractor Pay Checker home">
+        <a className="brand" href="/">
           <span className="brand-mark">CP</span>
           <span className="brand-name">UK Contractor <strong>Pay Checker</strong></span>
         </a>
