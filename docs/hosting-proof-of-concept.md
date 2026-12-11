@@ -1,11 +1,11 @@
 # Static hosting proof of concept
 
 **Review date:** 11 December 2026  
-**Status:** Configuration and acceptance plan prepared. No hosting account connected, no deployment created, and no production changes made.
+**Status:** Cloudflare Pages project created and a deployment is reachable at `https://uk-contractor-pay-checker.pages.dev/`. Deployment branch and live response-header behaviour still require verification. No custom domain, DNS change, merge to `main`, or production release has been authorised.
 
 ## Recommendation
 
-Use **Cloudflare Pages for the first preview-only proof of concept**, with Netlify as the control comparison. The current product is a static Vite application: it has no server-side rendering, API, database or runtime function requirement. The existing `public/_headers` file is compatible with the documented static-header mechanism on both platforms.
+Use **Cloudflare Pages for the MVP static hosting**, with Netlify retained only as a fallback comparison. A Pages deployment now exists at `https://uk-contractor-pay-checker.pages.dev/`. The current product is a static Vite application: it has no server-side rendering, API, database or runtime function requirement. The existing `public/_headers` file is compatible with the documented static-header mechanism on both platforms.
 
 Cloudflare Pages is the preferred first test because static asset delivery is free and unlimited, the Free plan currently allows up to 500 builds per month, and its static build workflow maps directly to this repository. Netlify remains a credible alternative with convenient deploy previews, but its current Free plan is credit-limited (300 credits per month) and the site can pause when the monthly allowance is exhausted.
 
@@ -45,13 +45,13 @@ Netlify's current Free plan credit model charges 15 credits per production deplo
 
 ### Cloudflare Pages
 
-1. Create a Pages project connected to this GitHub repository.
-2. Set the production branch to `main`; do not change the repository default branch.
-3. Enable branch previews for `phase-1-calculation-foundation`.
-4. Set build command to `npm run build`, output directory to `dist`, and Node version to 22.
+1. A Pages project has been created and the `.pages.dev` deployment is reachable.
+2. Verify in the Cloudflare dashboard which Git branch is configured as the production branch and which branch produced the current deployment. Do not assume the URL alone proves this.
+3. Keep `main` as the intended production branch only if the Cloudflare project can separately deploy `phase-1-calculation-foundation` as a branch preview; otherwise correct the project settings before further release work.
+4. Use build command `npm run build`, output directory `dist`, and Node version 22.
 5. Do not add environment variables or secrets; the current app needs none.
-6. Deploy only the development branch as a preview. Do not promote it to production.
-7. Confirm `dist/_headers` exists in the build output and verify response headers on the preview URL.
+6. Keep the current deployment as a test environment. Do not attach a custom domain or promote changes to a public production release.
+7. Confirm `dist/_headers` exists in the build output and verify response headers on the deployed URL.
 
 ### Netlify comparison
 
@@ -96,28 +96,35 @@ No hosting account access was requested or used. The user must explicitly author
 - Netlify credit-based pricing: https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/credit-based-pricing-plans/
 
 
-## Decision update — Cloudflare Workers Static Assets (11 December 2026)
+## Decision update — Cloudflare Pages selected for the MVP (11 December 2026)
 
-The user has approved **Cloudflare Workers Static Assets** as the preview hosting target, superseding the Pages-first recommendation above. Pages is no longer the planned route for this proof of concept.
+The user has confirmed the recommendation to retain **Cloudflare Pages** for the static MVP rather than migrate to Workers Static Assets. The Pages deployment is reachable at:
 
-A Wrangler configuration has now been added at the repository root as `wrangler.jsonc`:
+- https://uk-contractor-pay-checker.pages.dev/
 
-- Worker name: `uk-contractor-pay-checker`
-- Static asset directory: `./dist`
-- SPA fallback: `single-page-application`
-- No bindings, database, secrets, environment variables, custom domain or routes are configured.
+The current app is a static React/Vite calculator with no backend, database, API or server-side runtime requirement. Pages is therefore a proportionate hosting choice and avoids an unnecessary platform migration during MVP validation.
 
-This is repository configuration only. It does **not** create a Worker, connect GitHub Builds, or deploy anything.
+### Verified repository and CI state
 
-### Remaining deployment work
+- Repository: `victorscbrown/uk-contractor-pay-checker`
+- Active implementation branch: `phase-1-calculation-foundation`
+- Default branch: `main`
+- CI run #84 for commit `220f07a51ad70ecf14a699b37ef671a320ae6005` completed successfully.
+- Verified CI steps: dependency installation, high-severity dependency audit, TypeScript typecheck, unit tests, production build, Chromium installation, and desktop/mobile Playwright tests.
+- No merge to `main` has been authorised.
 
-1. Confirm the Cloudflare GitHub source-control integration is authorised for this repository.
-2. Create or initialise the Worker and its Workers Builds configuration using the authorised account integration.
-3. Configure the production branch as `main`, but do not run a production build or deploy.
-4. Enable branch previews and restrict the initial preview to `phase-1-calculation-foundation`.
-5. Set the build command to `npm install && npm run build` for the current no-lockfile state, and the deploy command to `npx wrangler deploy` using the committed configuration.
-6. Trigger only the development-branch preview, then run the acceptance tests above, including security-header and CSP verification.
+### Remaining hosting acceptance work
 
-The Cloudflare account API currently lists no existing Worker scripts. The previously declined Pages-project API path will not be retried. Workers Builds API setup may still require Cloudflare's GitHub integration authorisation and the appropriate Workers CI permissions. If that authorisation is not available through the connected account, stop and request the user to complete the specific Cloudflare authorisation step; do not work around it.
+- [ ] Confirm the Pages project's configured production branch and the branch that generated the current deployment.
+- [ ] Confirm that `phase-1-calculation-foundation` is deployed as a branch preview, not unintentionally configured as the project's production branch.
+- [ ] Verify the deployed page loads without console errors on desktop and mobile.
+- [ ] Verify calculator and holiday-pay workflows against the deployed build.
+- [ ] Confirm `dist/_headers` is present in the build output and that the deployed response includes the intended security headers.
+- [ ] Check CSP violations and unexpected external network requests.
+- [ ] Confirm no financial inputs appear in URLs, request payloads, cookies, local storage or session storage.
 
-**Release boundary:** no merge to `main`, production build/deployment, custom domain, DNS change, or production traffic routing without the user's separate explicit approval.
+The live URL could not be independently fetched from the assistant's web/runtime environment during this review, so live HTTP headers, browser behaviour and the actual Pages branch configuration remain unverified. CI success is evidence for the repository build and automated tests; it is not evidence that the deployed URL passed these hosting checks.
+
+### Release boundary
+
+Do not merge to `main`, attach a custom domain, change DNS, or promote a public production release without the user's separate explicit approval. Reassess Workers only if a future requirement introduces server-side processing, API routes, scheduled work, or other runtime needs.
