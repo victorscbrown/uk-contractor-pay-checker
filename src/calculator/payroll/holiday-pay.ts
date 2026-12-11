@@ -38,6 +38,12 @@ export interface HolidayPayResult {
 const ACCRUAL_RATE_PERCENT = 12.07;
 const REFORM_EFFECTIVE_DATE = "2024-04-01";
 
+/** GOV.UK rolled-up holiday-pay rounding, with all monetary values in pence. */
+export function calculateRolledUpHolidayPayPence(workPay: Pence): Pence {
+  assertNonNegativeMoney(workPay, "Work pay");
+  return Math.round(Math.round(workPay / 100) * ACCRUAL_RATE_PERCENT);
+}
+
 function assertNonNegativeMoney(value: number, name: string): asserts value is Pence {
   if (!Number.isSafeInteger(value) || value < 0) {
     throw new RangeError(`${name} must be a non-negative integer number of pence`);
@@ -118,7 +124,7 @@ export function estimateHolidayPay(input: HolidayPayInput): HolidayPayResult {
   // workPay is stored in pence, so the first rounded value is also pence;
   // multiplying that by 12.07 gives the final holiday-pay amount in pence.
   const rolledUpHolidayPayPence = input.treatment === "rolled-up"
-    ? Math.round(Math.round(input.workPay / 100) * ACCRUAL_RATE_PERCENT)
+    ? calculateRolledUpHolidayPayPence(input.workPay)
     : 0;
   const closingAccruedHolidayHours = input.treatment === "rolled-up"
     ? 0
