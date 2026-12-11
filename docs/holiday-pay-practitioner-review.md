@@ -111,6 +111,17 @@ Required reviewer/product output:
 - Define the minimum evidence set for leave entitlement, leave taken, carry-over, holiday-pay amounts and pay components.
 - Keep a six-year retention requirement out of scope for this calculator unless a separate recordkeeping product and privacy/security design are approved.
 
+### HPR-07 — statutory annual cap and current UI integration
+
+**Desk-review finding (11 December 2026):** a separate helper, `holiday-entitlement.ts`, accepts a caller-supplied statutory cap in hours and limits accrual against that cap while tracking available hours separately from total accrued hours. However, the current calculator UI and umbrella payroll integration use `holiday-pay.ts`, which calculates 12.07% period accrual without a cap input. The UI does not collect the cap or a separate opening total-accrued balance. Consequently, the visible period accrual and closing balance are explicitly labelled as pre-cap estimates; they must not be presented as the worker's definitive statutory leave balance.
+
+The UI labels and warnings have been updated. The separate capped helper is covered by unit tests, but it is not integrated into the current calculator flow. No full leave-year ledger or 28-day cap enforcement is claimed in the live calculation path.
+
+Required reviewer/product output:
+- Decide whether to keep the holiday function as an uncapped indicative accrual display or integrate the capped entitlement helper into the calculator.
+- If integrating, define how to capture the worker's contractual pattern, convert the 5.6-week / 28-day statutory cap to hours, and distinguish opening available hours from opening total accrued hours.
+- Confirm treatment of carry-over, contractual enhancements and any change in working pattern before presenting a closing balance as statutory.
+
 ## Code-level limitations confirmed
 
 - Enforced week-ending weekday and complete-week date boundary; no independent proof that the submitted payroll data itself covers a complete week.
@@ -118,6 +129,7 @@ Required reviewer/product output:
 - No persisted 52-week history or leave-year ledger.
 - No automated worker-status determination.
 - No additional leave accrual during sickness/statutory family leave, and no associated average rolled-up holiday-pay payment during those periods.
+- The separate capped entitlement helper is not wired into the current calculator UI; displayed accrual and closing balance are pre-cap estimates.
 - No carry-over, enhanced contractual leave, termination or all statutory edge cases.
 - No automatic fair-pay calculation when the reference data is absent or insufficient.
 - No persistent annual-leave recordkeeping, six-year retention, or audit trail; the calculator is not an employer's regulation 16B recordkeeping system.
@@ -125,7 +137,7 @@ Required reviewer/product output:
 ## Recommended acceptance gate
 
 Do not describe this holiday-pay workflow as independently validated or payroll-grade until:
-1. A UK payroll practitioner signs off HPR-01 to HPR-06 in writing.
+1. A UK payroll practitioner signs off HPR-01 to HPR-07 in writing.
 2. At least three independently calculated fixtures are supplied: ordinary variable-hours history, mixed holiday/work weeks, and a holiday-only week.
 3. Week-boundary and 104-week selection tests match the practitioner's confirmed convention.
 4. Any resulting calculation changes have regression tests and a fresh passing CI run.
