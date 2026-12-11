@@ -130,6 +130,10 @@ A scenario is not accepted merely because net pay is close. The reviewer must:
 
 A payroll practitioner must review the complete scenario pack and the holiday-pay model before any claim of payroll fidelity or independent validation is made.
 
+## Holiday-pay practitioner review
+
+A code-and-guidance review has been documented in [the holiday-pay practitioner handoff](./holiday-pay-practitioner-review.md). It records the current hourly-rate formula, complete-week boundary limitations and the specific decisions requiring independent payroll confirmation. No external specialist sign-off has yet been obtained.
+
 ## Holiday-pay recordkeeping boundary
 
 GOV.UK states that from 6 April 2026 employers must keep detailed annual-leave and holiday-pay records for at least 6 years. This calculator does not retain a worker's leave-year ledger or payroll history and must not be presented as satisfying an employer's recordkeeping duties. Users and employers must maintain authoritative records in their payroll / HR systems.
