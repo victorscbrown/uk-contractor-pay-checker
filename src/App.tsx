@@ -410,7 +410,7 @@ function App() {
                           <Field label="Holiday hours taken in this pay period"><input type="number" min="0" step="0.5" value={holidayHoursTaken} onChange={e => setHolidayHoursTaken(e.target.value)} /></Field>
                           {Number(holidayHoursTaken) > 0 ? <Field label="First day of holiday" hint="Reference weeks must end before this date."><input type="date" value={holidayStartDate} onChange={e => setHolidayStartDate(e.target.value)} required /></Field> : null}
                         </div>
-                        {Number(holidayHoursTaken) > 0 ? <Field label="52-week holiday-pay reference history" hint="Enter complete pay weeks using your normal pay-week end date. Include holiday pay and normal remuneration; mark weeks with no pay, sickness or statutory leave as ineligible. Format: week-ending date, remuneration in £, hours worked, eligible (true/false). Supply up to 104 weeks.">
+                        {Number(holidayHoursTaken) > 0 ? <Field label="52-week holiday-pay reference history" hint="Enter complete pay weeks using your normal pay-week end date. Include holiday pay and all other normal remuneration in the amount; mark weeks with no pay, sickness or statutory leave as ineligible. Format: week-ending date, total remuneration in £, hours worked, eligible (true/false). Supply up to 104 weeks.">
                           <textarea className="reference-history-input" rows={7} value={holidayReferenceCsv} onChange={e => setHolidayReferenceCsv(e.target.value)} placeholder={"2026-11-27,1000.00,40,true\n2026-11-20,950.00,38,true\n2026-11-13,0,0,false"} />
                         </Field> : null}
                       </>
