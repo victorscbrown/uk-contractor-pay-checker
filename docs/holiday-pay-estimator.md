@@ -6,7 +6,7 @@ The holiday foundation separates (1) statutory leave accrual, (2) the 52-week ho
 ## Statutory entitlement
 For leave years beginning on or after 1 April 2024, qualifying irregular-hours and part-year workers accrue statutory holiday at 12.07% of hours worked in each pay period. Accrual is rounded to the nearest whole hour: below 30 minutes down; 30 minutes or more up.
 
-The statutory minimum is 5.6 weeks, subject to a maximum of 28 days. The separate `holiday-entitlement.ts` helper can cap accrual when the caller supplies the 5.6-week maximum converted into hours for the worker's contractual working pattern. However, the current calculator UI and umbrella payroll integration use the period-level `holiday-pay.ts` estimate and do not pass that cap or a separate total-accrued balance. The displayed period accrual and closing balance are therefore pre-cap estimates, not a complete statutory leave-year ledger. The cap is not inferred from an assumed five-day week.
+The statutory minimum is 5.6 weeks, subject to a maximum of 28 days. The calculator now passes a caller-supplied 5.6-week maximum converted into hours for the worker's actual pattern to the entitlement engine. It also requires the opening total accrued entitlement separately from the opening available balance. The engine caps new accrual at the statutory maximum, while leave taken reduces available hours but does not reduce the total accrued entitlement. The interface does not infer the cap from days worked per week or assume a five-day pattern.
 
 The module does not decide whether the worker legally meets the irregular-hours or part-year definition. An umbrella or agency worker is not automatically in either category.
 
@@ -20,9 +20,9 @@ The caller must provide correctly classified weekly payroll data. For irregular-
 Use gross qualifying remuneration before employee tax, National Insurance and pension deductions. Relevant elements can include basic pay for work, holiday pay for these worker categories, task-linked commission, status-related payments (for example, seniority or professional-qualification payments) and overtime regularly paid during the preceding 52 weeks. Bonus treatment depends on the nature of the bonus. Do not automatically include statutory payments, expense reimbursements or other allowances without confirming their legal treatment. The calculator does not classify payslip items: the user must supply a correctly classified total from payroll records.
 
 ## Integration requirements
-- Maintain the entitlement ledger by leave year; do not infer opening balances from one pay-period calculation. The calculator accepts a user-supplied opening available-hours balance and calculates the current-period movement; it does not persist that ledger.
+- Maintain the entitlement ledger by leave year; do not infer opening balances from one pay-period calculation. The calculator requires the opening available-hours balance, opening total accrued entitlement and the statutory cap in hours. It calculates the current-period movement but does not persist the ledger.
 - Under rolled-up holiday pay, the worker still accrues and takes statutory leave. The calculator tracks leave hours taken against the available-hours balance but does not add a second holiday-pay payment when leave is taken.
-- Derive the 5.6-week cap in hours from the worker's actual contractual pattern and review if it changes.
+- Derive the 5.6-week cap in hours from the worker's actual contractual pattern, apply the statutory 28-day maximum where relevant, and review if the pattern changes. Enter the resulting hours; do not use days worked per week as a substitute for normal weekly hours.
 - Supply complete weekly payroll records and select the correct pay-week ending weekday (Saturday is the default for a Sunday-to-Saturday week; choose another day only where that reflects the worker's actual payroll week).
 - Holiday pay becomes taxable gross when paid. Accrued entitlement is not an employee deduction or umbrella margin.
 - Do not combine rolled-up pay with a second payment for the same entitlement.
