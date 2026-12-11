@@ -47,6 +47,7 @@ test("rolled-up holiday pay continues to track leave accrued and taken", async (
   await page.getByLabel("Total holiday entitlement accrued so far (hours)").fill("0");
   await page.getByLabel("Statutory annual cap for your working pattern (hours)").fill("224");
   await page.getByLabel("Opening accrued holiday balance (hours)").fill("8");
+  await page.getByLabel("Total holiday entitlement accrued so far (hours)").fill("8");
   await page.getByLabel("Holiday hours taken in this pay period").fill("4");
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
 
@@ -105,6 +106,7 @@ test("holiday reference history enforces the selected complete pay-week ending d
   await page.getByLabel("Total holiday entitlement accrued so far (hours)").fill("0");
   await page.getByLabel("Statutory annual cap for your working pattern (hours)").fill("224");
   await page.getByLabel("Opening accrued holiday balance (hours)").fill("8");
+  await page.getByLabel("Total holiday entitlement accrued so far (hours)").fill("8");
   await page.getByLabel("Holiday hours taken in this pay period").fill("8");
   await page.getByLabel("First day of holiday").fill("2026-12-05");
   await page.getByLabel("Your normal pay-week ending day").selectOption("5");
