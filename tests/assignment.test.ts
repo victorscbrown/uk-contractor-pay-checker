@@ -23,11 +23,10 @@ describe("assignment reconciliation", () => {
     expect(result.employerPensionCost).toBeGreaterThan(0);
     expect(result.unallocatedBalance).toBeGreaterThanOrEqual(0);
   });
-  it("does not create negative gross pay when margin exceeds assignment income", () => {
-    const result = reconcileAssignment({
+  it("rejects an umbrella margin greater than the available assignment income", () => {
+    expect(() => reconcileAssignment({
       assignmentIncome: poundsToPence(10), umbrellaMargin: poundsToPence(20),
       employerNiThreshold: poundsToPence(96), employerNiRate: 15
-    });
-    expect(result.grossEmploymentPay).toBe(0);
+    })).toThrow(/margin cannot exceed assignment income/i);
   });
 });

@@ -63,7 +63,7 @@ function bandsFor(jurisdiction: TaxJurisdiction): { width: number; rate: number 
     { width: 1_298_900, rate: 20 },
     { width: 1_413_600, rate: 21 },
     { width: 3_133_800, rate: 42 },
-    { width: 5_014_000, rate: 45 },
+    { width: 6_271_000, rate: 45 },
     { width: Number.POSITIVE_INFINITY, rate: 48 }
   ];
   return [
@@ -97,6 +97,18 @@ export function estimatePayeIncomeTax(input: PayePeriodInput): PayePeriodResult 
     throw new RangeError("Current-period gross pay must be non-negative integer pence");
   }
   const periods = PERIODS[input.frequency];
+  if (!periods) throw new RangeError("Unsupported pay frequency");
+  if (input.basis !== "cumulative" && input.basis !== "non-cumulative") {
+    throw new RangeError("Unsupported PAYE basis");
+  }
+  if (input.grossPayToDate !== undefined &&
+      (!Number.isSafeInteger(input.grossPayToDate) || input.grossPayToDate < 0)) {
+    throw new RangeError("Gross pay to date must be non-negative integer pence");
+  }
+  if (input.taxPaidToDate !== undefined &&
+      (!Number.isSafeInteger(input.taxPaidToDate) || input.taxPaidToDate < 0)) {
+    throw new RangeError("Tax paid to date must be non-negative integer pence");
+  }
   if (!Number.isInteger(input.periodNumber) || input.periodNumber < 1 || input.periodNumber > periods) {
     throw new RangeError("Period number must be within the selected standard tax-year pay periods");
   }

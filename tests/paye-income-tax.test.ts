@@ -30,6 +30,25 @@ describe("pay-period PAYE Income Tax estimator", () => {
     expect(result.estimatedTaxThisPeriod).toBe(poundsToPence(392.59));
   });
 
+  it("uses the full 2026/27 Scottish advanced-rate band before the top rate", () => {
+    const result = estimatePayeIncomeTax({
+      currentPeriodGrossPay: poundsToPence(15_000), frequency: "monthly", periodNumber: 1,
+      jurisdiction: "scotland", taxCode: "S1257L", basis: "non-cumulative"
+    });
+    expect(result.estimatedTaxThisPeriod).toBe(poundsToPence(5_666.72));
+  });
+
+  it("rejects invalid year-to-date monetary inputs and unsupported frequencies", () => {
+    const base = {
+      currentPeriodGrossPay: poundsToPence(2_000), frequency: "monthly" as const, periodNumber: 1,
+      jurisdiction: "england" as const, taxCode: "1257L", basis: "cumulative" as const,
+      grossPayToDate: poundsToPence(2_000)
+    };
+    expect(() => estimatePayeIncomeTax({ ...base, taxPaidToDate: -1 })).toThrow(/Tax paid to date/);
+    expect(() => estimatePayeIncomeTax({ ...base, grossPayToDate: 1.5 })).toThrow(/Gross pay to date/);
+    expect(() => estimatePayeIncomeTax({ ...base, frequency: "daily" as never })).toThrow(/pay frequency/);
+  });
+
   it("supports BR and NT codes and rejects K codes", () => {
     const base = { currentPeriodGrossPay: poundsToPence(2_000), frequency: "monthly" as const, periodNumber: 1, jurisdiction: "england" as const, basis: "non-cumulative" as const };
     expect(estimatePayeIncomeTax({ ...base, taxCode: "BR" }).estimatedTaxThisPeriod).toBe(poundsToPence(400));

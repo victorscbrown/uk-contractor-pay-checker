@@ -33,7 +33,10 @@ export function reconcileAssignment(input: AssignmentCostInput): AssignmentRecon
     if (!Number.isFinite(rate) || rate < 0 || rate > 100) throw new RangeError(name + " must be between 0 and 100");
   }
 
-  const available = Math.max(0, input.assignmentIncome - input.umbrellaMargin);
+  if (input.umbrellaMargin > input.assignmentIncome) {
+    throw new RangeError("Umbrella margin cannot exceed assignment income");
+  }
+  const available = input.assignmentIncome - input.umbrellaMargin;
   let low = 0;
   let high = available;
   while (low < high) {
