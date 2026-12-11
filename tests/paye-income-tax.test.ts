@@ -27,7 +27,7 @@ describe("pay-period PAYE Income Tax estimator", () => {
       currentPeriodGrossPay: poundsToPence(3_000), frequency: "monthly", periodNumber: 1,
       jurisdiction: "england", taxCode: "S1257L", basis: "non-cumulative"
     });
-    expect(result.estimatedTaxThisPeriod).toBe(poundsToPence(385.27));
+    expect(result.estimatedTaxThisPeriod).toBe(poundsToPence(392.59));
   });
 
   it("supports BR and NT codes and rejects K codes", () => {

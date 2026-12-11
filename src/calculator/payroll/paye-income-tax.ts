@@ -37,19 +37,22 @@ const PERIODS: Record<PayFrequency, number> = {
 type ParsedCode = { jurisdiction: TaxJurisdiction; allowance: Pence | null; flatRate: number | null; noTax: boolean };
 
 function parseTaxCode(raw: string, defaultJurisdiction: TaxJurisdiction): ParsedCode {
-  const code = raw.toUpperCase().replace(/\\s+/g, "");
-  if (/^K\\d+[A-Z]?$/.test(code) || /^SK\\d+[A-Z]?$/.test(code) || /^CK\\d+[A-Z]?$/.test(code)) {
+  const code = raw.toUpperCase().replace(/\s+/g, "");
+  if (/^K\d+[A-Z]?$/.test(code) || /^SK\d+[A-Z]?$/.test(code) || /^CK\d+[A-Z]?$/.test(code)) {
     throw new RangeError("K codes are not supported in this estimator");
   }
   const prefix = code.startsWith("S") ? "S" : code.startsWith("C") ? "C" : "";
   const jurisdiction = prefix === "S" ? "scotland" : prefix === "C" ? "wales" : defaultJurisdiction;
   const body = prefix ? code.slice(1) : code;
+  if (prefix === "S" && (body === "D0" || body === "D1")) {
+    throw new RangeError("Scottish flat-rate D codes are not supported in this estimator");
+  }
   if (body === "NT") return { jurisdiction, allowance: 0, flatRate: null, noTax: true };
   if (body === "BR") return { jurisdiction, allowance: 0, flatRate: 20, noTax: false };
   if (body === "D0") return { jurisdiction, allowance: 0, flatRate: 40, noTax: false };
   if (body === "D1") return { jurisdiction, allowance: 0, flatRate: 45, noTax: false };
   if (body === "0T") return { jurisdiction, allowance: 0, flatRate: null, noTax: false };
-  const match = body.match(/^(\\d{1,4})([A-Z])?$/);
+  const match = body.match(/^(\d{1,4})([A-Z])?$/);
   if (!match) throw new RangeError("Unsupported tax code. Use a standard numeric code, BR, D0, D1, 0T or NT.");
   return { jurisdiction, allowance: Number(match[1]) * 1_000, flatRate: null, noTax: false };
 }
@@ -87,7 +90,7 @@ function progressiveTax(taxable: Pence, jurisdiction: TaxJurisdiction, periodFra
  * Indicative PAYE Income Tax for one pay period. Cumulative mode estimates
  * tax due to date on year-to-date gross pay, then deducts tax already paid.
  * It does not reproduce HMRC tax-table rounding, week-53 rules, K codes,
- * previous-employer adjustments or every special tax-code suffix.
+ * previous-employer adjustments or every suffix and special code.
  */
 export function estimatePayeIncomeTax(input: PayePeriodInput): PayePeriodResult {
   if (!Number.isSafeInteger(input.currentPeriodGrossPay) || input.currentPeriodGrossPay < 0) {
