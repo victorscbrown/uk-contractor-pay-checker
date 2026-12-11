@@ -11,11 +11,11 @@ The statutory minimum is 5.6 weeks, subject to a maximum of 28 days. The ledger 
 The module does not decide whether the worker legally meets the irregular-hours or part-year definition. An umbrella or agency worker is not automatically in either category.
 
 ## 52-week holiday-pay reference period
-For qualifying irregular-hours and part-year workers, the calculation selects up to 52 eligible paid weeks before the first day of holiday, looking back no more than 104 weeks. It excludes weeks marked ineligible (for example, weeks requiring replacement because of no pay, sickness or statutory leave), and weeks with no remuneration. It uses fewer than 52 weeks if that is all that is available.
+For qualifying irregular-hours and part-year workers, the calculation selects up to 52 eligible paid weeks before the first day of holiday, looking back no more than 104 weeks. The supplied records must represent complete pay weeks, using the worker's actual pay-week convention; the code validates that dates precede the holiday and fall within the 104-week window, but it does not independently verify that a row is a complete week. It excludes weeks marked ineligible (for example, weeks requiring replacement because of no pay, sickness or statutory leave), and weeks with no remuneration. It uses fewer than 52 weeks if that is all that is available.
 
 It returns average weekly remuneration and an average hourly rate (total remuneration divided by total hours in selected weeks). The hourly rate is unavailable where the selected weeks contain no hours. If no eligible paid weeks exist, a fair-pay assessment is required rather than assuming zero pay.
 
-The caller must provide correctly classified weekly payroll data. Include relevant regular overtime, commission and status-related payments where legally required. Bonus treatment depends on its nature. This component does not determine which payroll items qualify as normal remuneration.
+The caller must provide correctly classified weekly payroll data. For irregular-hours and part-year workers, holiday pay received during the reference period is included in the average. Include relevant regular overtime, commission and status-related payments where legally required. Bonus treatment depends on its nature. This component does not determine which payroll items qualify as normal remuneration.
 
 ## Integration requirements
 - Maintain the entitlement ledger by leave year; do not infer opening balances from one pay-period calculation.
@@ -23,6 +23,7 @@ The caller must provide correctly classified weekly payroll data. Include releva
 - Supply complete weekly payroll records and the correct pay-week convention (normally Sunday to Saturday unless the worker's pay week is calculated differently).
 - Holiday pay becomes taxable gross when paid. Accrued entitlement is not an employee deduction or umbrella margin.
 - Do not combine rolled-up pay with a second payment for the same entitlement.
+- Rolled-up pay follows the GOV.UK worked-example sequence: round total pay divided by 100 to the nearest penny, multiply by 12.07, then round the holiday-pay amount to the nearest penny.
 
 ## Limitations / controls
 No automatic worker classification, payroll-component interpretation, carry-over, family-leave, long-term sickness, termination, enhanced contractual entitlement or special absence calculations. Independent payroll/legal review is required before public launch.
