@@ -208,7 +208,7 @@ function App() {
               <span className="step-indicator">01 / 03</span>
             </div>
 
-            <form onSubmit={calculate}>
+            <form onSubmit={calculate} onChange={() => { setResult(null); setError(null); }}>
               <div className="form-section">
                 <h3><span className="number-chip">1</span> Contract and umbrella costs</h3>
                 <div className="field-grid">
