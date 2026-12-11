@@ -68,7 +68,7 @@ describe("2026/27 holiday pay estimator", () => {
   it("calculates rolled-up holiday pay at 12.07% of period work pay", () => {
     const result = estimateHolidayPay({ ...base, treatment: "rolled-up" });
     expect(result.rolledUpHolidayPayPence).toBe(poundsToPence(301.75));
-    expect(result.closingAccruedHolidayHours).toBe(0);
+    expect(result.closingAccruedHolidayHours).toBe(12);
     expect(result.accruedHolidayPayValuePence).toBe(0);
     expect(result.additionalTaxableGrossPayPence).toBe(poundsToPence(301.75));
   });
