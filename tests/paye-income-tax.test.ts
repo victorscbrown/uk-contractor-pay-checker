@@ -64,6 +64,24 @@ describe("pay-period PAYE Income Tax estimator", () => {
     })).toThrow(/taxPaidToDate/);
   });
 
+  it("rejects unsupported 53rd, 27th and 14th standard-frequency paydays", () => {
+    const base = {
+      currentPeriodGrossPay: poundsToPence(2_000),
+      jurisdiction: "england" as const,
+      taxCode: "1257L",
+      basis: "non-cumulative" as const
+    };
+    expect(() => estimatePayeIncomeTax({
+      ...base, frequency: "weekly", periodNumber: 53
+    })).toThrow(/Period number/);
+    expect(() => estimatePayeIncomeTax({
+      ...base, frequency: "fortnightly", periodNumber: 27
+    })).toThrow(/Period number/);
+    expect(() => estimatePayeIncomeTax({
+      ...base, frequency: "four-weekly", periodNumber: 14
+    })).toThrow(/Period number/);
+  });
+
   it("requires year-to-date pay for cumulative operation", () => {
     expect(() => estimatePayeIncomeTax({
       currentPeriodGrossPay: poundsToPence(2_000), frequency: "weekly", periodNumber: 1,
