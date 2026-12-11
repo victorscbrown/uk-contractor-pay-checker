@@ -418,7 +418,7 @@ function App() {
                               <option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday (usual default)</option>
                             </select>
                           </Field>
-                          <Field label="52-week holiday-pay reference history" hint="Enter complete pay weeks only, ending on the day selected above. Include holiday pay and other normal remuneration. Mark weeks that must be replaced (for example, no pay, sickness or statutory leave) as ineligible. Format: week-ending date, total remuneration in £, hours worked, eligible (true/false). Supply up to 104 complete weeks.">
+                          <Field label="52-week holiday-pay reference history" hint="Enter complete pay weeks only, ending on the day selected above. Include holiday pay and other normal remuneration. For an irregular-hours or part-year worker, a week paid only as holiday still counts: enter the holiday pay, 0 hours worked and eligible=true. Mark weeks that must be replaced (for example, no pay, sickness or statutory leave) as ineligible. Format: week-ending date, total remuneration in £, hours worked, eligible (true/false). Supply up to 104 complete weeks.">
                           <textarea className="reference-history-input" rows={7} value={holidayReferenceCsv} onChange={e => setHolidayReferenceCsv(e.target.value)} placeholder={"2026-11-28,1000.00,40,true\n2026-11-21,950.00,38,true\n2026-11-14,0,0,false"} />
                         </Field>
                         </> : null}
