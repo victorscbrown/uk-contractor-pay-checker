@@ -109,21 +109,24 @@ The current app is a static React/Vite calculator with no backend, database, API
 - Repository: `victorscbrown/uk-contractor-pay-checker`
 - Active implementation branch: `phase-1-calculation-foundation`
 - Default branch: `main`
-- CI run #84 for commit `220f07a51ad70ecf14a699b37ef671a320ae6005` completed successfully.
-- Verified CI steps: dependency installation, high-severity dependency audit, TypeScript typecheck, unit tests, production build, Chromium installation, and desktop/mobile Playwright tests.
+- CI run #86 for commit `41c96c2f77e4079ccab64f4cc87f231c074873e4` completed successfully: dependency installation, `npm audit --audit-level=high` (zero vulnerabilities reported), TypeScript typecheck, unit tests, production build, Chromium installation, and desktop/mobile Playwright tests all passed.
+- The current Playwright suite includes umbrella PAYE estimate, holiday accrual, mobile layout, cumulative PAYE, validation, complete pay-week alignment, and keyboard skip-link checks.
+- The Pages dashboard production branch was confirmed by the user as `phase-1-calculation-foundation`. This is the active implementation branch; it is configured as the Pages project's production branch, not a preview branch.
 - No merge to `main` has been authorised.
 
-### Remaining hosting acceptance work
+### Hosting acceptance status
 
-- [ ] Confirm the Pages project's configured production branch and the branch that generated the current deployment.
-- [ ] Confirm that `phase-1-calculation-foundation` is deployed as a branch preview, not unintentionally configured as the project's production branch.
+- [x] Confirm the Pages project's configured production branch: `phase-1-calculation-foundation` (user-confirmed in Cloudflare dashboard).
+- [x] Confirm the selected hosting platform remains Cloudflare Pages; no Workers migration is required for the static MVP.
+- [x] Confirm the repository contains `public/_headers`; Vite's public-directory convention copies this file to the build output as `dist/_headers`.
+- [x] Confirm source-level app inspection found no browser storage APIs, cookies, fetch/XHR calls or external URLs in `src/App.tsx`.
 - [ ] Verify the deployed page loads without console errors on desktop and mobile.
-- [ ] Verify calculator and holiday-pay workflows against the deployed build.
-- [ ] Confirm `dist/_headers` is present in the build output and that the deployed response includes the intended security headers.
-- [ ] Check CSP violations and unexpected external network requests.
-- [ ] Confirm no financial inputs appear in URLs, request payloads, cookies, local storage or session storage.
+- [ ] Verify calculator and holiday-pay workflows against the deployed build (automated CI tests passed, but live-hosted behaviour is not independently verified).
+- [ ] Verify the deployed HTTP response actually serves the intended security headers.
+- [ ] Check live CSP violations and unexpected external network requests.
+- [ ] Verify in browser DevTools that financial inputs do not appear in URLs, request payloads, cookies, local storage or session storage.
 
-The live URL could not be independently fetched from the assistant's web/runtime environment during this review, so live HTTP headers, browser behaviour and the actual Pages branch configuration remain unverified. CI success is evidence for the repository build and automated tests; it is not evidence that the deployed URL passed these hosting checks.
+The live URL could not be independently fetched from the assistant's web/runtime environment during this review. Therefore the deployed response headers, browser console/network behaviour, and the exact deployed commit remain unverified. Source configuration and CI results are not substitutes for live-host acceptance evidence.
 
 ### Release boundary
 
