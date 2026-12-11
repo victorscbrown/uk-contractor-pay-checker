@@ -35,6 +35,24 @@ test("holiday accrual can be included in the take-home estimate", async ({ page 
   await expect(page.getByText(/employers must keep adequate annual-leave and holiday-pay records for six years/i)).toBeVisible();
 });
 
+test("rolled-up holiday pay continues to track leave accrued and taken", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel(/Contract day rate/).fill("500");
+  await page.getByLabel(/Umbrella margin per week/).fill("20");
+  await page.locator(".holiday-section .switch-track").click();
+  await page.getByLabel("Holiday-pay treatment").selectOption("rolled-up");
+  await page.getByLabel("Current hourly rate").fill("25");
+  await page.getByLabel("Opening accrued holiday balance (hours)").fill("8");
+  await page.getByLabel("Holiday hours taken in this pay period").fill("4");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+
+  await expect(page.getByText("Estimated holiday accrual this period (before annual cap)")).toBeVisible();
+  await expect(page.getByText("Holiday hours taken")).toBeVisible();
+  await expect(page.getByText("Indicative closing balance (before annual cap)")).toContainText("9.0 hrs");
+  await expect(page.getByText("Rolled-up holiday pay included in gross")).toBeVisible();
+  await expect(page.getByText("Holiday pay included in gross", { exact: true })).toHaveCount(0);
+});
+
 test("mobile layout places the calculator before the results", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium-mobile", "Mobile viewport check runs in the mobile Chromium project.");
   await page.goto("/");
