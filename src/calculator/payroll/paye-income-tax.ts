@@ -101,6 +101,9 @@ export function estimatePayeIncomeTax(input: PayePeriodInput): PayePeriodResult 
   if (input.basis !== "cumulative" && input.basis !== "non-cumulative") {
     throw new RangeError("Unsupported PAYE basis");
   }
+  if (input.basis === "cumulative" && input.periodNumber > 1 && input.taxPaidToDate === undefined) {
+    throw new RangeError("Cumulative PAYE after period 1 requires taxPaidToDate");
+  }
   if (input.grossPayToDate !== undefined &&
       (!Number.isSafeInteger(input.grossPayToDate) || input.grossPayToDate < 0)) {
     throw new RangeError("Gross pay to date must be non-negative integer pence");

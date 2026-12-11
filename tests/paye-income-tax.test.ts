@@ -56,6 +56,14 @@ describe("pay-period PAYE Income Tax estimator", () => {
     expect(() => estimatePayeIncomeTax({ ...base, taxCode: "K100" })).toThrow(/K codes/);
   });
 
+  it("requires prior tax paid for cumulative periods after period 1", () => {
+    expect(() => estimatePayeIncomeTax({
+      currentPeriodGrossPay: poundsToPence(3_000), grossPayToDate: poundsToPence(6_000),
+      frequency: "monthly", periodNumber: 2, jurisdiction: "england",
+      taxCode: "1257L", basis: "cumulative"
+    })).toThrow(/taxPaidToDate/);
+  });
+
   it("requires year-to-date pay for cumulative operation", () => {
     expect(() => estimatePayeIncomeTax({
       currentPeriodGrossPay: poundsToPence(2_000), frequency: "weekly", periodNumber: 1,
