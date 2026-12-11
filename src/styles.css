@@ -225,3 +225,20 @@ main { max-width: 1180px; margin: 0 auto; padding: 48px 28px 64px; }
     font-size: 12px;
   }
 }
+
+
+/* WCAG AA contrast corrections identified by the automated browser audit. */
+:root { --teal: #087665; --teal-dark: #075f53; }
+.step-indicator,
+.calculation-note > span:nth-child(2),
+.form-section .toggle-row > div > span,
+.holiday-section .toggle-row > div > span,
+.empty-result > p,
+.empty-checks,
+.empty-checks b,
+.side-note > div > p,
+.footer > span:nth-child(2) {
+  color: #4b5563;
+}
+.calculate-button { background: #087665; }
+.calculate-button:hover { background: #075f53; }
