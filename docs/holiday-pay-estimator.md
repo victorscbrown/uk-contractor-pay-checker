@@ -1,7 +1,7 @@
 # Holiday entitlement and pay calculations — 2026/27
 
 ## Scope
-The holiday foundation separates (1) statutory leave accrual, (2) the 52-week holiday-pay reference period and (3) payroll treatment. These components do not determine worker status or replace legal review.
+The holiday foundation separates (1) statutory leave accrual, (2) the 52-week holiday-pay reference period and (3) payroll treatment. These components do not determine worker status or classify every contractual entitlement.
 
 ## Statutory entitlement
 For leave years beginning on or after 1 April 2024, qualifying irregular-hours and part-year workers accrue statutory holiday at 12.07% of hours worked in each pay period. Accrual is rounded to the nearest whole hour: below 30 minutes down; 30 minutes or more up.
@@ -17,10 +17,11 @@ It returns average weekly remuneration and an average hourly rate (total remuner
 
 The caller must provide correctly classified weekly payroll data. For irregular-hours and part-year workers, holiday pay received during the reference period is included in the average, including a week where holiday pay is the only pay received. Record that week as eligible, enter the holiday remuneration, and enter zero hours actually worked. A week containing sickness or statutory family leave must be marked ineligible and replaced by an earlier qualifying paid week where available, even if SSP or statutory family-leave pay was received. A week with no pay is also excluded. Do not apply the holiday-week treatment to regular-hours workers with variable pay, for whom holiday weeks are treated differently.
 
-Use gross qualifying remuneration before employee tax, National Insurance and pension deductions. Relevant elements can include basic pay for work, holiday pay for these worker categories, task-linked commission, status-related payments (for example, seniority or professional-qualification payments) and overtime regularly paid during the preceding 52 weeks. Bonus treatment depends on the nature of the bonus. Do not automatically include statutory payments, expense reimbursements or other allowances without confirming their legal treatment. The calculator does not classify payslip items: the user must supply a correctly classified total, and a payroll practitioner must confirm the source payslip fields for umbrella workers.
+Use gross qualifying remuneration before employee tax, National Insurance and pension deductions. Relevant elements can include basic pay for work, holiday pay for these worker categories, task-linked commission, status-related payments (for example, seniority or professional-qualification payments) and overtime regularly paid during the preceding 52 weeks. Bonus treatment depends on the nature of the bonus. Do not automatically include statutory payments, expense reimbursements or other allowances without confirming their legal treatment. The calculator does not classify payslip items: the user must supply a correctly classified total from payroll records.
 
 ## Integration requirements
-- Maintain the entitlement ledger by leave year; do not infer opening balances from one pay-period calculation.
+- Maintain the entitlement ledger by leave year; do not infer opening balances from one pay-period calculation. The calculator accepts a user-supplied opening available-hours balance and calculates the current-period movement; it does not persist that ledger.
+- Under rolled-up holiday pay, the worker still accrues and takes statutory leave. The calculator tracks leave hours taken against the available-hours balance but does not add a second holiday-pay payment when leave is taken.
 - Derive the 5.6-week cap in hours from the worker's actual contractual pattern and review if it changes.
 - Supply complete weekly payroll records and select the correct pay-week ending weekday (Saturday is the default for a Sunday-to-Saturday week; choose another day only where that reflects the worker's actual payroll week).
 - Holiday pay becomes taxable gross when paid. Accrued entitlement is not an employee deduction or umbrella margin.
@@ -34,8 +35,6 @@ No automatic worker classification, payroll-component interpretation, carry-over
 Regulation 16B of the Working Time Regulations 1998, inserted by section 35 of the Employment Rights Act 2025 and in force from 6 April 2026, requires employers to keep records adequate to show compliance with specified annual-leave entitlement and pay duties and to retain those records for six years from the date they were made. Acas describes the practical records as including leave taken, carry-over, holiday pay, payments in lieu and the components included in holiday pay (for example, commission or bonus where relevant).
 
 This calculator is a client-side estimate. It does not maintain a leave-year ledger, preserve payroll history, record leave taken or carried over, or retain evidence of holiday-pay components. It is not an annual-leave management or statutory recordkeeping system. Employers must maintain their own adequate records and retention controls.
-
-Independent payroll/legal review is required before public launch.
 
 ## Official references
 - GOV.UK, Holiday pay: https://www.gov.uk/holiday-entitlement-rights/holiday-pay
