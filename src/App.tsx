@@ -172,7 +172,7 @@ function App() {
         const workedHours = numberFrom(hoursWorked, "Hours worked in this pay period", 0);
         const hourlyRate = numberFrom(currentHourlyRate, "Current hourly rate", 0.01);
         let workPay = assignmentPreview.grossEmploymentPay;
-        let referencePeriod: { holidayStartDate: string; weeks: HolidayPayReferenceWeek[] } | undefined;
+        let referencePeriod: { holidayStartDate: string; weeks: HolidayPayReferenceWeek[]; weekEndingDay: number } | undefined;
         const hoursTaken = holidayTreatment === "accrue-and-pay-when-taken" ? numberFrom(holidayHoursTaken, "Holiday hours taken", 0) : 0;
         const openingBalance = numberFrom(openingHolidayBalance, "Opening accrued holiday balance", 0);
         if (holidayTreatment === "rolled-up") {
