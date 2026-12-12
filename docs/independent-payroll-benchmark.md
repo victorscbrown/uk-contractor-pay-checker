@@ -74,6 +74,17 @@ The same page explains that its employee NI calculator offers weekly or monthly 
 
 The four-weekly NI comparison also exposed an implementation issue: the exact-percentage method uses four times the weekly PT and UEL (£968 and £3,868), not the four-weekly pension qualifying-earnings limits (£967 and £3,867). The estimator and regression tests have been corrected. Source: [AfterTaxSalary 2026/27 guide](https://aftertaxsalary.co.uk/fortnightly-pay-calculator), checked 12 December 2026. This is a third-party comparison, not HMRC certification or practitioner sign-off.
 
+## Official HMRC Scottish PAYE manual-table cross-check
+
+HMRC's 2026/27 *Taxable Pay Tables B to D* provide an official manual-table method for Scottish monthly PAYE. They instruct users to round taxable pay down to the nearest whole pound before applying the Scottish rate tables. These two first-period non-cumulative examples independently reproduce the app's existing Scottish regression outputs:
+
+| Case | Gross pay | 1257L free pay | Taxable pay after rounding down | HMRC table calculation | PAYE |
+|---|---:|---:|---:|---|---:|
+| Scottish month 1, standard band | £3,000.00 | £1,048.26 | £1,951 | Table C2: £279.29 + 21% × (£1,951 − £1,413) = £392.27 | £392.27 |
+| Scottish month 1, top-rate band | £15,000.00 | £1,048.26 | £13,951 | Table C5: £3,975.44 + 48% × (£13,951 − £10,429) = £5,666.00 | £5,666.00 |
+
+This is a direct comparison with HMRC's published manual tax tables, not a result from the interactive HMRC calculator or a commercial payroll engine. HMRC states that the manual tables are intended for the small number of employers exempt from online RTI filing; they are nevertheless an official published table-based cross-check of the calculation. Source: [HMRC Taxable Pay Tables B to D, 2026/27](https://assets.publishing.service.gov.uk/media/69a05a803e672177d0bc773f/Tax_Tables_B-D_2026_to_2027.pdf), checked 12 December 2026.
+
 ## 5. PAYE free-pay and rounding validation
 
 The first independent PAYE review identified that the estimator was dividing the nominal £12,570 allowance evenly by 12 and rounding progressive-band slices to pennies. That is not HMRC's computerised PAYE routine. HMRC's 2026/27 Specification for PAYE Tax Table Routines (version 24.0, paragraphs 4.3.1–4.3.2 and 4.4.4) specifies tax-code-specific free pay, rounded up to a penny for the first period; cumulative taxable pay is then rounded down to a whole pound and the calculated tax is rounded down to a penny.
