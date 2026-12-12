@@ -2,7 +2,7 @@
 
 **Review branch:** `holiday-pay-review`  
 **Review date:** 12 December 2026  
-**Status:** The latest completed full CI run for the current code baseline passed the automated axe-core scans, keyboard traversal and 320px reflow checks on desktop/mobile browser projects. The final docs-only commits are undergoing their own CI and preview build. Manual screen-reader, 200% zoom, touch-target and full contrast review remain outstanding. This is not a formal WCAG audit or production-host verification.
+**Status:** Latest branch commit `b11010b` passed both push and pull-request CI (118 unit tests, 33 Playwright passes, 5 intentional desktop-project skips, typecheck, build, npm audit and automated axe checks). Cloudflare confirmed a successful Pages preview deployment for that exact commit. Manual screen-reader testing, physical-device testing, measured contrast review and live response-header/CSP verification remain outstanding. This is not a formal WCAG audit or production-host verification.
 
 ## Executive summary
 
@@ -68,7 +68,7 @@ This is an initial accessibility improvement pass, not a WCAG 2.2 AA certificati
 ## Dependency and CI controls
 
 - CI currently runs `npm audit --audit-level=high`; the latest successful run reported zero vulnerabilities.
-- TypeScript, unit tests (118 tests across 15 files), production build and desktop/mobile Playwright tests (33 passed, 5 intentional desktop duplicates skipped) passed in CI at commit `384b496`. Automated axe WCAG 2.2 A/AA checks passed in desktop and mobile initial/result states.
+- TypeScript, unit tests (118 tests across 15 files), production build and desktop/mobile Playwright tests (33 passed, 5 intentional desktop duplicates skipped) passed in CI at commit `b11010b`. Automated axe WCAG 2.2 A/AA checks passed in desktop and mobile initial/result states.
 - Dependencies are exact-pinned in `package.json`, and a committed `package-lock.json` is present.
 - CI uses `npm ci` for the locked application dependencies, then installs pinned `axe-core@4.14.1` without changing the lockfile. `npm audit --audit-level=high` passed in the latest completed CI run.
 
