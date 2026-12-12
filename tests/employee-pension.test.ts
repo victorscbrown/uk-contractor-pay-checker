@@ -117,4 +117,29 @@ describe("2026/27 employee workplace pension estimator", () => {
     expect(result.totalPensionContribution).toBe(poundsToPence(10.40));
   });
 
+
+  it("tests both sides of the qualifying-earnings band boundaries for every pay frequency", () => {
+    const bands = [
+      { frequency: "weekly", lower: 12_000, upper: 96_700 },
+      { frequency: "fortnightly", lower: 24_000, upper: 193_400 },
+      { frequency: "four-weekly", lower: 48_000, upper: 386_700 },
+      { frequency: "monthly", lower: 52_000, upper: 418_900 }
+    ] as const;
+
+    for (const band of bands) {
+      const estimate = (pensionablePay: number) => estimateEmployeePension({
+        pensionablePay,
+        frequency: band.frequency,
+        employeeRatePercent: 0,
+        employerRatePercent: 0
+      });
+
+      expect(estimate(band.lower - 1).qualifyingEarnings).toBe(0);
+      expect(estimate(band.lower).qualifyingEarnings).toBe(0);
+      expect(estimate(band.lower + 1).qualifyingEarnings).toBe(1);
+      expect(estimate(band.upper).qualifyingEarnings).toBe(band.upper - band.lower);
+      expect(estimate(band.upper + 1).qualifyingEarnings).toBe(band.upper - band.lower);
+    }
+  });
+
 });
