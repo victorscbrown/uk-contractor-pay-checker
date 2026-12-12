@@ -4,10 +4,10 @@
 
 This is a source-and-test review of the current `holiday-pay-review` branch. It records what the existing automated suite actually exercises, the expected outputs asserted by those tests, and the remaining independent-validation gaps.
 
-**Latest code revision checked:** `e86319329705ce64d2e47250bb29786d4144df13` (`e863193`), which adds the combined monthly payroll regression fixture. The following documentation update records that fixture and the CI result.
+**Latest code revision checked:** `2c5351967420c38b9191198ea64fe2bbf9f6b568` (`2c53519`), which adds a cumulative period-six PAYE regression combining net-pay pension, Plan 2 and postgraduate-loan deductions, plus employer-side levy and pension allocations.
 
-**CI:** both the push workflow (run [49018238135](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49018238135)) and pull-request workflow (run [49018242175](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49018242175)) completed successfully against `e863193`. The push job confirms:
-- 116 unit tests passed across 15 test files.
+**CI:** both the push workflow (run [49018534866](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49018534866)) and pull-request workflow (run [49018538867](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49018538867)) completed successfully against `2c53519`. The push job confirms:
+- 117 unit tests passed across 15 test files.
 - Dependency audit reported 0 vulnerabilities.
 - TypeScript check and production build passed.
 - Playwright: 33 browser tests passed, 5 skipped in the desktop project. The corresponding mobile-project tests passed, including mobile layout, focus movement, touch-target sizing, 320px reflow and enlarged-text checks.
@@ -73,7 +73,9 @@ Employee-side outputs are independently derived from the published 2026/27 perio
 
 The test asserts that employer costs remain outside employee deductions, the assignment reconciles to zero balance, the Plan 2 and postgraduate deductions are both included, and the relief-at-source and net-pay methods produce the same net result for this basic-rate case. The expected values are calculated from the stated thresholds, percentage rates and rounding rules; they are not copied from the function output.
 
-This is an internal arithmetic regression, not an external payroll-engine comparison or practitioner sign-off. It uses non-cumulative PAYE and does not combine cumulative period-six PAYE with the loan/pension scenario.
+A second combined regression now covers cumulative period six. With £18,000 year-to-date gross, £744 year-to-date net-pay pension contributions, and £3,000 current gross, the taxable year-to-date amount is £17,256. Less six monthly free-pay amounts of £1,048.26 (£6,289.56) gives £10,966.44, rounded down to £10,966. Cumulative PAYE is £2,193.20; after £1,827.60 previously deducted, current PAYE is £365.60. Current employee NI is £156.16, net-pay pension £124, Plan 2 £49 and postgraduate loan £75. Total current deductions are £769.76 and net pay is £2,230.24. Employer-side levy (£15) and employer pension (£90) remain separately reconciled in assignment funding. Both CI workflows passed this test.
+
+These are internal arithmetic regressions, not external payroll-engine comparisons or practitioner sign-off.
 
 ## 3. Pay-frequency coverage
 
@@ -113,12 +115,12 @@ The module also relies on the caller to determine week eligibility and which pay
 |---|---|---|---|
 | High | One monthly assignment with employer NI, margin, employer pension, employee pension, Plan 2 and postgraduate loan together | Checks all deductions and assignment costs interact without double counting | Combined RAS and net-pay fixture added in `e863193`; automated CI passed |
 | High | Same gross with relief-at-source versus net-pay pension, with Plan 2 and postgraduate loans | Confirms PAYE treatment differs while NI/loan basis remains gross NI-able earnings | Combined comparison now automated; external payroll comparator remains outstanding |
-| High | Cumulative period 6 with net-pay pension and student loan | Confirms year-to-date taxable gross, pension contributions and current-period loan deduction are handled on the correct bases | Cumulative pension fixture exists; combined external payroll comparator outstanding |
+| High | Cumulative period 6 with net-pay pension, Plan 2 and postgraduate loan | Confirms year-to-date taxable gross, pension contributions and current-period deductions are handled on the correct bases | Combined regression added in `2c53519`; both CI workflows passed; external comparator outstanding |
 | High | Holiday paid in a period with assignment employer NI, PAYE and employee NI | Confirms holiday pay is included once in gross and flows through all applicable deductions | Rolled-up integration and payroll pipeline coverage exist; an exact externally benchmarked holiday-paid payslip remains outstanding |
 | Medium | Employer NI thresholds and employer pension/levy allocations at boundary values | Tests zero/low gross, threshold crossing and penny rounding | Component tests exist; real umbrella policy and annual levy allocation still need external evidence |
 | Medium | Scottish PAYE with pension and loans | Confirms jurisdiction-specific PAYE while NI/loan rules remain UK-wide | Scottish PAYE table cases exist; combined independent comparator outstanding |
 
-The next code-level validation should focus on cumulative period-six PAYE with net-pay pension and student-loan deductions, followed by an independent payroll comparator. Do not manufacture expected results by copying the function output under test.
+The next code-level validation should focus on edge conditions and an externally matched payroll comparator. The cumulative period-six scenario is now covered internally; do not treat that as external validation.
 
 ## 6. Independent validation still outstanding
 
@@ -130,6 +132,6 @@ The next code-level validation should focus on cumulative period-six PAYE with n
 
 ## Conclusion
 
-The current branch has green push and pull-request CI runs against `e863193`: 116 unit tests across 15 files, zero reported dependency vulnerabilities, successful TypeScript checks and production build, and 33 Playwright browser tests passed with 5 desktop-project skips. The new combined monthly payroll regression is included in those 116 unit tests. The mobile browser project passed its layout, focus, touch-target, 320px reflow and enlarged-text checks. The strongest external evidence is still limited to published third-party examples and official HMRC manual-table/source checks; direct HMRC interactive and recognised payroll-software comparisons remain outstanding.
+The current branch has green push and pull-request CI runs against `2c53519`: 117 unit tests across 15 files, zero reported dependency vulnerabilities, successful TypeScript checks and production build, and 33 Playwright browser tests passed with 5 desktop-project skips. The combined monthly and cumulative period-six payroll regressions are included in those 117 unit tests. The mobile browser project passed its layout, focus, touch-target, 320px reflow and enlarged-text checks. The strongest external evidence is still limited to published third-party examples and official HMRC manual-table/source checks; direct HMRC interactive and recognised payroll-software comparisons remain outstanding.
 
 This is an **internal validation milestone**, not payroll certification or release approval. Keep the PR draft and unmerged until the remaining high-priority scenarios and independent comparisons are resolved.
