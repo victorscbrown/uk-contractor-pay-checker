@@ -2,7 +2,7 @@
 
 ## Purpose and status
 
-This pack is intended for an independent UK payroll practitioner or a controlled run against HMRC's public calculators / recognised payroll software. It defines repeatable inputs and the output fields to capture. One published third-party PAYE worked example has now been reproduced; the remaining scenarios have not been run through a live HMRC calculator or commercial payroll engine. This does not claim HMRC certification or payroll-software parity.
+This pack is intended for an independent UK payroll practitioner or a controlled run against HMRC's public calculators / recognised payroll software. It defines repeatable inputs and the output fields to capture. Two published third-party PAYE comparison sets have now been reproduced: a monthly cumulative month-six example and a £30,000 annual-pay example across all four regular frequencies. The four-frequency comparison also checks employee NI. The remaining scenarios have not been run through a live HMRC calculator or commercial payroll engine. This does not claim HMRC certification or payroll-software parity.
 
 The current application is an indicative calculator. Do not use it as a payroll submission engine, payslip generator or statutory recordkeeping system.
 
