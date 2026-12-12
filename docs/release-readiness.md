@@ -2,16 +2,16 @@
 
 ## Current decision
 
-**Latest branch validation: passed for commit `4d06bdc`. Public payroll release: not yet approved.**
+**Latest branch validation: passed for commit `801b441`. Public payroll release: not yet approved.**
 
-The current branch is `holiday-pay-review`; pull request #1 remains open and draft, targeting `phase-1-calculation-foundation`. It is unmerged. The production default branch has not been changed. Cloudflare confirmed a successful preview deployment for latest commit `4d06bdc` at https://f087b862.uk-contractor-pay-checker.pages.dev. The application code itself is unchanged from the validated code commit `d2c1816`; the later commits consolidate release and validation documentation.
+The current branch is `holiday-pay-review`; pull request #1 remains open and draft, targeting `phase-1-calculation-foundation`. It is unmerged. The production default branch has not been changed. Cloudflare confirmed a successful preview deployment for latest commit `801b441` at https://49af556f.uk-contractor-pay-checker.pages.dev. The application code itself is unchanged from the validated code commit `d2c1816`; subsequent commits consolidate release and validation documentation.
 
 ## Latest verified CI
 
-Both GitHub Actions runs completed successfully against latest branch commit `4d06bdc63f83d7488cd3cfd92e3e58b08f3b9b26`:
+Both GitHub Actions runs completed successfully against latest branch commit `801b441d63cc235ec26b66c61b55c1e8d472f4a8`:
 
-- Push run: [49027269320](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49023039525).
-- Pull-request run: [49027271803](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49023045283).
+- Push run: [49027990172](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49027990172).
+- Pull-request run: [49027991520](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49027991520).
 
 Each run completed:
 - Dependency installation and `npm audit --audit-level=high`: zero vulnerabilities.
