@@ -83,6 +83,34 @@ test("mobile layout places the calculator before the results", async ({ page }, 
 });
 
 
+test("mobile calculation moves focus to visible results and preserves touch target sizes", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium-mobile", "Mobile interaction checks run in the mobile Chromium project.");
+  for (const width of [375, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      document: document.documentElement.scrollWidth
+    }));
+    expect(dimensions.document, JSON.stringify({ width, ...dimensions })).toBeLessThanOrEqual(dimensions.viewport);
+    if (width === 390) {
+      await page.getByLabel(/Contract day rate/).fill("500");
+      await page.getByLabel(/Umbrella margin per week/).fill("20");
+      await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+      const resultHeading = page.getByRole("heading", { name: "Your take-home estimate" });
+      await expect(resultHeading).toBeFocused();
+      const box = await resultHeading.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.y).toBeLessThan(844);
+      const field = await page.getByLabel(/Contract day rate/).boundingBox();
+      const toggle = await page.locator(".holiday-section .switch").boundingBox();
+      expect(field?.height).toBeGreaterThanOrEqual(48);
+      expect(toggle?.width).toBeGreaterThanOrEqual(44);
+      expect(toggle?.height).toBeGreaterThanOrEqual(44);
+    }
+  }
+});
+
 test("cumulative PAYE accepts year-to-date figures for a later pay period", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel(/Contract day rate/).fill("200");
