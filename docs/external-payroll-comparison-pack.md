@@ -92,6 +92,17 @@ The tester must record the exact payment date, tax period number, year-to-date t
 
 **Published third-party comparison now captured — C2 monthly, period 6:** PayDocs' 2026/27 PAYE calculator publishes a £3,000 payment, £18,000 year-to-date gross pay, tax code 1257L, £1,951.60 tax already deducted and £390.40 PAYE for the current month. It also publishes £6,289.56 tax-free pay to date, £11,710 taxable pay after rounding down to the pound, £2,342.00 cumulative tax due and £156.16 employee NI. The app now reproduces the PAYE values for this exact case and the £156.16 monthly NI independently. Source: [PayDocs PAYE calculator](https://paydocs.co/uk/paye-calculator), checked 12 December 2026. This is a published third-party calculator comparison, not an HMRC calculator output or payroll-practitioner sign-off.
 
+## Official HMRC Scottish PAYE manual-table cross-check
+
+HMRC's 2026/27 *Taxable Pay Tables B to D* provide an official manual-table method for Scottish monthly PAYE. They instruct users to round taxable pay down to the nearest whole pound before applying the Scottish rate tables. These two first-period non-cumulative examples independently reproduce the app's existing Scottish regression outputs:
+
+| Case | Gross pay | 1257L free pay | Taxable pay after rounding down | HMRC table calculation | PAYE |
+|---|---:|---:|---:|---|---:|
+| Scottish month 1, standard band | £3,000.00 | £1,048.26 | £1,951 | Table C2: £279.29 + 21% × (£1,951 − £1,413) = £392.27 | £392.27 |
+| Scottish month 1, top-rate band | £15,000.00 | £1,048.26 | £13,951 | Table C5: £3,975.44 + 48% × (£13,951 − £10,429) = £5,666.00 | £5,666.00 |
+
+This is a direct comparison with HMRC's published manual tax tables, not a result from the interactive HMRC calculator or a commercial payroll engine. HMRC states that the manual tables are intended for the small number of employers exempt from online RTI filing; they are nevertheless an official published table-based cross-check of the calculation. Source: [HMRC Taxable Pay Tables B to D, 2026/27](https://assets.publishing.service.gov.uk/media/69a05a803e672177d0bc773f/Tax_Tables_B-D_2026_to_2027.pdf), checked 12 December 2026.
+
 ## Scenario D — umbrella assignment-cost reconciliation
 
 **Purpose:** compare the assignment-income waterfall before employee payroll deductions.
