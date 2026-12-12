@@ -37,7 +37,7 @@ Common settings:
 |---|---|---:|---:|---:|---:|---:|
 | A1 | Weekly | £1,000.00 | 1 | £242.00 | £967.00 | £58.66 |
 | A2 | Fortnightly | £2,000.00 | 1 | £484.00 | £1,934.00 | £117.32 |
-| A3 | Four-weekly | £4,000.00 | 1 | £967.00 | £3,867.00 | £234.66 |
+| A3 | Four-weekly | £4,000.00 | 1 | £968.00 | £3,868.00 | £234.64 |
 | A4 | Monthly | £4,333.33 | 1 | £1,048.00 | £4,189.00 | £254.17 |
 
 The NI expected values use 8% between the period Primary Threshold and Upper Earnings Limit, then 2% above the UEL, rounded to the nearest penny. They are arithmetic expectations from the published thresholds, not copied outputs from a live HMRC calculator.
