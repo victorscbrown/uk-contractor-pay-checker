@@ -104,7 +104,7 @@ test("mobile layout places the calculator before the results", async ({ page }, 
 });
 
 
-test("mobile calculation moves focus to visible results and preserves touch target sizes", async ({ page }, testInfo) => {
+test("mobile calculation announces the result, scrolls it into view and preserves touch target sizes", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium-mobile", "Mobile interaction checks run in the mobile Chromium project.");
   for (const width of [375, 390, 430]) {
     await page.setViewportSize({ width, height: 844 });
@@ -119,7 +119,8 @@ test("mobile calculation moves focus to visible results and preserves touch targ
       await page.getByLabel(/Umbrella margin per week/).fill("20");
       await page.getByRole("button", { name: /Calculate my take-home/ }).click();
       const resultPanel = page.locator(".result-panel");
-      await expect(resultPanel).toBeFocused();
+      await expect(page.getByRole("button", { name: /Calculate my take-home/ })).toBeFocused();
+      await expect(page.getByRole("status")).toContainText(/Estimate calculated/);
       await expect(resultPanel.getByText("Estimated take-home per month", { exact: true })).toBeVisible();
       const box = await resultPanel.boundingBox();
       expect(box).not.toBeNull();
