@@ -2,7 +2,7 @@
 
 ## Purpose and status
 
-This pack is intended for an independent UK payroll practitioner or a controlled run against HMRC's public calculators / recognised payroll software. It defines repeatable inputs and the output fields to capture. It does **not** contain externally observed results and does not claim HMRC or payroll-software parity.
+This pack is intended for an independent UK payroll practitioner or a controlled run against HMRC's public calculators / recognised payroll software. It defines repeatable inputs and the output fields to capture. One published third-party PAYE worked example has now been reproduced; the remaining scenarios have not been run through a live HMRC calculator or commercial payroll engine. This does not claim HMRC certification or payroll-software parity.
 
 The current application is an indicative calculator. Do not use it as a payroll submission engine, payslip generator or statutory recordkeeping system.
 
@@ -60,12 +60,12 @@ Input: £3,000 gross in each pay period, 1257L England non-cumulative, NI catego
 
 | Frequency | PAYE | Employee NI | Plan 2 | Employee pension | Employer pension |
 |---|---:|---:|---:|---:|---:|
-| Weekly | £975.90 | £98.66 | £219 | £42.35 | £25.41 |
-| Fortnightly | £716.62 | £137.32 | £168 | £84.70 | £50.82 |
-| Four-weekly | £406.62 | £162.64 | £64 | £126.00 | £75.60 |
-| Monthly | £390.50 | £156.16 | £49 | £124.00 | £74.40 |
+| Weekly | £975.77 | £98.66 | £219 | £42.35 | £25.41 |
+| Fortnightly | £716.40 | £137.32 | £168 | £84.70 | £50.82 |
+| Four-weekly | £406.40 | £162.64 | £64 | £126.00 | £75.60 |
+| Monthly | £390.20 | £156.16 | £49 | £124.00 | £74.40 |
 
-These are internal expected values from the current estimator modules. The gross amount is intentionally held constant per period, so the scenarios do not represent equivalent annual earnings. They are not externally certified values.
+These are deterministic regression values using HMRC's published free-pay construction and taxable-pay/tax rounding method for supported codes. The gross amount is intentionally held constant per period, so the scenarios do not represent equivalent annual earnings. Only the separate monthly period-six case below has a published third-party output comparison.
 
 ## Scenario C — cumulative PAYE
 
@@ -75,7 +75,9 @@ Prepare two matched cases for each selected payroll frequency:
 - Case C1: first pay period of the tax year, cumulative basis, no prior pay or tax.
 - Case C2: a later period with exact year-to-date gross taxable pay, prior pension contributions where relevant, and tax already deducted in earlier periods.
 
-The tester must record the exact payment date, tax period number, year-to-date taxable gross, tax already paid, tax code and any prior-employer pay/tax information. Do not estimate or invent prior tax values. The app's period number is the **payment count within the selected frequency** (for example, payment 2 of 26 for fortnightly pay), not HMRC's tax-week label. [HMRC's 2026/27 employer PAYE guide](https://www.gov.uk/government/publications/cwg2-further-guide-to-paye-and-national-insurance-contributions/2026-to-2027-employer-further-guide-to-paye-and-national-insurance-contributions) maps fortnightly cumulative payments to weeks 2, 4, 6 … 52 and four-weekly payments to weeks 4, 8, 12 … 52; the estimator expresses the same elapsed tax-year fraction as payment number ÷ 26 or ÷ 13. The current calculator requires year-to-date tax history for cumulative periods after period 1 and does not model all prior-employer or tax-code-notice adjustments.
+The tester must record the exact payment date, tax period number, year-to-date taxable gross, tax already paid, tax code and any prior-employer pay/tax information. Do not estimate or invent prior tax values. The app's period number is the **payment count within the selected frequency** (for example, payment 2 of 26 for fortnightly pay), not HMRC's tax-week label. [HMRC's 2026/27 employer PAYE guide](https://www.gov.uk/government/publications/cwg2-further-guide-to-paye-and-national-insurance-contributions/2026-to-2027-employer-further-guide-to-paye-and-national-insurance-contributions) maps fortnightly cumulative payments to weeks 2, 4, 6 … 52 and four-weekly payments to weeks 4, 8, 12 … 52; the estimator applies the corresponding weekly free-pay amount across those elapsed weeks. The current calculator requires year-to-date tax history for cumulative periods after period 1 and does not model all prior-employer or tax-code-notice adjustments.
+
+**Published third-party comparison now captured — C2 monthly, period 6:** PayDocs' 2026/27 PAYE calculator publishes a £3,000 payment, £18,000 year-to-date gross pay, tax code 1257L, £1,951.60 tax already deducted and £390.40 PAYE for the current month. It also publishes £6,289.56 tax-free pay to date, £11,710 taxable pay after rounding down to the pound, £2,342.00 cumulative tax due and £156.16 employee NI. The app now reproduces the PAYE values for this exact case and the £156.16 monthly NI independently. Source: [PayDocs PAYE calculator](https://paydocs.co/uk/paye-calculator), checked 12 December 2026. This is a published third-party calculator comparison, not an HMRC calculator output or payroll-practitioner sign-off.
 
 ## Scenario D — umbrella assignment-cost reconciliation
 
@@ -115,6 +117,7 @@ The app's reference-period calculation uses the selected remuneration divided by
 | A2 fortnightly | Not run | — | — | — | — | — | — | — | — | — |
 | A3 four-weekly | Not run | — | — | — | — | — | — | — | — | — |
 | A4 monthly | Not run | — | — | — | — | — | — | — | — | — |
+| C2 monthly, period 6 | PayDocs public calculator | 12 Dec 2026 | £390.40 | £390.40 | £156.16 | £156.16 | £2,453.44 | £2,453.44 | Published comparator example reproduced; no other deductions | Not practitioner-reviewed |
 | Cumulative | Not run | — | — | — | — | — | — | — | — | — |
 | Umbrella waterfall | Not run | — | — | — | — | — | — | — | — | — |
 
