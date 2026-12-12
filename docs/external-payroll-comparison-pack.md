@@ -141,6 +141,10 @@ The app's reference-period calculation uses the selected remuneration divided by
 | A2 fortnightly | Not run | — | — | — | — | — | — | — | — | — |
 | A3 four-weekly | Not run | — | — | — | — | — | — | — | — | — |
 | A4 monthly | Not run | — | — | — | — | — | — | — | — | — |
+| P1 weekly (£30k annual) | AfterTaxSalary 2026/27 | 12 Dec 2026 | £67.00 | £67.00 | £26.79 | £26.79 | £483.13 | £483.13 | Published worked example reproduced | Not practitioner-reviewed |
+| P1 fortnightly (£30k annual) | AfterTaxSalary 2026/27 | 12 Dec 2026 | £134.00 | £134.00 | £53.59 | £53.59 | £966.26 | £966.26 | Published worked example reproduced | Not practitioner-reviewed |
+| P1 four-weekly (£30k annual) | AfterTaxSalary 2026/27 | 12 Dec 2026 | £268.00 | £268.00 | £107.18 | £107.18 | £1,932.51 | £1,932.51 | Published worked example reproduced; corrected four-week NI PT/UEL | Not practitioner-reviewed |
+| P1 monthly (£30k annual) | AfterTaxSalary 2026/27 | 12 Dec 2026 | £290.20 | £290.20 | £116.16 | £116.16 | £2,093.64 | £2,093.64 | Published worked example reproduced | Not practitioner-reviewed |
 | C2 monthly, period 6 | PayDocs public calculator | 12 Dec 2026 | £390.40 | £390.40 | £156.16 | £156.16 | £2,453.44 | £2,453.44 | Published comparator example reproduced; no other deductions | Not practitioner-reviewed |
 | Cumulative | Not run | — | — | — | — | — | — | — | — | — |
 | Umbrella waterfall | Not run | — | — | — | — | — | — | — | — | — |
