@@ -3,7 +3,7 @@
 Repository: `victorscbrown/uk-contractor-pay-checker`  
 Working branch: `holiday-pay-review`  
 Pull request: [#1](https://github.com/victorscbrown/uk-contractor-pay-checker/pull/1) — draft, open and unmerged.  
-Latest code revision assessed: `bb003730dff2ea793c9b86c9cd9397997d186d51` (`bb00373`).  
+Latest code revision assessed: `e8027f2188380d89eeed87ae2ad3fbe9a527c960` (`e8027f2`).  
 Latest documentation revisions include `da3d148` (release readiness) and `bac5dce` (payroll validation matrix); this register itself is updated separately.
 
 ## How progress is measured
@@ -36,8 +36,8 @@ The launch score is deliberately lower than the implementation score because ind
 ## Evidence references
 
 - Latest code commit: [bb00373 — same-origin request method and payload inspection](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/bb003730dff2ea793c9b86c9cd9397997d186d51).
-- Latest push CI: [run 49032075111](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49032075111) — success.
-- Latest pull-request CI: [run 49032078691](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49032078691) — success.
+- Latest push CI for current revision: [run 49036322283](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49036322283) — success.
+- Latest pull-request CI for current revision: [run 49036324245](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49036324245) — success.
 - Latest preview: https://73cbe04e.uk-contractor-pay-checker.pages.dev — deployment success confirmed by Cloudflare Pages PR comment.
 - Updated privacy/accessibility evidence: [verification report](accessibility-privacy-verification-2026-12-12.md), commit `33e8456`.
 - Refreshed release evidence: [release-readiness report](release-readiness.md), commit `da3d148`.
@@ -100,3 +100,12 @@ Commit [a58c5e1](https://github.com/victorscbrown/uk-contractor-pay-checker/comm
 - The first new browser assertion failed because the test used programmatic checkbox focus, which does not reliably activate `:focus-visible`. The CI log confirmed the field assertion passed and the switch assertion failed in desktop and mobile; 35 other browser tests passed. This is a test interaction issue, not evidence that keyboard users cannot see the switch outline.
 - Commit [0da1615](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/0da16157f5304707ed51112260ee9f2b6b86986f) changes the test to reach the switch with Shift+Tab from the calculate button, exercising keyboard modality. CI push [49035373215](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49035373215) and PR [49035377776](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49035377776) have passed audit, typecheck, unit tests and build; Chromium/browser tests are pending at the time of this entry.
 - NI boundary tests in commit [8fe64cb](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/8fe64cb9c23309609efc9af61c577efb7c6e4a1e) have now passed both push CI [49035124451](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49035124451) and PR CI [49035128769](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49035128769), including desktop and mobile browser tests.
+
+
+## CI closure — PAYE, NI, pension and keyboard focus — 12 December 2026
+
+- Latest branch revision [e8027f2](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/e8027f2188380d89eeed87ae2ad3fbe9a527c960) updates the custom switch focus treatment so the visible 3px dark-teal outline is applied to the switch's 44px interactive label/control, rather than relying on an outline around the decorative track. The Playwright assertion now inspects the same control element.
+- This correction resolves the earlier failing browser assertion. Both complete workflows passed on the latest revision: push [49036322283](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49036322283) and PR [49036324245](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49036324245). Each passed dependency audit, TypeScript, unit tests, production build, Chromium installation and desktop/mobile Playwright. The browser suite includes the keyboard focus indicator assertion and automated axe checks. This is automated evidence only; it is not manual screen-reader, physical-device or full WCAG conformance sign-off.
+- The pension qualifying-earnings boundary tests added in [7eabdb9](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/7eabdb98a556a529b77606a736557c36b76726d2) are included in the latest passing unit-test run. They cover below, at and above the lower and upper qualifying-earnings limits for weekly, fortnightly, four-weekly and monthly frequencies. No pension calculation logic was changed.
+- Earlier PAYE tax-code tests ([939f739](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/939f73964ee8a804a8b4b198f3ff0249eec1760d)) and NI threshold-boundary tests ([8fe64cb](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/8fe64cb9c23309609efc9af61c577efb7c6e4a1e)) are also included in the current branch and have passed their respective current CI suites.
+- The launch-readiness score remains **60/100**. Automated engineering acceptance is current for the configured suite, but manual accessibility, exact-current-preview runtime privacy/header verification, independent payroll/legal review and production operational controls remain open. PR #1 remains draft, open and unmerged.
