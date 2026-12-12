@@ -298,3 +298,18 @@ main { max-width: 1180px; margin: 0 auto; padding: 48px 28px 64px; }
     overflow-wrap: anywhere;
   }
 }
+
+
+/* Keep keyboard focus indicators high-contrast on form controls and custom switches. */
+.field input:focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible {
+  outline: 3px solid #075f53;
+  outline-offset: 2px;
+  border-color: #075f53;
+  box-shadow: none;
+}
+.switch input:focus-visible + .switch-track {
+  outline: 3px solid #075f53;
+  outline-offset: 2px;
+}
