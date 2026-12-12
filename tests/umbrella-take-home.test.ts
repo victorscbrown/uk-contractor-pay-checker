@@ -268,6 +268,44 @@ describe("umbrella take-home pipeline", () => {
     expect(result.netTakeHomePay).toBe(poundsToPence(2_230.24));
   });
 
+  it("combines Scottish PAYE, net-pay pension and both student-loan deductions", () => {
+    // Scottish non-cumulative monthly PAYE reference:
+    // Net-pay taxable gross £2,876; less monthly free pay £1,048.26
+    // gives £1,827.74, rounded down to £1,827.
+    // Monthly Scottish bands: £330.58 at 19%, £1,082.42 at 20%,
+    // then £414 at 21%; tax = £62.8102 + £216.484 + £86.94
+    // = £366.2342, rounded down to £366.23.
+    const result = calculateUmbrellaTakeHome({
+      assignment: {
+        assignmentIncome: poundsToPence(3_592.45),
+        umbrellaMargin: poundsToPence(100),
+        employerNiThreshold: poundsToPence(417),
+        employerNiRate: 15,
+        apprenticeshipLevyRate: 0.5,
+        employerPensionRate: 3
+      },
+      payroll: {
+        ...base.payroll,
+        jurisdiction: "scotland",
+        taxCode: "S1257L",
+        studentLoanPlan: "plan-2",
+        postgraduateLoan: true,
+        pension: { employeeRatePercent: 5, taxReliefMethod: "net-pay" }
+      }
+    });
+
+    expect(result.grossEmploymentPay).toBe(poundsToPence(3_000));
+    expect(result.taxableGrossForPaye).toBe(poundsToPence(2_876));
+    expect(result.paye.estimatedTaxThisPeriod).toBe(poundsToPence(366.23));
+    expect(result.employeeNi.employeeNi).toBe(poundsToPence(156.16));
+    expect(result.employeePensionPayrollDeduction).toBe(poundsToPence(124));
+    expect(result.studentLoans.studentLoan?.deduction).toBe(poundsToPence(49));
+    expect(result.studentLoans.postgraduateLoan?.deduction).toBe(poundsToPence(75));
+    expect(result.studentLoans.totalDeduction).toBe(poundsToPence(124));
+    expect(result.totalEmployeeDeductions).toBe(poundsToPence(770.39));
+    expect(result.netTakeHomePay).toBe(poundsToPence(2_229.61));
+  });
+
   it("rejects missing cumulative gross pay", () => {
     expect(() => calculateUmbrellaTakeHome({
       ...base, payroll: { ...base.payroll, payeBasis: "cumulative" as const }
