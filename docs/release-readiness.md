@@ -44,6 +44,31 @@ These results establish a green automated engineering build. They do not constit
 - The estimator does not assess umbrella labour-supply-chain compliance or the joint and several PAYE liability rules effective from 6 April 2026.
 - Holiday-pay estimates rely on caller-supplied worker classification and remuneration inputs and do not replace statutory leave/pay records.
 
+## Independent comparison and reviewer procurement update — 12 December 2026
+
+### External calculation comparator
+
+A current 2026/27 payroll calculator published by HRjoy exposes a worked first-period monthly example: £2,500 gross, tax code 1257L, PAYE £290.20, employee category A NI £116.16. Its page states the example uses first-period payroll, standard rates, no earlier pay, and no other deductions. These are the same baseline PAYE and NI values already represented in the project's £30,000 annual-pay regression fixture. This is a useful independent third-party cross-check, not an HMRC result or payroll certification. The comparator also documents the order of operations and period thresholds.
+
+Sources:
+- HRjoy payroll calculator: https://hrjoy.co.uk/tools/payroll-calculator/
+- HMRC umbrella calculator guidance (updated 6 April 2026): https://www.gov.uk/guidance/work-out-pay-from-an-umbrella-company
+- HMRC PAYE calculator guidance (updated 6 April 2026): https://www.gov.uk/guidance/work-out-an-employees-income-tax
+
+The HMRC umbrella and PAYE interactive calculators were attempted again on 12 December 2026. Both redirected to a `session-blocked` page stating that browser cookies must be enabled. No HMRC interactive calculation result was obtained. HMRC's public guidance confirms that the umbrella calculator is intended for a single role and uses category A NI for the most accurate results for workers aged 21+ and below State Pension age; the PAYE tool requests tax code, payment date, pay period and current/prior-period figures.
+
+### Independent reviewer options
+
+**Preferred first enquiry: CIPP Consultancy.** The Chartered Institute of Payroll Professionals advertises independent payroll consultancy with no affiliation to payroll software or service providers. Its services explicitly include payroll compliance audits and holiday-pay calculation reviews. It can match a consultant to the scope; public pricing is not published. Ask CIPP to nominate a reviewer with demonstrable umbrella PAYE gross-to-net experience and holiday-pay expertise, and confirm there is no conflict with umbrella providers or payroll software vendors.
+
+**Alternative: Phase 3 payroll audit team.** Phase 3 advertises independent payroll audits, CIPP-accredited payroll specialists, review of tax/NI/pension treatment and accuracy. It may be a suitable alternative if it can confirm experience reviewing umbrella assignment-to-gross-pay models and software calculation engines. Its published information does not establish that specific umbrella-calculator expertise, so verify before appointment.
+
+**Fee planning only — not a quote:** Payroll World's public consultancy rate card lists £90 per hour (excluding VAT). A tightly scoped 4–6 hour desktop review would therefore provide a rough market budgeting reference of £360–£540 plus VAT. This is not a quote from CIPP or Phase 3; obtain a fixed fee or capped-hours proposal before authorising any work.
+
+Suggested engagement: desk review of the existing reference fixtures and calculation specification, independent recalculation of 8–10 representative cases, review of Scottish PAYE, PAYE cumulative rounding, NI, pension methods, student loans, umbrella funding reconciliation and holiday-pay boundary assumptions; written discrepancy log and pass/conditional/fail recommendation. No payslip or personal data should be needed. Supply synthetic test cases and source references only.
+
+No reviewer has been contacted, engaged or paid. No external fee has been authorised.
+
 ## Release controls
 
 - Keep the pull request draft and unmerged until the outstanding conditions are addressed or explicitly accepted.
