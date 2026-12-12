@@ -6,7 +6,7 @@ The development branch `holiday-pay-review` is a tested preview build. It is not
 
 ## Latest verified CI
 
-Latest full verification run for commit `834467cecf5f1e22f5a11de11370968ab6d3ecb6`:
+Latest full verification run for commit `514cfde219ed1804e71cc3f5a7e8ac2bcd70c0d9` (documentation-only changes after the fully tested code commit):
 
 - Dependency installation: passed.
 - `npm audit --audit-level=high`: passed; zero reported vulnerabilities.
