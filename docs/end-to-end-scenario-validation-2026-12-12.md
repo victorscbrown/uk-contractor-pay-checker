@@ -1,0 +1,105 @@
+# End-to-end payroll scenario validation — 12 December 2026
+
+## Status
+
+This is a source-and-test review of the current `holiday-pay-review` branch. It records what the existing automated suite actually exercises, the expected outputs asserted by those tests, and the remaining independent-validation gaps.
+
+**Latest revision checked:** `01257bdf53903832db481102869a55ccee5901b6` (`01257bd`).
+
+**CI:** both the push workflow (run [49011358101](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49011358101)) and pull-request workflow (run [49011361445](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49011361445)) completed successfully. The push job confirms:
+- 115 unit tests passed across 15 test files.
+- Dependency audit reported 0 vulnerabilities.
+- TypeScript check and production build passed.
+- Playwright: 33 browser tests passed, 5 skipped in the desktop project. The corresponding mobile-project tests passed, including mobile layout, focus movement, touch-target sizing, 320px reflow and enlarged-text checks.
+- Automated axe-core WCAG 2.2 A/AA checks passed in initial and result states.
+
+The PR remains open, draft and unmerged. No production deployment or merge was performed. Cloudflare confirmed preview deployment for this exact revision: [commit preview](https://99ad7377.uk-contractor-pay-checker.pages.dev) and [branch preview](https://holiday-pay-review.uk-contractor-pay-checker.pages.dev).
+
+## 1. Assignment-to-gross reconciliation
+
+The assignment engine solves in integer pence:
+
+`assignment income = umbrella margin + gross employment pay + employer NI + levy allocation + employer pension cost`
+
+The binary-search result is checked against the available assignment funds. The current tests cover:
+
+| Fixture | Inputs | Asserted result | Status |
+|---|---|---|---|
+| Standard monthly pipeline | Assignment £3,487.45; margin £100; employer NI threshold £417; employer NI 15% | Gross employment pay £3,000; employer NI £387.45 | Automated pass |
+| Published annualised umbrella benchmark | Annual assignment income £115,000; margin £1,150; annual employer NI threshold £5,000; employer NI 15% | Gross £99,652.17; employer NI £14,197.83; unallocated balance £0 | Automated pass against published third-party annual example |
+| Optional employer-side costs | Same standard assignment with 0.5% levy allocation and 1% employer pension allocation | Employer pension cost kept on employer side and excluded from employee deductions | Automated pass |
+
+**Boundary:** the annualised external fixture is not a like-for-like comparison with the app's single-period UI. The levy input is an explicit allocation percentage, not a calculation of the umbrella employer's annual levy, allowance or connected-employer position. Employment Allowance and special employer NI circumstances are not inferred.
+
+## 2. Employee payroll and net-pay pipeline
+
+The existing end-to-end fixture uses a £3,000 monthly gross employment-pay result, 2026/27, England, 1257L non-cumulative, standard NI category A.
+
+| Scenario | PAYE | Employee NI | Student loan | Employee pension payroll deduction | Net take-home |
+|---|---:|---:|---:|---:|---:|
+| Plan 2, no pension | £390.20 | £156.16 | £49.00 | £0.00 | £2,404.64 |
+| Relief at source, 5% qualifying earnings | £390.20 | £156.16 | — | £99.20 | £2,354.44 |
+| Net pay, 5% qualifying earnings | £365.40 | £156.16 | — | £124.00 | £2,354.44 |
+
+The pension tests also assert gross employee contribution £124 and basic-rate relief £24.80 in the relief-at-source case. The net-pay case reduces PAYE taxable gross to £2,876.00. A separate cumulative net-pay fixture checks year-to-date pension contributions and period-two PAYE.
+
+**Important:** these rows are separate controlled scenarios, not one scenario with every optional deduction switched on. The code composes all supported components, but the current test suite does not yet provide a single all-options-on fixture covering pension plus student loan plus cumulative PAYE plus employer-side costs together.
+
+## 3. Pay-frequency coverage
+
+The end-to-end annual-pay regression uses the published £30,000 annual-pay example and its rounded gross-per-payday figures:
+
+| Frequency | Gross per payday | PAYE | Employee NI | Net |
+|---|---:|---:|---:|---:|
+| Weekly | £576.92 | £67.00 | £26.79 | £483.13 |
+| Fortnightly | £1,153.85 | £134.00 | £53.59 | £966.26 |
+| Four-weekly | £2,307.69 | £268.00 | £107.18 | £1,932.51 |
+| Monthly | £2,500.00 | £290.20 | £116.16 | £2,093.64 |
+
+The test asserts all four frequencies through assignment reconciliation, PAYE, employee NI and net pay. These values reproduce the cited third-party worked example; they are not HMRC interactive calculator outputs.
+
+A second regression holds gross pay at £3,000 in each frequency to exercise period-specific PAYE, NI, Plan 2 and pension calculations. It is deliberately not an annual-equivalent comparison. The matrix and expected values are documented in [the payroll validation matrix](./payroll-validation-matrix.md).
+
+## 4. Holiday-pay integration
+
+The tests cover:
+- Rolled-up holiday pay of £120.70 on £1,000 work pay, reconciled inside (not on top of) assignment gross.
+- Paid leave using a 52-week reference fixture: 52 paid weeks at £2,000 and 40 hours each produce a £50.00 average hourly rate; 8 hours leave produces £400.00 holiday pay.
+- Rejection when the reference history is missing.
+- Rejection when work pay plus holiday pay does not exactly reconcile to assignment gross.
+- Accrual, leave balance, rolled-up eligibility, half-hour rounding, 104-week lookback and excluded statutory/sickness weeks in the component tests.
+
+### Specific issue requiring independent method confirmation
+
+The reference-period module selects up to 52 eligible paid weeks, sums normal remuneration and divides that amount by the sum of `hoursWorked` to produce an average hourly rate. The tests deliberately include a paid holiday-only week in remuneration while recording zero hours actually worked.
+
+This is a plausible weighted-average implementation, but the correct treatment of paid holiday weeks, hours paid but not worked, and the conversion from the statutory 52-week average-pay method to an hourly rate must be confirmed for the actual worker/pay pattern. The statutory reference-period rules do not by themselves certify that every hourly conversion is appropriate. **No defect is declared here.** This remains a named question in the holiday-pay practitioner handoff and should not be silently treated as legally settled.
+
+The module also relies on the caller to determine week eligibility and which pay components count as normal remuneration. It is not a leave-year ledger and does not fully model protected absence, carry-over, contractual enhancements or termination rules.
+
+## 5. Remaining combined scenarios to add or independently run
+
+| Priority | Scenario | Why it matters | Current status |
+|---|---|---|---|
+| High | One monthly assignment with employer NI, margin, employer pension, employee net-pay pension, Plan 2 and postgraduate loan together | Checks all deductions and assignment costs interact without double counting | Individual component and pipeline tests exist; single combined fixture outstanding |
+| High | Same gross with relief-at-source versus net-pay pension, with a student loan | Confirms PAYE treatment differs while NI/loan basis remains gross NI-able earnings | Separate pension and loan tests exist; combined comparison outstanding |
+| High | Cumulative period 6 with net-pay pension and student loan | Confirms year-to-date taxable gross, pension contributions and current-period loan deduction are handled on the correct bases | Cumulative pension fixture exists; combined external payroll comparator outstanding |
+| High | Holiday paid in a period with assignment employer NI, PAYE and employee NI | Confirms holiday pay is included once in gross and flows through all applicable deductions | Rolled-up integration and payroll pipeline coverage exist; an exact externally benchmarked holiday-paid payslip remains outstanding |
+| Medium | Employer NI thresholds and employer pension/levy allocations at boundary values | Tests zero/low gross, threshold crossing and penny rounding | Component tests exist; real umbrella policy and annual levy allocation still need external evidence |
+| Medium | Scottish PAYE with pension and loans | Confirms jurisdiction-specific PAYE while NI/loan rules remain UK-wide | Scottish PAYE table cases exist; combined independent comparator outstanding |
+
+The next code-level validation should add the first combined fixture only after its expected values are independently calculated from the component rules and then reviewed against a second implementation. Do not manufacture expected results by copying the function output under test.
+
+## 6. Independent validation still outstanding
+
+1. Run matched period-level scenarios through HMRC's dedicated umbrella calculator and PAYE/NI tools when an accessible session is available. The interactive journeys were cookie/session blocked in the recorded browser attempt; no HMRC live output is claimed.
+2. Run a controlled payroll-software comparison for all four standard frequencies, including cumulative PAYE, pension methods and loan deductions.
+3. Resolve the holiday hourly-rate conversion question with a payroll specialist or a carefully matched recognised payroll fixture.
+4. Obtain independent confirmation of the umbrella's employer NI, levy and employer-pension allocation assumptions.
+5. Review the user-facing explanation of assumptions and limitations. Automated browser and accessibility tests are green, but these are not a substitute for manual visual review on a physical mobile device.
+
+## Conclusion
+
+The current branch has a green CI run and a meaningful set of automated unit, end-to-end, frequency, annual benchmark and mobile/accessibility checks. The strongest external evidence is still limited to published third-party examples and official HMRC manual-table/source checks; direct HMRC interactive and recognised payroll-software comparisons remain outstanding.
+
+This is an **internal validation milestone**, not payroll certification or release approval. Keep the PR draft and unmerged until the remaining high-priority scenarios and independent comparisons are resolved.
