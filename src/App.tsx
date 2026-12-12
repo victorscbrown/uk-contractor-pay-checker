@@ -94,7 +94,7 @@ function App() {
   const [result, setResult] = useState<UmbrellaTakeHomeResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const errorRef = useRef<HTMLDivElement>(null);
-  const resultHeadingRef = useRef<HTMLHeadingElement>(null);
+  const resultPanelRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (error) errorRef.current?.focus();
@@ -102,11 +102,11 @@ function App() {
 
   useEffect(() => {
     if (!result) return;
-    const heading = resultHeadingRef.current;
-    if (!heading) return;
-    heading.focus({ preventScroll: true });
+    const panel = resultPanelRef.current;
+    if (!panel) return;
+    panel.focus({ preventScroll: true });
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    heading.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    panel.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
   }, [result]);
 
   function calculate(event: FormEvent<HTMLFormElement>) {
@@ -461,8 +461,8 @@ function App() {
             {result ? `Estimate calculated. Estimated take-home per ${periodLabel}: ${money(result.netTakeHomePay)}.` : ""}
           </p>
           <aside className="results-column">
-            <section className={`result-panel ${result ? "has-result" : ""}`}>
-              <h2 ref={resultHeadingRef} className="sr-only result-focus-heading" tabIndex={-1}>Your take-home estimate</h2>
+            <section ref={resultPanelRef} className={`result-panel ${result ? "has-result" : ""}`} tabIndex={-1} aria-labelledby="result-heading">
+              <h2 id="result-heading" className="sr-only">Your take-home estimate</h2>
               <div className="result-topline">
                 <span className="section-kicker">YOUR ESTIMATE</span>
                 <span className="estimate-tag">Illustrative</span>
