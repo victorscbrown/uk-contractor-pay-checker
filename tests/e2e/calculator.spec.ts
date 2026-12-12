@@ -66,7 +66,7 @@ test("holiday accrual can be included in the take-home estimate", async ({ page 
   await expect(page.getByText("Statutory holiday accrual this period")).toBeVisible();
   await expect(page.getByText("Closing available holiday balance")).toBeVisible();
   await expect(page.getByText(/does not calculate additional holiday accrual or average holiday-pay payments during sickness or statutory family leave/i)).toBeVisible();
-  await expect(page.getByText(/employers must keep adequate annual-leave and holiday-pay records for six years/i)).toBeVisible();
+  await expect(page.getByText(/employers must keep adequate records.*retain them for six years/i)).toBeVisible();
 });
 
 test("rolled-up holiday pay continues to track leave accrued and taken", async ({ page }) => {
