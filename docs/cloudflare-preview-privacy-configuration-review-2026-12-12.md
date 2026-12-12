@@ -44,3 +44,26 @@ The earlier live browser test remains the evidence for the tested preview intera
 **Provider/platform logging and retention review: open.** It requires confirmation of Cloudflare's applicable service logging and retention terms/settings and any account-level controls not exposed by the inspected Pages and Logpush configuration.
 
 **Overall launch readiness remains 60/100.** No score increase is justified by this limited read-only configuration review. Manual screen-reader testing, independent payroll/legal assurance, production hostname/security checks, and operational release controls remain open.
+
+
+## Provider-side request metadata clarification — 12 December 2026
+
+A follow-up review of Cloudflare's published documentation narrows the remaining uncertainty:
+
+- Cloudflare's GDPR FAQ says it maintains network-event log data relating to visitors to customer domains, websites and applications. It says this metadata may contain limited personal data, most often IP addresses, and is processed in Cloudflare data centres in the US and Europe for a limited period. The public FAQ does not state a specific retention duration for this general network metadata: https://www.cloudflare.com/trust-hub/gdpr/
+- Cloudflare's data-transit privacy whitepaper describes a sampled subset of HTTP traffic metadata used for network operation, security and troubleshooting. This is provider-side processing and is separate from a customer's optional Web Analytics tag or Logpush job: https://www.cloudflare.com/resources/assets/slt3lc6tev37/1S0GCmfDE4rA1CK5dCK9kL/1410444a21bedc1aefaa9e332b4a1e34/Data_Transit_Privacy_Whitepaper_V2.pdf
+- The Pages Functions logging documentation describes real-time request logs for Pages Functions, but this project has Pages Functions disabled. Those function-invocation logs therefore do not apply to the current static Pages application. The documentation says Pages Functions logs are not stored: https://developers.cloudflare.com/pages/functions/debugging-and-logging/
+- The empty account Logpush list means no customer-configured export job was present at the time inspected. It does not mean Cloudflare does not process or temporarily retain operational/security metadata.
+- Cloudflare Audit Logs are a separate dataset for account actions, not ordinary visitor request logs. Their documented 18-month retention must not be misrepresented as the retention period for website request metadata: https://developers.cloudflare.com/fundamentals/account/account-security/audit-logs/
+
+### Revised acceptance interpretation
+
+**Customer-configured analytics and log export:** passed for the inspected settings (no Pages Web Analytics tag/token, no account Logpush jobs).
+
+**Pages Functions invocation logging:** not applicable to the present deployment because Pages Functions are disabled.
+
+**Cloudflare provider-side operational/security metadata:** confirmed to exist in general Cloudflare network processing, but the precise retention applicable to this Pages deployment is not established by the public material reviewed. Cloudflare's public GDPR FAQ describes only a limited period, without a specific duration. This remains an open vendor/privacy due-diligence item; do not claim that no request metadata is retained or that the account owner can disable all provider-side logging.
+
+**Application input handling:** the synthetic live browser test still supports the narrower conclusion that the tested day-rate and margin values were not sent in observed request URLs/bodies and were not persisted in the inspected browser storage. It does not prove those values can never appear in provider diagnostics under every future code path, nor does it eliminate ordinary network metadata processing.
+
+No project configuration was changed. No production deployment or external contact was made. The readiness score remains 60/100.
