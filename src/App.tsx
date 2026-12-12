@@ -256,6 +256,7 @@ function App() {
               <span><i>✓</i> Calculated in your browser</span>
               <span><i>✓</i> Transparent assumptions</span>
             </div>
+            <p className="calculation-note">This estimates your pay only. It does not check umbrella-company or agency compliance, identify who is responsible for PAYE in the supply chain, or verify that tax has been paid to HMRC.</p>
           </div>
           <div className="hero-aside">
             <div className="aside-icon">£</div>
