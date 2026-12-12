@@ -153,3 +153,18 @@ The previous custom-switch focus test failures were resolved by applying the vis
 A browser screenshot was captured from the same deployed preview at a 900 × 700 CSS-pixel viewport. The visible first viewport showed the header and tax-year label, hero heading and description, trust points, scope disclaimer, umbrella-cost explainer and the start of the calculator card. No obvious overlap, clipped text or broken layout was visible in that captured viewport.
 
 This is a single desktop-width first-viewport observation, not a full-page visual audit. A corresponding mobile screenshot could not be captured because the browser service rate-limited the subsequent request. Mobile layout confidence therefore remains based on the automated desktop/mobile Playwright suite, including 320px reflow and overflow assertions, rather than a manual mobile visual inspection.
+
+
+### Browser accessibility-tree inspection
+
+A rendered-browser accessibility-tree request against the same preview returned HTTP 200. The exposed tree identified:
+- A named root web area using the page title.
+- The “Skip to calculator” link and brand link.
+- A main landmark containing a level-one page heading, level-two calculator heading and level-three section headings.
+- Named spinbuttons for contract day rate, days worked and umbrella margin; named comboboxes for pay frequency, tax jurisdiction and PAYE basis; and a named tax-code textbox.
+- A named holiday-treatment checkbox and the calculate button.
+- A named result region (“Your take-home estimate”).
+
+The accessibility tree also includes the helper text in the accessible names of several numeric/text inputs. That is not automatically a defect, but should be considered during a manual screen-reader pass to ensure announcements are concise and not repetitive. The optional “Student loans and pension” disclosure appears as a disclosure triangle in the tree.
+
+This provides an additional semantic snapshot of the initial state. It is not a substitute for VoiceOver/NVDA interaction testing, expanded-state inspection, focus-order testing or user testing with assistive technology.
