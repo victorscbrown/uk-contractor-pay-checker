@@ -128,3 +128,12 @@ Commit [a58c5e1](https://github.com/victorscbrown/uk-contractor-pay-checker/comm
 - The optional “Student loans and pension” disclosure is exposed as a disclosure triangle. Expanded-state and assistive-technology behaviour remain unverified.
 - This adds semantic DOM evidence but does not close manual accessibility. Detailed evidence is in [accessibility-privacy-verification-2026-12-12.md](accessibility-privacy-verification-2026-12-12.md), commit [58854cf](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/58854cfeca430d3e19f29442bb04c0c7070b2bfd).
 - Readiness score remains **60/100**; no manual accessibility or production sign-off is claimed.
+
+
+## Follow-up preview deployment check — 12 December 2026
+
+- The subsequent preview deployment comment identifies commit `58854cf` at https://3fcbf15b.uk-contractor-pay-checker.pages.dev. A fresh rendered-browser request to that exact URL returned HTTP 200 and the expected page title and same-origin app assets.
+- The response again included the restrictive CSP, nosniff, referrer, frame, permissions and opener policies plus `X-Robots-Tag: noindex`. Its ETag matched the earlier deployment's static app response.
+- The application code remained at `e8027f2`; intervening changes were documentation updates. Latest branch head advanced further through docs-only commits.
+- This is preview-only response verification. The production domain, live interactive request capture, Cloudflare logs/analytics and manual accessibility remain unverified. Readiness score remains **60/100**.
+- Detailed record: [accessibility-privacy-verification-2026-12-12.md](accessibility-privacy-verification-2026-12-12.md), commit [ce8568b](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/ce8568b754b015f46372f57ee7d905d9a89ea101).
