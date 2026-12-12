@@ -235,7 +235,7 @@ test("secondary text and essential control boundaries meet contrast thresholds",
 
   const measurements = await page.evaluate(() => {
     const rgb = (value: string) => {
-      const parts = value.match(/[\\d.]+/g);
+      const parts = value.match(/[\d.]+/g);
       return parts ? parts.slice(0, 3).map(Number) : null;
     };
     const luminance = (value: string) => {
