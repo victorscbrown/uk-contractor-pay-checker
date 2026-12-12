@@ -102,7 +102,7 @@ Required reviewer output:
 - Confirm the correct holiday-pay payment for workers using rolled-up holiday pay during protected absence, including the relevant-period boundary and shorter employment histories.
 - Provide worked examples for sickness, family leave and a worker whose rolled-up method started less than 52 weeks before the absence.
 
-### HPR-06 — annual-leave recordkeeping from 6 April 2026
+### HPR-06 — Great Britain annual-leave recordkeeping from 6 April 2026
 
 **Desk-review finding (11 December 2026):** regulation 16B of the Working Time Regulations 1998, inserted by section 35 of the Employment Rights Act 2025 and in force from 6 April 2026, requires employers to keep records adequate to show compliance with specified annual-leave entitlement and pay duties and to retain them for six years from the date made. Acas's practical guidance identifies records such as leave taken, carry-over, holiday pay, payments in lieu and the components included in holiday pay. The current application has no persistent leave-year ledger or record-retention facility. It must be described as a calculator/estimator, not an employer's statutory recordkeeping solution.
 
