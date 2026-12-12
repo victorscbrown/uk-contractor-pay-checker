@@ -119,3 +119,12 @@ Commit [a58c5e1](https://github.com/victorscbrown/uk-contractor-pay-checker/comm
 - This check confirms rendered DOM and headers on the preview only. It does not inspect request payloads during a live interaction, browser-profile storage, Cloudflare edge logs/analytics or the production hostname. The automated Playwright privacy test remains the current data-flow regression evidence; a further attempted injected-script inspection did not return usable results and is excluded from evidence.
 - Updated detailed evidence is recorded in [accessibility-privacy-verification-2026-12-12.md](accessibility-privacy-verification-2026-12-12.md), commit [4945626](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/4945626ed2ce9f58a9422d771a122d071a7e337a).
 - Readiness score remains **60/100**. No score increase is justified by a single preview response check; manual accessibility, production verification and independent payroll review remain outstanding.
+
+
+## Rendered accessibility-tree check — 12 December 2026
+
+- A Browser Rendering accessibility-tree request against the current Pages preview returned HTTP 200. The initial state exposes a named root web area, skip link, main landmark, ordered page/section headings, labelled numeric/text inputs, comboboxes, holiday checkbox, calculate button and named results region.
+- Several input accessible names include their helper text. This is recorded as a point for manual VoiceOver/NVDA review, not classified as a defect without hearing the actual announcements.
+- The optional “Student loans and pension” disclosure is exposed as a disclosure triangle. Expanded-state and assistive-technology behaviour remain unverified.
+- This adds semantic DOM evidence but does not close manual accessibility. Detailed evidence is in [accessibility-privacy-verification-2026-12-12.md](accessibility-privacy-verification-2026-12-12.md), commit [58854cf](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/58854cfeca430d3e19f29442bb04c0c7070b2bfd).
+- Readiness score remains **60/100**; no manual accessibility or production sign-off is claimed.
