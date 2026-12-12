@@ -173,3 +173,12 @@ This provides an additional semantic snapshot of the initial state. It is not a 
 ### Follow-up deployment check
 
 The later deployment comment identifies preview commit `58854cf` at https://3fcbf15b.uk-contractor-pay-checker.pages.dev. A fresh rendered-browser request to that exact URL also returned HTTP 200. It served the same application title and same-origin JavaScript/CSS assets, and returned the same CSP and configured security headers listed above, including `X-Robots-Tag: noindex`. The rendered response's ETag matched the prior preview response, consistent with the same static application build being served. The latest branch head subsequently advanced with documentation-only commit `4a0c9a9`; no new application code was introduced by those documentation updates.
+
+
+## Latest contrast regression and CI closure — 12 December 2026
+
+- Latest application code: [c14a21c](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/c14a21c65c2f539613d1d53e44f3de6178150afd).
+- The contrast regression test was corrected to activate the custom pension switch through its visible switch track. The native checkbox is visually hidden by the custom control, so a direct Playwright checkbox click timed out. No contrast threshold or assertion was removed or relaxed.
+- Push CI [49037498854](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49037498854) passed all configured checks, including the desktop/mobile Playwright suite. Dependency audit, TypeScript, unit tests, production build and Chromium installation also passed.
+- Latest preview deployment for this commit: https://bf03fb8f.uk-contractor-pay-checker.pages.dev (Cloudflare deployment success reported on PR #1).
+- This closes the automated regression-test failure and confirms the contrast assertions execute successfully in CI. It does not close manual contrast inspection across all states, assistive-technology review, physical-device testing, exact-preview DevTools network/storage capture, Cloudflare edge-log review or production hostname verification.
