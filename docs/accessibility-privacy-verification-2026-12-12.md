@@ -230,3 +230,22 @@ This check is a meaningful live preview privacy verification using synthetic val
 **Pass for the tested preview interaction:** no third-party requests, no non-GET requests, no synthetic financial values in observed URLs/bodies, no browser persistence in the inspected storage mechanisms, and no input restoration after reload.
 
 **Still open:** platform-side logging/analytics review; production domain and response-header checks; manual screen-reader/device review. Do not describe this single synthetic test as a complete privacy certification.
+
+
+## Result announcement refinement — 12 December 2026
+
+A source-level review identified two simultaneous result-notification mechanisms: after calculation the application programmatically focused the result panel, while a separate polite live region announced the calculated take-home amount. Depending on assistive technology, this could produce duplicate or competing announcements. This was a risk identified from implementation structure, not a confirmed VoiceOver/NVDA defect.
+
+The interaction has been refined:
+- Calculation still scrolls the results into view, respecting `prefers-reduced-motion`.
+- Programmatic focus remains on the Calculate button rather than being moved to the results panel.
+- The existing concise `role="status"` / `aria-live="polite"` announcement is retained as the single result-notification mechanism.
+- The mobile Playwright test now asserts that focus remains on the Calculate button, the live status announces the result, and the visible result panel is in view.
+
+Implementation commits:
+- `63657b394b21cfaa935c2bad849ddc75f7ac1655` — remove programmatic result-panel focus.
+- `571bfc11252ebbdb56b08639dd7ad60c1154dbd6` — update mobile regression test.
+
+The latest push CI run `49039125363` and PR CI run `49039127417` were in progress when this note was written. Do not treat this change as CI-verified until both complete successfully.
+
+This is an improvement to the announcement design and automated regression coverage. It is not a substitute for testing with VoiceOver and NVDA; actual speech output, announcement timing, verbosity and focus behaviour remain open for manual assistive-technology verification.
