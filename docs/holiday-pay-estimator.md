@@ -1,7 +1,7 @@
 # Holiday entitlement and pay calculations — 2026/27
 
 ## Scope
-The holiday foundation separates (1) statutory leave accrual, (2) the 52-week holiday-pay reference period and (3) payroll treatment. These components do not determine worker status or classify every contractual entitlement.
+The holiday foundation separates (1) statutory leave accrual, (2) the 52-week holiday-pay reference period and (3) payroll treatment. These components do not determine worker status or classify every contractual entitlement. **Jurisdiction: Great Britain only (England, Scotland and Wales).** The estimator does not support Northern Ireland. Northern Ireland has separate Working Time Regulations; current nidirect guidance describes a 12-week holiday-pay reference period and says rolled-up holiday pay is not permitted. The application blocks holiday-pay estimates when Northern Ireland is selected. Do not use this estimator for a Northern Ireland worker.
 
 ## Statutory entitlement
 For leave years beginning on or after 1 April 2024, qualifying irregular-hours and part-year workers accrue statutory holiday at 12.07% of hours worked in each pay period. Accrual is rounded to the nearest whole hour: below 30 minutes down; 30 minutes or more up.
@@ -37,7 +37,9 @@ Regulation 16B of the Working Time Regulations 1998, inserted by section 35 of t
 This calculator is a client-side estimate. It does not maintain a leave-year ledger, preserve payroll history, record leave taken or carried over, or retain evidence of holiday-pay components. It is not an annual-leave management or statutory recordkeeping system. Employers must maintain their own adequate records and retention controls.
 
 ## Official references
-- GOV.UK, Holiday pay: https://www.gov.uk/holiday-entitlement-rights/holiday-pay
+- GOV.UK, Holiday pay (Great Britain): https://www.gov.uk/holiday-entitlement-rights/holiday-pay
+- nidirect, Taking your holidays (Northern Ireland): https://www.nidirect.gov.uk/articles/taking-your-holidays
+- Working Time Regulations (Northern Ireland) 2016: https://www.legislation.gov.uk/nisr/2016/49
 - GOV.UK, Calculate leave entitlement: https://www.gov.uk/holiday-entitlement-rights/calculate-leave-entitlement
 - GOV.UK, Holiday pay and entitlement reforms: https://www.gov.uk/government/publications/simplifying-holiday-entitlement-and-holiday-pay-calculations/holiday-pay-and-entitlement-reforms-from-1-january-2024
 - Acas, Holiday pay for irregular-hours and part-year workers: https://www.acas.org.uk/irregular-hours-and-part-year-workers/calculating-holiday-pay
