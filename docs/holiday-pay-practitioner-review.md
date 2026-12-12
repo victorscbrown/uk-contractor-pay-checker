@@ -117,14 +117,20 @@ Required reviewer/product output:
 
 ### HPR-07 — statutory annual cap and current UI integration
 
-**Desk-review finding (11 December 2026):** a separate helper, `holiday-entitlement.ts`, accepts a caller-supplied statutory cap in hours and limits accrual against that cap while tracking available hours separately from total accrued hours. However, the current calculator UI and umbrella payroll integration use `holiday-pay.ts`, which calculates 12.07% period accrual without a cap input. The UI does not collect the cap or a separate opening total-accrued balance. Consequently, the visible period accrual and closing balance are explicitly labelled as pre-cap estimates; they must not be presented as the worker's definitive statutory leave balance.
+**Updated desk-review finding (12 December 2026; not independent practitioner sign-off):** the capped entitlement helper is now integrated into the live holiday-pay calculation path. `holiday-pay.ts` calls `calculateHolidayEntitlement` when a statutory cap is supplied. The UI collects three distinct opening inputs: available holiday balance, total accrued entitlement (including leave already taken), and the statutory annual cap in hours. The calculator applies the cap to new accrual; leave taken reduces available hours but does not reduce total accrued entitlement. The cap is not inferred from days worked per week or a presumed five-day pattern.
 
-The UI labels and warnings have been updated. The separate capped helper is covered by unit tests, but it is not integrated into the current calculator flow. No full leave-year ledger or 28-day cap enforcement is claimed in the live calculation path.
+The UI requires the user to supply the cap and opening total accrued balance. The supplied cap must correctly reflect the worker's 5.6-week statutory entitlement and 28-day maximum where applicable, converted to hours for the worker's actual working pattern. The software validates arithmetic and balance consistency, but it cannot verify that the user's cap is legally or factually correct.
 
-Required reviewer/product output:
-- Decide whether to keep the holiday function as an uncapped indicative accrual display or integrate the capped entitlement helper into the calculator.
-- If integrating, define how to capture the worker's contractual pattern, convert the 5.6-week / 28-day statutory cap to hours, and distinguish opening available hours from opening total accrued hours.
-- Confirm treatment of carry-over, contractual enhancements and any change in working pattern before presenting a closing balance as statutory.
+This is still a period-level estimator, not a persistent leave-year ledger. It does not calculate carry-over, contractual enhancements, termination adjustments, pattern changes or protected-absence accrual. The closing balance is only reliable if the opening balances and cap supplied by the user are accurate and complete.
+
+Sources: [GOV.UK 2024 reforms, statutory entitlement and 28-day cap](https://www.gov.uk/government/publications/simplifying-holiday-entitlement-and-holiday-pay-calculations/holiday-pay-and-entitlement-reforms-from-1-january-2024); [Acas, building up holiday](https://www.acas.org.uk/irregular-hours-and-part-year-workers).
+
+Required reviewer output:
+- Confirm the correct conversion of the 5.6-week entitlement and 28-day maximum to hours for the relevant worker patterns, including variable patterns.
+- Confirm the treatment of leave taken, opening available hours and total accrued entitlement, including any carried-over or enhanced contractual leave.
+- Confirm how the cap should be recalculated if the worker's contractual working pattern changes during the leave year.
+- Confirm whether the calculator's user-supplied cap and opening-balance controls are sufficient for the intended estimator scope; do not treat this as a complete leave-year ledger.
+
 
 ## Code-level limitations confirmed
 
@@ -133,7 +139,7 @@ Required reviewer/product output:
 - No persisted 52-week history or leave-year ledger.
 - No automated worker-status determination.
 - No additional leave accrual during sickness/statutory family leave, and no associated average rolled-up holiday-pay payment during those periods.
-- The separate capped entitlement helper is not wired into the current calculator UI; displayed accrual and closing balance are pre-cap estimates.
+- The capped entitlement helper is integrated into the calculator UI, but the cap and opening balances are user-supplied and cannot be independently verified; there is no persistent leave-year ledger.
 - No carry-over, enhanced contractual leave, termination or all statutory edge cases.
 - No automatic fair-pay calculation when the reference data is absent or insufficient.
 - No persistent annual-leave recordkeeping, six-year retention, or audit trail; the calculator is not an employer's regulation 16B recordkeeping system.
