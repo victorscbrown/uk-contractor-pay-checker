@@ -80,6 +80,23 @@ The current regression suite also includes HMRC-published worked examples for:
 
 Those fixtures check the stated HMRC examples and rounding method. They do not validate every student-loan plan, notice, unusual pay period, or all commercial payroll implementations.
 
+## 5. Expanded student-loan plan arithmetic checks
+
+HMRC's 2026/27 deduction tables specify the pay-period thresholds, 9% undergraduate rate, 6% postgraduate rate, whole-pound downward rounding, and the weekly-average/multiplier method for fortnightly and four-weekly payroll. The existing tests already reproduce HMRC's explicit Plan 1 weekly (£565 earnings → £4) and postgraduate monthly (£2,083 → £19) worked examples.
+
+Additional deterministic cases have now been added for Plans 2, 4 and 5:
+
+| Plan | Frequency | NI-able earnings | Threshold | Expected deduction |
+|---|---|---:|---:|---:|
+| Plan 2 | Monthly | £3,000 | £2,448.75 | £49 |
+| Plan 4 | Monthly | £3,000 | £2,816.25 | £16 |
+| Plan 5 | Monthly | £2,200 | £2,083.33 | £10 |
+| Plan 2 | Weekly | £700 | £565.09 | £12 |
+| Plan 4 | Weekly | £800 | £649.90 | £13 |
+| Plan 5 | Weekly | £600 | £480.76 | £10 |
+
+These results are arithmetic reproductions of HMRC's stated thresholds, percentages and rounding rules; they are not copied from a live payroll engine. The tests now exercise every undergraduate plan's weekly and monthly deduction path, alongside the existing multi-week rounding tests. HMRC confirms that loanable earnings use the same gross pay basis as employer secondary Class 1 NI, and that multi-week periods use an average weekly amount, multiply the rounded weekly deduction by the number of weeks, and record the total in payroll. <https://www.gov.uk/government/publications/sl3-student-loan-deduction-tables/2026-to-2027-student-and-postgraduate-loan-deduction-tables>
+
 ## 5. Results and unresolved validation
 
 | Area | Current evidence | Status |
