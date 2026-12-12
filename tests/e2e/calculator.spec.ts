@@ -287,3 +287,38 @@ test("layout reflows at a 320px viewport without horizontal page overflow", asyn
   expect(dimensions.body, JSON.stringify(dimensions)).toBeLessThanOrEqual(dimensions.viewport);
   await expect(page.getByRole("button", { name: /Calculate my take-home/ })).toBeVisible();
 });
+
+
+test("mobile form end keeps the calculate action prominent and privacy copy directly beneath it", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium-mobile", "Mobile form-end layout check runs in the mobile Chromium project.");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  const calculate = page.getByRole("button", { name: /Calculate my take-home/ });
+  const privacy = page.locator(".privacy-note");
+  await expect(calculate).toBeVisible();
+  await expect(privacy).toBeVisible();
+
+  const layout = await page.evaluate(() => {
+    const button = document.querySelector(".calculate-button");
+    const note = document.querySelector(".privacy-note");
+    const form = document.querySelector(".calculator-panel form");
+    if (!button || !note || !form) throw new Error("Expected calculator form elements were not rendered.");
+    const buttonRect = button.getBoundingClientRect();
+    const noteRect = note.getBoundingClientRect();
+    const formRect = form.getBoundingClientRect();
+    return {
+      buttonWidth: buttonRect.width,
+      formWidth: formRect.width,
+      buttonHeight: buttonRect.height,
+      noteTop: noteRect.top,
+      buttonBottom: buttonRect.bottom,
+      noteFontSize: Number.parseFloat(getComputedStyle(note).fontSize)
+    };
+  });
+
+  expect(layout.buttonWidth).toBeGreaterThanOrEqual(layout.formWidth - 2);
+  expect(layout.buttonHeight).toBeGreaterThanOrEqual(48);
+  expect(layout.noteTop).toBeGreaterThanOrEqual(layout.buttonBottom);
+  expect(layout.noteFontSize).toBeGreaterThanOrEqual(12);
+});
