@@ -32,7 +32,7 @@ describe("pay-period employee Class 1 NI — 2026/27 category A", () => {
     expect(estimatePeriodEmployeeNi({ grossPay: poundsToPence(500), frequency: "fortnightly" }).employeeNi)
       .toBe(poundsToPence(1.28));
     expect(estimatePeriodEmployeeNi({ grossPay: poundsToPence(1_000), frequency: "four-weekly" }).employeeNi)
-      .toBe(poundsToPence(2.64));
+      .toBe(poundsToPence(2.56));
   });
 
   it("uses the 4-weekly upper earnings limit before applying the 2% rate", () => {
@@ -40,7 +40,7 @@ describe("pay-period employee Class 1 NI — 2026/27 category A", () => {
     expect(result.primaryThreshold).toBe(poundsToPence(968));
     expect(result.upperEarningsLimit).toBe(poundsToPence(3_868));
     expect(result.mainRateEarnings).toBe(poundsToPence(2_900));
-    expect(result.upperRateEarnings).toBe(poundsToPence(133));
+    expect(result.upperRateEarnings).toBe(poundsToPence(132));
     expect(result.employeeNi).toBe(poundsToPence(234.64));
   });
 
