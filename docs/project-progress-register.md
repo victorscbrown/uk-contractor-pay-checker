@@ -200,3 +200,13 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - The live synthetic browser test remains positive for the tested interaction only: no calculator values appeared in observed request URLs/bodies or browser storage. This does not establish absence of provider-side network metadata.
 - No score increase is justified. Overall public-launch readiness remains **60/100**. Provider-side privacy/retention due diligence, manual screen-reader and physical-device accessibility, independent payroll/legal assurance, production hostname/security verification and operational release controls remain open.
 - No application code, Cloudflare configuration, production deployment, merge, reviewer contact or expenditure was performed in this follow-up.
+
+
+## Accessibility announcement refinement — 12 December 2026
+
+- Source review found simultaneous programmatic focus of the result panel and a separate polite live-region announcement. This could create duplicate/competing announcements in some screen-reader combinations; it was a plausible risk, not a defect confirmed with VoiceOver or NVDA.
+- Removed programmatic focus transfer to the result panel. Results continue to scroll into view with reduced-motion preference respected; focus remains on the Calculate button; the concise polite status region is retained as the single announcement channel.
+- Updated mobile Playwright regression to assert focus remains on Calculate, the status region announces the estimate and the result is visible in the viewport.
+- Code/test commits: `63657b3` and `571bfc1`. Accessibility evidence note: [commit 758dc79](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/758dc79a52ed10bd426a5d4021b76ae7a3237597).
+- Latest CI runs for the code/test change: push `49039125363`, PR `49039127417`; status was in progress when checked. Do not claim pass until rechecked.
+- This closes the source-level ambiguity and adds automated coverage. Manual VoiceOver/NVDA testing, real-device keyboard review and speech output confirmation remain open. Launch readiness remains **60/100**; no merge or production deployment.
