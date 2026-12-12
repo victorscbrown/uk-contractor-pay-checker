@@ -97,9 +97,10 @@ test("mobile calculation moves focus to visible results and preserves touch targ
       await page.getByLabel(/Contract day rate/).fill("500");
       await page.getByLabel(/Umbrella margin per week/).fill("20");
       await page.getByRole("button", { name: /Calculate my take-home/ }).click();
-      const resultHeading = page.getByRole("heading", { name: "Your take-home estimate" });
-      await expect(resultHeading).toBeFocused();
-      const box = await resultHeading.boundingBox();
+      const resultPanel = page.locator(".result-panel");
+      await expect(resultPanel).toBeFocused();
+      await expect(resultPanel.getByText("Estimated take-home per month", { exact: true })).toBeVisible();
+      const box = await resultPanel.boundingBox();
       expect(box).not.toBeNull();
       expect(box!.y).toBeLessThan(844);
       const field = await page.getByLabel(/Contract day rate/).boundingBox();
