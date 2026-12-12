@@ -83,4 +83,25 @@ describe("2026/27 employee workplace pension estimator", () => {
       employeeRatePercent: 101
     })).toThrow(/between 0 and 100/);
   });
+
+  it("reproduces qualifying-earnings contribution arithmetic across all supported pay frequencies", () => {
+    const cases = [
+      { frequency: "weekly", pay: 200, qualifying: 80, employeeGross: 4, employeeNet: 3.2, relief: 0.8, employer: 2.4 },
+      { frequency: "fortnightly", pay: 500, qualifying: 260, employeeGross: 13, employeeNet: 10.4, relief: 2.6, employer: 7.8 },
+      { frequency: "four-weekly", pay: 1_000, qualifying: 520, employeeGross: 26, employeeNet: 20.8, relief: 5.2, employer: 15.6 },
+      { frequency: "monthly", pay: 3_000, qualifying: 2_480, employeeGross: 124, employeeNet: 99.2, relief: 24.8, employer: 74.4 }
+    ] as const;
+    for (const scenario of cases) {
+      const result = estimateEmployeePension({
+        pensionablePay: poundsToPence(scenario.pay),
+        frequency: scenario.frequency
+      });
+      expect(result.qualifyingEarnings).toBe(poundsToPence(scenario.qualifying));
+      expect(result.grossEmployeeContribution).toBe(poundsToPence(scenario.employeeGross));
+      expect(result.employeePayrollDeduction).toBe(poundsToPence(scenario.employeeNet));
+      expect(result.basicRateTaxRelief).toBe(poundsToPence(scenario.relief));
+      expect(result.employerContribution).toBe(poundsToPence(scenario.employer));
+    }
+  });
+
 });
