@@ -114,7 +114,7 @@ describe("2026/27 employee workplace pension estimator", () => {
     expect(result.employeePayrollDeduction).toBe(poundsToPence(5.20));
     expect(result.basicRateTaxRelief).toBe(poundsToPence(1.30));
     expect(result.employerContribution).toBe(poundsToPence(3.90));
-    expect(result.totalPensionContribution).toBe(poundsToPence(11.70));
+    expect(result.totalPensionContribution).toBe(poundsToPence(10.40));
   });
 
 });
