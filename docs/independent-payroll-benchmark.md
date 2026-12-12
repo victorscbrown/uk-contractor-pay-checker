@@ -46,6 +46,21 @@ Each result is calculated as 8% of earnings between the period PT and UEL, plus 
 
 A second monthly check at £3,000 gross gives employee NI of £156.16, matching the app's current fixture.
 
+## 3. Independent monthly employee NI calculator comparison
+
+**Comparator:** Pay Maths, 2026/27 National Insurance calculator, checked 12 December 2026. The published page displays a £3,000 monthly category A case.
+
+| Item | Pay Maths published result | App regression |
+|---|---:|---:|
+| Gross monthly pay | £3,000.00 | £3,000.00 |
+| Monthly Primary Threshold | £1,048.00 | £1,048.00 |
+| Monthly Upper Earnings Limit | £4,189.00 | £4,189.00 |
+| Employee NI | £156.16 | £156.16 |
+
+The comparator shows £1,952.00 of earnings charged at 8%, giving £156.16. The app's period employee NI tests assert the same monthly thresholds and deduction. This is a genuine published third-party calculator output comparison for one monthly employee-NI case, not an HMRC result or payroll practitioner sign-off.
+
+The same page explains that its employee NI calculator offers weekly or monthly periods. It does not provide the required fortnightly and four-weekly cases in its published examples. Those are covered here by independent arithmetic fixtures using the corresponding HMRC period thresholds. HMRC's own calculator supports weekly, fortnightly, four-weekly and monthly frequencies, but its live session still redirects to a cookie-blocked page in this environment.
+
 ## 3. Isolated monthly PAYE arithmetic — indicative only
 
 For a standard 1257L non-cumulative monthly case in England, the estimator prorates the £12,570 annual allowance over 12 periods:
