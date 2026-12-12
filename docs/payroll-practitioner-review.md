@@ -37,7 +37,7 @@ The assignment income is treated as the gross amount available to the umbrella, 
 1. Whether the order and arithmetic reflect the way umbrella assignment income is converted into gross taxable employment pay.
 2. Correct employer NI thresholds and rounding for each supported pay frequency, and whether the supplied threshold model is adequate for the intended standard category A cases.
 3. Whether 15% employer NI should be the default assumption for the 2026/27 standard case, and how Employment Allowance, connected employers, special categories and other exemptions should be disclosed.
-4. The circumstances in which Apprenticeship Levy should be included. It is 0.5% of an employer's annual pay bill where the employer and connected employers meet the £3 million threshold; it is not a universal 0.5% deduction for every worker. Confirm whether an allocated assignment-level percentage is a defensible user-supplied assumption.
+4. The circumstances in which Apprenticeship Levy should be included. It is charged at 0.5% of an employer's annual pay bill, offset by the £15,000 annual allowance (shared across connected employers). The effective threshold is generally a combined £3 million pay bill, subject to connected-entity and sector-specific rules. The current input is only an optional assignment-level allocation rate; it does not calculate the employer's annual levy liability or allowance, and it must not be treated as a universal 0.5% deduction for every worker. Confirm whether an allocated assignment-level percentage is a defensible user-supplied assumption.
 5. Whether employer pension should be represented as a percentage of gross employment pay, a qualifying-earnings calculation, or a scheme-specific amount. Confirm when it is legitimately funded from the assignment pot.
 6. The meaning and treatment of any unallocated penny balance after reconciliation.
 
@@ -84,7 +84,7 @@ Employer costs are applied before gross employment pay is solved. They are not d
 - Whether the estimator should distinguish ordinary employer NI from Freeport / Investment Zone reliefs, under-21, apprentice and veteran categories.
 - The Apprenticeship Levy threshold, connected-employer rules, annual-pay-bill basis and suitability of allocating levy as a percentage of a single assignment.
 
-HMRC's 2026/27 guidance states the standard secondary threshold is £96 weekly / £417 monthly, the standard employer rate is 15%, and Apprenticeship Levy is 0.5% of annual pay bill where the £3 million threshold applies. The product currently exposes the employer-cost assumptions rather than determining all employer-level eligibility.
+HMRC's 2026/27 guidance states the standard secondary threshold is £96 weekly / £417 monthly, the standard employer rate is 15%, and Apprenticeship Levy is 0.5% of annual pay bill offset by a £15,000 annual allowance. The allowance is shared across connected employers. The product currently exposes employer-cost assumptions rather than determining employer-level eligibility, allowance allocation or cumulative monthly levy liability.
 
 ### 5. Workplace pension
 
@@ -197,6 +197,7 @@ The reviewer should use the statutory rules and their own calculation method, no
 - [HMRC — Rates and thresholds for employers 2026 to 2027](https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027)
 - [HMRC — Employer further guide to PAYE and National Insurance contributions 2026 to 2027](https://www.gov.uk/government/publications/cwg2-further-guide-to-paye-and-national-insurance-contributions/2026-to-2027-employer-further-guide-to-paye-and-national-insurance-contributions)
 - [HMRC — Apprenticeship Levy](https://www.gov.uk/guidance/pay-apprenticeship-levy)
+- [HMRC — Apprenticeship Levy allowance and connected entities](https://www.gov.uk/government/publications/help-with-the-apprenticeship-levy-and-employment-allowance-connected-entities-gfc10/purpose-scope-and-background-part-1)
 - [The Pensions Regulator — Automatic enrolment earnings thresholds](https://www.thepensionsregulator.gov.uk/en/employers/new-employers/earnings-thresholds)
 - [GOV.UK — Holiday pay and entitlement reforms](https://www.gov.uk/government/publications/simplifying-holiday-entitlement-and-holiday-pay-calculations/holiday-pay-and-entitlement-reforms-from-1-january-2024)
 - [Acas — Calculating holiday pay](https://www.acas.org.uk/checking-holiday-entitlement/calculating-holiday-pay)
