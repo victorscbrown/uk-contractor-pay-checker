@@ -219,6 +219,47 @@ describe("umbrella take-home pipeline", () => {
     expect(netPay.employerCosts.employerPension).toBe(poundsToPence(90));
   });
 
+  it("reconciles cumulative period-six PAYE, net-pay pension and both loan deductions", () => {
+    // Independent cumulative PAYE reference:
+    // YTD gross £18,000 less six £124 pension contributions = £17,256 taxable gross.
+    // Six monthly free-pay amounts of £1,048.26 = £6,289.56 allowance to date.
+    // £17,256 - £6,289.56 = £10,966.44; HMRC whole-pound taxable pay = £10,966.
+    // Cumulative PAYE = 20% × £10,966 = £2,193.20.
+    // At period 5: (£15,000 - £620 - £5,241.30) rounded down = £9,138;
+    // prior PAYE = 20% × £9,138 = £1,827.60; current period tax = £365.60.
+    const result = calculateUmbrellaTakeHome({
+      assignment: {
+        assignmentIncome: poundsToPence(3_387.45),
+        umbrellaMargin: poundsToPence(100),
+        employerNiThreshold: poundsToPence(417),
+        employerNiRate: 15
+      },
+      payroll: {
+        ...base.payroll,
+        periodNumber: 6,
+        payeBasis: "cumulative",
+        grossPayToDate: poundsToPence(18_000),
+        taxPaidToDate: poundsToPence(1_827.60),
+        pensionGrossContributionToDate: poundsToPence(744),
+        pension: { employeeRatePercent: 5, taxReliefMethod: "net-pay" },
+        studentLoanPlan: "plan-2",
+        postgraduateLoan: true
+      }
+    });
+
+    expect(result.grossEmploymentPay).toBe(poundsToPence(2_900));
+    expect(result.taxableGrossForPaye).toBe(poundsToPence(2_776));
+    expect(result.paye.cumulativeTaxLiability).toBe(poundsToPence(2_193.20));
+    expect(result.paye.estimatedTaxThisPeriod).toBe(poundsToPence(365.60));
+    expect(result.employeeNi.employeeNi).toBe(poundsToPence(148.16));
+    expect(result.employeePensionPayrollDeduction).toBe(poundsToPence(124));
+    expect(result.studentLoans.studentLoan?.deduction).toBe(poundsToPence(49));
+    expect(result.studentLoans.postgraduateLoan?.deduction).toBe(poundsToPence(69));
+    expect(result.studentLoans.totalDeduction).toBe(poundsToPence(118));
+    expect(result.totalEmployeeDeductions).toBe(poundsToPence(755.76));
+    expect(result.netTakeHomePay).toBe(poundsToPence(2_144.24));
+  });
+
   it("rejects missing cumulative gross pay", () => {
     expect(() => calculateUmbrellaTakeHome({
       ...base, payroll: { ...base.payroll, payeBasis: "cumulative" as const }
