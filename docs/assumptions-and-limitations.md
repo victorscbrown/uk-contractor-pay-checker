@@ -12,3 +12,4 @@
 - Scotland uses Scottish non-savings income tax bands.
 - No user inputs are transmitted or stored by these pure calculation modules.
 - Independent payroll-specialist review and reconciliation against payroll software remain mandatory before public launch.
+- The calculator does not assess umbrella labour-supply-chain compliance or the joint and several PAYE liability rules effective from 6 April 2026. It estimates worker pay only; it does not determine the relevant agency/end-client party or verify PAYE remittances.
