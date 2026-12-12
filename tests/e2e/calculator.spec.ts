@@ -5,6 +5,7 @@ test("calculator renders and produces an umbrella PAYE estimate", async ({ page 
   await page.goto("/");
   await expect(page).toHaveTitle(/UK Contractor Pay Checker/);
   await expect(page.getByRole("heading", { name: "Build your estimate" })).toBeVisible();
+  await expect(page.getByText(/This estimates your pay only\. It does not check umbrella-company or agency compliance/i)).toBeVisible();
 
   await page.getByLabel(/Contract day rate/).fill("500");
   await page.getByLabel(/Umbrella margin per week/).fill("20");
