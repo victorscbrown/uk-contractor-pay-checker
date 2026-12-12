@@ -106,6 +106,11 @@ describe("52-week holiday pay average",()=>{
     expect(()=>calculateHolidayPayAverage({holidayStartDate:"2026-12-05",weekEndingDay:5,weeks:[{...base,eligible:undefined as unknown as boolean}]})).toThrow(/eligibility must be specified/);
   });
 
+  it("rejects an overflowing total of otherwise finite weekly hours",()=>{
+    const weeks=fridayWeeks(2,1000,Number.MAX_VALUE);
+    expect(()=>calculateHolidayPayAverage({holidayStartDate:"2026-12-05",weekEndingDay:5,weeks})).toThrow(/Total hours worked must be finite/);
+  });
+
   it("rejects invalid money and invalid week-ending-day values",()=>{
     expect(()=>calculateHolidayPayAverage({holidayStartDate:"2026-12-05",weekEndingDay:5,weeks:[{...fridayWeeks(1)[0],normalRemunerationPence:-1}]})).toThrow(/integer pence/);
     expect(()=>calculateHolidayPayAverage({holidayStartDate:"2026-12-05",weekEndingDay:7,weeks:[]})).toThrow(/integer from 0/);
