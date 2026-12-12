@@ -61,7 +61,20 @@ The comparator shows £1,952.00 of earnings charged at 8%, giving £156.16. The 
 
 The same page explains that its employee NI calculator offers weekly or monthly periods. It does not provide the required fortnightly and four-weekly cases in its published examples. Those are covered here by independent arithmetic fixtures using the corresponding HMRC period thresholds. The four-weekly exact-percentage thresholds are £968 and £3,868, derived by multiplying the weekly £242 and £967 thresholds by four; these differ from the four-weekly pension qualifying-earnings limits. HMRC's own calculator supports weekly, fortnightly, four-weekly and monthly frequencies, but its live session still redirects to a cookie-blocked page in this environment.
 
-## 4. PAYE free-pay and rounding validation
+## 4. Published third-party comparison across all standard pay frequencies
+
+**Comparator:** AfterTaxSalary, *Fortnightly and Four-Weekly Pay After Tax (2026/27)*, published 1 December 2026. Its £30,000 annual-pay example provides the following per-payday figures; the app reproduces each published PAYE and employee NI amount using the matching gross payment and standard 1257L / category A settings.
+
+| Frequency | Gross per payday | PAYE | Employee NI |
+|---|---:|---:|---:|
+| Weekly | £576.92 | £67.00 | £26.79 |
+| Fortnightly | £1,153.85 | £134.00 | £53.59 |
+| Four-weekly | £2,307.69 | £268.00 | £107.18 |
+| Monthly | £2,500.00 | £290.20 | £116.16 |
+
+The four-weekly NI comparison also exposed an implementation issue: the exact-percentage method uses four times the weekly PT and UEL (£968 and £3,868), not the four-weekly pension qualifying-earnings limits (£967 and £3,867). The estimator and regression tests have been corrected. Source: [AfterTaxSalary 2026/27 guide](https://aftertaxsalary.co.uk/fortnightly-pay-calculator), checked 12 December 2026. This is a third-party comparison, not HMRC certification or practitioner sign-off.
+
+## 5. PAYE free-pay and rounding validation
 
 The first independent PAYE review identified that the estimator was dividing the nominal £12,570 allowance evenly by 12 and rounding progressive-band slices to pennies. That is not HMRC's computerised PAYE routine. HMRC's 2026/27 Specification for PAYE Tax Table Routines (version 24.0, paragraphs 4.3.1–4.3.2 and 4.4.4) specifies tax-code-specific free pay, rounded up to a penny for the first period; cumulative taxable pay is then rounded down to a whole pound and the calculated tax is rounded down to a penny.
 
@@ -87,7 +100,7 @@ The app's test suite now covers all four regular pay frequencies, and uses the s
 
 The HMRC computerised routine's exact method is now implemented for the supported standard numeric/L, BR, D0, D1 and NT code paths. Regulatory deduction caps, K codes, other suffixes, prior-employer adjustments, week 53 and unusual payroll cases remain excluded.
 
-## 5. Existing statutory worked-example checks
+## 6. Existing statutory worked-example checks
 
 The current regression suite also includes HMRC-published worked examples for:
 - Plan 1 student loan: £565 weekly earnings gives a £4 deduction.
@@ -95,7 +108,7 @@ The current regression suite also includes HMRC-published worked examples for:
 
 Those fixtures check the stated HMRC examples and rounding method. They do not validate every student-loan plan, notice, unusual pay period, or all commercial payroll implementations.
 
-## 6. Expanded student-loan plan arithmetic checks
+## 7. Expanded student-loan plan arithmetic checks
 
 HMRC's 2026/27 deduction tables specify the pay-period thresholds, 9% undergraduate rate, 6% postgraduate rate, whole-pound downward rounding, and the weekly-average/multiplier method for fortnightly and four-weekly payroll. The existing tests already reproduce HMRC's explicit Plan 1 weekly (£565 earnings → £4) and postgraduate monthly (£2,083 → £19) worked examples.
 
@@ -112,7 +125,7 @@ Additional deterministic cases have now been added for Plans 2, 4 and 5:
 
 These results are arithmetic reproductions of HMRC's stated thresholds, percentages and rounding rules; they are not copied from a live payroll engine. The tests now exercise every undergraduate plan's weekly and monthly deduction path, alongside the existing multi-week rounding tests. HMRC confirms that loanable earnings use the same gross pay basis as employer secondary Class 1 NI, and that multi-week periods use an average weekly amount, multiply the rounded weekly deduction by the number of weeks, and record the total in payroll. <https://www.gov.uk/government/publications/sl3-student-loan-deduction-tables/2026-to-2027-student-and-postgraduate-loan-deduction-tables>
 
-## 7. Pension qualifying-earnings and contribution checks
+## 8. Pension qualifying-earnings and contribution checks
 
 **Statutory source:** The Pensions Regulator's 2026/27 earnings thresholds and minimum contribution guidance, cross-checked against NEST's published qualifying-earnings calculation guidance.
 
