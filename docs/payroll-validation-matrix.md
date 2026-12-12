@@ -12,8 +12,8 @@ This document records reference scenarios used to validate the Phase 1 calculati
 |---|---|---:|---|
 | Assignment | £1,000 weekly assignment income, £20 margin, £96 employer NI threshold, 15% employer NI | Gross employment pay £864.69; employer NI £115.30; residual £0.01 | Assignment reconciliation tests |
 | PAYE — rUK | Monthly £3,000, 1257L, non-cumulative | £390.20 estimated tax | PAYE tests; HMRC computerised routine |
-| PAYE — Scotland | Monthly £3,000, S1257L, non-cumulative | £392.27 estimated tax | PAYE tests; HMRC computerised routine |
-| PAYE — Scottish advanced/top boundary | Monthly £15,000, S1257L, non-cumulative | £5,666.00 estimated tax | Scottish upper-band regression test |
+| PAYE — Scotland | Monthly £3,000, S1257L, non-cumulative | £392.27 estimated tax | PAYE tests; matches HMRC Scottish Table C2 |
+| PAYE — Scottish advanced/top boundary | Monthly £15,000, S1257L, non-cumulative | £5,666.00 estimated tax | Scottish upper-band regression test; matches HMRC Table C5 |
 | PAYE — external cumulative comparison | Monthly £3,000, 1257L, month 6; £18,000 YTD gross; £1,951.60 prior tax | £390.40 current tax; £2,342.00 cumulative liability | Matches published PayDocs 2026/27 example |
 | Employee NI | Monthly £3,000, category A | £156.16 employee NI | Period NI tests |
 | Student loan | Monthly £3,000, Plan 2 | £49 deduction after whole-pound rounding | Student-loan tests |
