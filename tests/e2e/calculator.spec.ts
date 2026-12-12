@@ -475,10 +475,13 @@ test("Northern Ireland cannot use the Great Britain holiday-pay estimator", asyn
 
 test("pay inputs remain in the browser and are not persisted or sent to third-party origins", async ({ page, context }) => {
   const unexpectedRequests: string[] = [];
+  const requestObservations: Array<{ method: string; url: string; body: string }> = [];
   const appOrigin = new URL("http://127.0.0.1:4173");
 
   page.on("request", request => {
     const url = new URL(request.url());
+    const body = request.postData() ?? "";
+    requestObservations.push({ method: request.method(), url: request.url(), body });
     if (url.hostname !== appOrigin.hostname || url.port !== appOrigin.port) {
       unexpectedRequests.push(request.url());
     }
@@ -515,6 +518,13 @@ test("pay inputs remain in the browser and are not persisted or sent to third-pa
   expect(browserState.url).not.toContain("517.25");
   expect(browserState.url).not.toContain("23.50");
   expect(unexpectedRequests).toEqual([]);
+  expect(requestObservations.filter(request =>
+    !["GET", "HEAD"].includes(request.method)
+    || request.url.includes("517.25")
+    || request.url.includes("23.50")
+    || request.body.includes("517.25")
+    || request.body.includes("23.50")
+  )).toEqual([]);
 
   await page.reload();
   await expect(page.getByLabel(/Contract day rate/)).toHaveValue("");
