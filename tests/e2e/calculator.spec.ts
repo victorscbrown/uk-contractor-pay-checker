@@ -322,3 +322,25 @@ test("mobile form end keeps the calculate action prominent and privacy copy dire
   expect(layout.noteTop).toBeGreaterThanOrEqual(layout.buttonBottom);
   expect(layout.noteFontSize).toBeGreaterThanOrEqual(12);
 });
+
+
+test("mobile numeric and holiday-history fields provide appropriate keyboard hints", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium-mobile", "Mobile keyboard-hint checks run in the mobile Chromium project.");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  const numericModes = await page.locator('input[type="number"]').evaluateAll(inputs =>
+    inputs.map(input => (input as HTMLInputElement).inputMode)
+  );
+  expect(numericModes.length).toBeGreaterThan(0);
+  expect(numericModes.every(mode => mode === "decimal")).toBe(true);
+
+  await page.getByLabel("PAYE calculation basis").selectOption("cumulative");
+  await expect(page.getByLabel("Pay period number")).toHaveAttribute("inputmode", "numeric");
+
+  await page.locator(".holiday-section .switch-track").click();
+  const referenceHistory = page.getByLabel("52-week holiday-pay reference history");
+  await expect(referenceHistory).toHaveAttribute("autocapitalize", "off");
+  await expect(referenceHistory).toHaveAttribute("autocorrect", "off");
+  await expect(referenceHistory).toHaveJSProperty("spellcheck", false);
+});
