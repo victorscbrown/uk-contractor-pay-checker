@@ -119,10 +119,11 @@ function flatRateTaxRoundedDown(taxable: Pence, rate: number): Pence {
 }
 
 /**
- * Indicative PAYE Income Tax for one pay period. Cumulative mode estimates
- * tax due to date on year-to-date gross pay, then deducts tax already paid.
- * It does not reproduce HMRC tax-table rounding, week-53 rules, K codes,
- * previous-employer adjustments or every suffix and special code.
+ * Indicative PAYE Income Tax for one pay period. Implements HMRC's published
+ * free-pay, whole-pound taxable-pay and downward-to-penny tax rounding rules
+ * for supported standard suffix, BR, D0, D1 and NT codes. It does not model
+ * the regulatory deduction cap, week-53 rules, K codes, prior-employer
+ * adjustments, special suffixes or every payroll notice scenario.
  */
 export function estimatePayeIncomeTax(input: PayePeriodInput): PayePeriodResult {
   if (!Number.isSafeInteger(input.currentPeriodGrossPay) || input.currentPeriodGrossPay < 0) {
@@ -183,6 +184,6 @@ export function estimatePayeIncomeTax(input: PayePeriodInput): PayePeriodResult 
     basis: input.basis,
     frequency: input.frequency,
     periodNumber: input.periodNumber,
-    warnings: ["Indicative period PAYE estimate; HMRC tax-table rounding and special payroll cases are not fully reproduced."]
+    warnings: ["Indicative PAYE estimate using HMRC published free-pay and tax-rounding rules for supported codes; special payroll cases and the regulatory deduction cap are not modelled."]
   };
 }
