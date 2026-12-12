@@ -1,3 +1,4 @@
+import axe from "axe-core";
 import { expect, test } from "@playwright/test";
 
 test("calculator renders and produces an umbrella PAYE estimate", async ({ page }) => {
@@ -9,12 +10,45 @@ test("calculator renders and produces an umbrella PAYE estimate", async ({ page 
   await page.getByLabel(/Umbrella margin per week/).fill("20");
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
 
-  await expect(page.getByText("Estimated take-home per month")).toBeVisible();
+  await expect(page.getByText("Estimated take-home per month", { exact: true })).toBeVisible();
   await expect(page.locator(".net-figure")).toContainText("£");
   await expect(page.getByText("Gross taxable employment pay")).toBeVisible();
+  await expect(page.getByRole("status")).toContainText(/Estimate calculated\. Estimated take-home per month:/);
 
   await page.getByLabel(/Contract day rate/).fill("550");
-  await expect(page.getByText("Estimated take-home per month")).toHaveCount(0);
+  await expect(page.getByText("Estimated take-home per month", { exact: true })).toHaveCount(0);
+});
+
+test("optional deductions stay out of the initial form until requested", async ({ page }) => {
+  await page.goto("/");
+  const optional = page.locator("details.optional-deductions");
+  await expect(optional).toBeVisible();
+  await expect(optional).not.toHaveAttribute("open", "");
+  await expect(page.getByText("Open only if these apply to you")).toBeVisible();
+  await optional.locator(":scope > summary").click();
+  await expect(optional).toHaveAttribute("open", "");
+  await expect(page.getByLabel("Student loan plan")).toBeVisible();
+  await expect(page.getByLabel("Include an employee pension contribution")).toBeVisible();
+});
+
+
+test("standard estimate keeps specialist payroll and holiday fields out of the default journey", async ({ page }) => {
+  await page.goto("/");
+
+  await expect(page.getByLabel("PAYE calculation basis")).toHaveValue("non-cumulative");
+  await expect(page.getByLabel("Gross employment pay to date")).toHaveCount(0);
+  await expect(page.getByLabel("Income Tax already paid")).toHaveCount(0);
+  await expect(page.getByLabel("Current hourly rate")).toHaveCount(0);
+  await expect(page.getByLabel("52-week holiday-pay reference history")).toHaveCount(0);
+
+  await page.getByLabel("PAYE calculation basis").selectOption("cumulative");
+  await expect(page.getByLabel("Pay period number")).toBeVisible();
+  await page.getByLabel("Pay period number").fill("2");
+  await expect(page.getByLabel("Gross employment pay to date")).toBeVisible();
+
+  await page.locator(".holiday-section .switch-track").click();
+  await expect(page.getByLabel("Current hourly rate")).toBeVisible();
+  await expect(page.getByLabel("Statutory annual cap for your working pattern (hours)")).toBeVisible();
 });
 
 test("holiday accrual can be included in the take-home estimate", async ({ page }) => {
@@ -24,11 +58,36 @@ test("holiday accrual can be included in the take-home estimate", async ({ page 
   await page.locator(".holiday-section .switch-track").click();
   await expect(page.getByRole("checkbox", { name: "Include statutory holiday-pay treatment" })).toBeChecked();
   await page.getByLabel("Current hourly rate").fill("25");
+  await page.getByLabel("Total holiday entitlement accrued so far (hours)").fill("0");
+  await page.getByLabel("Statutory annual cap for your working pattern (hours)").fill("224");
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
 
-  await expect(page.getByText("Holiday hours accrued this period")).toBeVisible();
   await expect(page.getByText("Accrued holiday value (not cash pay)")).toBeVisible();
-  await expect(page.getByText("Closing accrued holiday balance")).toBeVisible();
+  await expect(page.getByText("Statutory holiday accrual this period")).toBeVisible();
+  await expect(page.getByText("Closing available holiday balance")).toBeVisible();
+  await expect(page.getByText(/does not calculate additional holiday accrual or average holiday-pay payments during sickness or statutory family leave/i)).toBeVisible();
+  await expect(page.getByText(/employers in Great Britain must keep adequate annual-leave and holiday-pay records for six years/i)).toBeVisible();
+});
+
+test("rolled-up holiday pay continues to track leave accrued and taken", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel(/Contract day rate/).fill("500");
+  await page.getByLabel(/Umbrella margin per week/).fill("20");
+  await page.locator(".holiday-section .switch-track").click();
+  await page.getByLabel(/Holiday-pay treatment/).selectOption("rolled-up");
+  await page.getByLabel("Current hourly rate").fill("25");
+  await page.getByLabel("Total holiday entitlement accrued so far (hours)").fill("0");
+  await page.getByLabel("Statutory annual cap for your working pattern (hours)").fill("224");
+  await page.getByLabel("Opening accrued holiday balance (hours)").fill("8");
+  await page.getByLabel("Total holiday entitlement accrued so far (hours)").fill("8");
+  await page.getByLabel("Holiday hours taken in this pay period").fill("4");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+
+  await expect(page.getByText("Statutory holiday accrual this period")).toBeVisible();
+  await expect(page.getByText("Holiday hours taken", { exact: true })).toBeVisible();
+  await expect(page.locator(".result-line").filter({ hasText: "Closing available holiday balance" })).toContainText("9.0 hrs");
+  await expect(page.getByText("Rolled-up holiday pay included in gross")).toBeVisible();
+  await expect(page.getByText("Holiday pay included in gross", { exact: true })).toHaveCount(0);
 });
 
 test("mobile layout places the calculator before the results", async ({ page }, testInfo) => {
@@ -44,6 +103,35 @@ test("mobile layout places the calculator before the results", async ({ page }, 
 });
 
 
+test("mobile calculation moves focus to visible results and preserves touch target sizes", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium-mobile", "Mobile interaction checks run in the mobile Chromium project.");
+  for (const width of [375, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      document: document.documentElement.scrollWidth
+    }));
+    expect(dimensions.document, JSON.stringify({ width, ...dimensions })).toBeLessThanOrEqual(dimensions.viewport);
+    if (width === 390) {
+      await page.getByLabel(/Contract day rate/).fill("500");
+      await page.getByLabel(/Umbrella margin per week/).fill("20");
+      await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+      const resultPanel = page.locator(".result-panel");
+      await expect(resultPanel).toBeFocused();
+      await expect(resultPanel.getByText("Estimated take-home per month", { exact: true })).toBeVisible();
+      const box = await resultPanel.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.y).toBeLessThan(844);
+      const field = await page.getByLabel(/Contract day rate/).boundingBox();
+      const toggle = await page.locator(".holiday-section .switch").boundingBox();
+      expect(field?.height).toBeGreaterThanOrEqual(48);
+      expect(toggle?.width).toBeGreaterThanOrEqual(44);
+      expect(toggle?.height).toBeGreaterThanOrEqual(44);
+    }
+  }
+});
+
 test("cumulative PAYE accepts year-to-date figures for a later pay period", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel(/Contract day rate/).fill("200");
@@ -54,7 +142,7 @@ test("cumulative PAYE accepts year-to-date figures for a later pay period", asyn
   await page.getByLabel("Income Tax already paid").fill("100");
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
 
-  await expect(page.getByText("Estimated take-home per month")).toBeVisible();
+  await expect(page.getByText("Estimated take-home per month", { exact: true })).toBeVisible();
   await expect(page.locator(".net-figure")).toContainText("£");
 });
 
@@ -65,7 +153,8 @@ test("shows a clear validation error when the umbrella margin exceeds assignment
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
 
   await expect(page.getByRole("alert")).toContainText(/margin cannot exceed assignment income/i);
-  await expect(page.getByText("Estimated take-home per month")).toHaveCount(0);
+  await expect(page.getByRole("alert")).toBeFocused();
+  await expect(page.getByText("Estimated take-home per month", { exact: true })).toHaveCount(0);
 });
 
 
@@ -75,7 +164,10 @@ test("holiday reference history enforces the selected complete pay-week ending d
   await page.getByLabel(/Umbrella margin per week/).fill("20");
   await page.locator(".holiday-section .switch-track").click();
   await page.getByLabel("Current hourly rate").fill("25");
+  await page.getByLabel("Total holiday entitlement accrued so far (hours)").fill("0");
+  await page.getByLabel("Statutory annual cap for your working pattern (hours)").fill("224");
   await page.getByLabel("Opening accrued holiday balance (hours)").fill("8");
+  await page.getByLabel("Total holiday entitlement accrued so far (hours)").fill("8");
   await page.getByLabel("Holiday hours taken in this pay period").fill("8");
   await page.getByLabel("First day of holiday").fill("2026-12-05");
   await page.getByLabel("Your normal pay-week ending day").selectOption("5");
@@ -100,4 +192,281 @@ test("keyboard users can skip directly to the main calculator content", async ({
   await expect(skipLink).toBeVisible();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("main")).toBeFocused();
+});
+
+
+test("calculator has no automated WCAG 2.2 A/AA violations in its initial and result states", async ({ page }) => {
+  await page.goto("/");
+  await page.addScriptTag({ content: axe.source });
+
+  const scan = async () => page.evaluate(async () => {
+    const axeApi = (window as any).axe;
+    const results = await axeApi.run(document, {
+      runOnly: {
+        type: "tag",
+        values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
+      }
+    });
+    return results.violations.map((violation: any) => ({
+      id: violation.id,
+      impact: violation.impact,
+      description: violation.description,
+      nodes: violation.nodes.map((node: any) => ({
+        target: node.target,
+        summary: node.failureSummary
+      }))
+    }));
+  });
+
+  const initialViolations = await scan();
+  expect(initialViolations, JSON.stringify(initialViolations, null, 2)).toEqual([]);
+
+  await page.getByLabel(/Contract day rate/).fill("500");
+  await page.getByLabel(/Umbrella margin per week/).fill("20");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  await expect(page.getByRole("status")).toContainText(/Estimate calculated/);
+
+  const resultViolations = await scan();
+  expect(resultViolations, JSON.stringify(resultViolations, null, 2)).toEqual([]);
+
+  await page.getByLabel(/Contract day rate/).fill("100");
+  await page.getByLabel(/Umbrella margin per week/).fill("600");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  await expect(page.getByRole("alert")).toBeVisible();
+  const errorViolations = await scan();
+  expect(errorViolations, JSON.stringify(errorViolations, null, 2)).toEqual([]);
+
+  await page.getByLabel(/Umbrella margin per week/).fill("20");
+  await page.locator(".holiday-section .switch-track").click();
+  await expect(page.getByLabel("Current hourly rate")).toBeVisible();
+  const holidayViolations = await scan();
+  expect(holidayViolations, JSON.stringify(holidayViolations, null, 2)).toEqual([]);
+});
+
+
+test("keyboard traversal reaches the calculator action without a focus trap", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to calculator" })).toBeFocused();
+
+  let reachedCalculate = false;
+  for (let index = 0; index < 60; index += 1) {
+    const active = await page.evaluate(() => {
+      const element = document.activeElement as HTMLElement | null;
+      if (!element || element === document.body) return null;
+      const rect = element.getBoundingClientRect();
+      const style = window.getComputedStyle(element);
+      return {
+        tag: element.tagName,
+        text: (element.innerText || element.getAttribute("aria-label") || element.getAttribute("name") || "").trim(),
+        visible: rect.width > 0 && rect.height > 0 && style.visibility !== "hidden" && style.display !== "none"
+      };
+    });
+    expect(active, "Keyboard focus should remain on a rendered control").not.toBeNull();
+    expect(active?.visible, JSON.stringify(active)).toBe(true);
+    if (active?.tag === "BUTTON" && /Calculate my take-home/i.test(active.text)) {
+      reachedCalculate = true;
+      break;
+    }
+    await page.keyboard.press("Tab");
+  }
+
+  expect(reachedCalculate, "Tab navigation should reach the calculate action").toBe(true);
+});
+
+test("layout reflows at a 320px viewport without horizontal page overflow", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium-mobile", "Narrow viewport check runs in the mobile Chromium project.");
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/");
+  const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth,
+    body: document.body.scrollWidth
+  }));
+  expect(dimensions.document, JSON.stringify(dimensions)).toBeLessThanOrEqual(dimensions.viewport);
+  expect(dimensions.body, JSON.stringify(dimensions)).toBeLessThanOrEqual(dimensions.viewport);
+  await expect(page.getByRole("button", { name: /Calculate my take-home/ })).toBeVisible();
+});
+
+
+test("mobile form end keeps the calculate action prominent and privacy copy directly beneath it", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium-mobile", "Mobile form-end layout check runs in the mobile Chromium project.");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  const calculate = page.getByRole("button", { name: /Calculate my take-home/ });
+  const privacy = page.locator(".privacy-note");
+  await expect(calculate).toBeVisible();
+  await expect(privacy).toBeVisible();
+
+  const layout = await page.evaluate(() => {
+    const button = document.querySelector(".calculate-button");
+    const note = document.querySelector(".privacy-note");
+    const form = document.querySelector(".calculator-panel form");
+    if (!button || !note || !form) throw new Error("Expected calculator form elements were not rendered.");
+    const buttonRect = button.getBoundingClientRect();
+    const noteRect = note.getBoundingClientRect();
+    const formRect = form.getBoundingClientRect();
+    return {
+      buttonWidth: buttonRect.width,
+      formWidth: formRect.width,
+      buttonHeight: buttonRect.height,
+      noteTop: noteRect.top,
+      buttonBottom: buttonRect.bottom,
+      noteFontSize: Number.parseFloat(getComputedStyle(note).fontSize)
+    };
+  });
+
+  expect(layout.buttonWidth).toBeGreaterThanOrEqual(layout.formWidth - 2);
+  expect(layout.buttonHeight).toBeGreaterThanOrEqual(48);
+  expect(layout.noteTop).toBeGreaterThanOrEqual(layout.buttonBottom);
+  expect(layout.noteFontSize).toBeGreaterThanOrEqual(12);
+});
+
+
+test("mobile numeric and holiday-history fields provide appropriate keyboard hints", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium-mobile", "Mobile keyboard-hint checks run in the mobile Chromium project.");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  const numericModes = await page.locator('input[type="number"]').evaluateAll(inputs =>
+    inputs.map(input => (input as HTMLInputElement).inputMode)
+  );
+  expect(numericModes.length).toBeGreaterThan(0);
+  expect(numericModes.every(mode => mode === "decimal")).toBe(true);
+
+  await page.getByLabel("PAYE calculation basis").selectOption("cumulative");
+  await expect(page.getByLabel("Pay period number")).toHaveAttribute("inputmode", "numeric");
+
+  await page.locator(".holiday-section .switch-track").click();
+  await page.getByLabel("Holiday hours taken in this pay period").fill("1");
+  const referenceHistory = page.getByLabel("52-week holiday-pay reference history");
+  await expect(referenceHistory).toHaveAttribute("autocapitalize", "off");
+  await expect(referenceHistory).toHaveAttribute("autocorrect", "off");
+  await expect(referenceHistory).toHaveJSProperty("spellcheck", false);
+});
+
+
+test("layout remains readable at the 640px CSS viewport equivalent of 200% desktop zoom", async ({ page }) => {
+  // A 1280px desktop viewport at 200% browser zoom exposes roughly 640 CSS pixels.
+  // Playwright cannot change the browser's native zoom setting, so test the
+  // resulting CSS viewport width directly rather than claiming native zoom coverage.
+  await page.setViewportSize({ width: 640, height: 900 });
+  await page.goto("/");
+
+  const layout = await page.evaluate(() => {
+    const viewport = document.documentElement.clientWidth;
+    const pageWidth = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
+    const controls = Array.from(document.querySelectorAll<HTMLElement>(
+      ".field input, .field select, .field textarea, .calculate-button"
+    ));
+    const clippedControls = controls.map((element) => {
+      const rect = element.getBoundingClientRect();
+      return {
+        control: element.getAttribute("aria-label") || element.getAttribute("name") || element.className,
+        left: rect.left,
+        right: rect.right
+      };
+    }).filter((rect) => rect.left < 0 || rect.right > viewport + 1);
+    const labels = Array.from(document.querySelectorAll<HTMLElement>(".field-label"));
+    const unreadableLabels = labels.filter((label) => {
+      const rect = label.getBoundingClientRect();
+      const style = getComputedStyle(label);
+      return rect.width === 0 || rect.height === 0 || style.visibility === "hidden";
+    }).length;
+    return { viewport, pageWidth, clippedControls, unreadableLabels };
+  });
+
+  expect(layout.pageWidth, JSON.stringify(layout)).toBeLessThanOrEqual(layout.viewport);
+  expect(layout.clippedControls, JSON.stringify(layout)).toEqual([]);
+  expect(layout.unreadableLabels).toBe(0);
+  await expect(page.getByRole("heading", { name: "Build your estimate" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Calculate my take-home/ })).toBeVisible();
+});
+
+
+test("mobile calculator remains usable with 200 percent text-size enlargement", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  const result = await page.evaluate(() => {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const textElements = new Set<HTMLElement>();
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (!node.textContent?.trim()) continue;
+      const parent = node.parentElement;
+      if (parent) textElements.add(parent);
+    }
+
+    for (const element of textElements) {
+      const currentSize = Number.parseFloat(getComputedStyle(element).fontSize);
+      if (Number.isFinite(currentSize) && currentSize > 0) {
+        element.style.setProperty("font-size", `${currentSize * 2}px`, "important");
+      }
+    }
+
+    const viewport = document.documentElement.clientWidth;
+    const pageWidth = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
+    const overflowingElements = Array.from(document.querySelectorAll<HTMLElement>("body *")).map((element) => {
+      const rect = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      return {
+        element: element.tagName.toLowerCase(),
+        className: typeof element.className === "string" ? element.className : "",
+        text: (element.innerText || "").slice(0, 60),
+        left: Math.round(rect.left * 100) / 100,
+        right: Math.round(rect.right * 100) / 100,
+        width: Math.round(rect.width * 100) / 100,
+        scrollWidth: element.scrollWidth,
+        clientWidth: element.clientWidth,
+        overflowX: style.overflowX
+      };
+    }).filter((element) => element.right > viewport + 0.5 || element.left < -0.5 || element.scrollWidth > element.clientWidth + 1);
+    const labels = Array.from(document.querySelectorAll<HTMLElement>(".field-label"));
+    const clippedLabels = labels.filter((label) => label.scrollWidth > label.clientWidth + 1);
+    const button = document.querySelector<HTMLElement>(".calculate-button");
+    const buttonRect = button?.getBoundingClientRect();
+    const controls = Array.from(document.querySelectorAll<HTMLElement>(
+      ".field input, .field select, .field textarea"
+    ));
+    const offscreenControls = controls.filter((control) => {
+      const rect = control.getBoundingClientRect();
+      return rect.left < -1 || rect.right > viewport + 1;
+    });
+    return {
+      viewport,
+      pageWidth,
+      overflowingElements,
+      labelCount: labels.length,
+      clippedLabelCount: clippedLabels.length,
+      buttonHeight: buttonRect?.height ?? 0,
+      buttonScrollHeight: button?.scrollHeight ?? 0,
+      offscreenControlCount: offscreenControls.length
+    };
+  });
+
+  expect(result.pageWidth, JSON.stringify(result)).toBeLessThanOrEqual(result.viewport);
+  expect(result.labelCount).toBeGreaterThan(0);
+  expect(result.clippedLabelCount, JSON.stringify(result)).toBe(0);
+  expect(result.offscreenControlCount, JSON.stringify(result)).toBe(0);
+  expect(result.buttonHeight).toBeGreaterThanOrEqual(48);
+  expect(result.buttonScrollHeight, JSON.stringify(result)).toBeLessThanOrEqual(result.buttonHeight + 1);
+  await expect(page.getByRole("button", { name: /Calculate my take-home/ })).toBeVisible();
+});
+
+
+test("Northern Ireland cannot use the Great Britain holiday-pay estimator", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Tax jurisdiction").selectOption("northern-ireland");
+  await page.getByLabel(/Contract day rate/).fill("500");
+  await page.getByLabel(/Umbrella margin per week/).fill("20");
+  await page.locator(".holiday-section .switch-track").click();
+  await page.getByLabel("Current hourly rate").fill("25");
+  await page.getByLabel("Statutory annual cap for your working pattern (hours)").fill("224");
+
+  await expect(page.getByText(/Northern Ireland has separate holiday entitlement and pay rules/i)).toBeVisible();
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  await expect(page.getByRole("alert")).toContainText(/not available for Northern Ireland/i);
+  await expect(page.getByText("Estimated take-home per month", { exact: true })).toHaveCount(0);
 });

@@ -26,6 +26,13 @@ describe("2026/27 holiday pay estimator", () => {
     expect(result.accruedHolidayHoursThisPeriod).toBe(8);
   });
 
+  it("discloses protected-absence and six-year recordkeeping exclusions", () => {
+    const result = estimateHolidayPay(base);
+    expect(result.warnings.join(" ")).toMatch(/sickness or statutory family leave/i);
+    expect(result.warnings.join(" ")).toMatch(/working-pattern-based statutory cap was supplied/i);
+    expect(result.warnings.join(" ")).toMatch(/retain them for six years/i);
+  });
+
   it("rounds accrued hours down below 30 minutes and up at 30 minutes", () => {
     expect(estimateHolidayPay({ ...base, hoursWorked: 4 }).accruedHolidayHoursThisPeriod).toBe(0);
     expect(estimateHolidayPay({ ...base, hoursWorked: 5 }).accruedHolidayHoursThisPeriod).toBe(1);
@@ -61,16 +68,69 @@ describe("2026/27 holiday pay estimator", () => {
   it("calculates rolled-up holiday pay at 12.07% of period work pay", () => {
     const result = estimateHolidayPay({ ...base, treatment: "rolled-up" });
     expect(result.rolledUpHolidayPayPence).toBe(poundsToPence(301.75));
-    expect(result.closingAccruedHolidayHours).toBe(0);
+    expect(result.closingAccruedHolidayHours).toBe(12);
     expect(result.accruedHolidayPayValuePence).toBe(0);
     expect(result.additionalTaxableGrossPayPence).toBe(poundsToPence(301.75));
   });
 
-  it("prevents a second holiday payment in rolled-up mode", () => {
-    expect(() => estimateHolidayPay({
-      ...base, treatment: "rolled-up", holidayHoursTaken: 1,
+  it("tracks leave taken under rolled-up pay without paying holiday pay twice", () => {
+    const result = estimateHolidayPay({
+      ...base,
+      treatment: "rolled-up",
+      openingAccruedHolidayHours: 20,
+      holidayHoursTaken: 8
+    });
+    expect(result.accruedHolidayHoursThisPeriod).toBe(12);
+    expect(result.closingAccruedHolidayHours).toBe(24);
+    expect(result.holidayPayForLeavePence).toBe(0);
+    expect(result.rolledUpHolidayPayPence).toBe(poundsToPence(301.75));
+    expect(result.additionalTaxableGrossPayPence).toBe(poundsToPence(301.75));
+    expect(result.accruedHolidayPayValuePence).toBe(0);
+  });
+
+  it("applies the statutory cap without reducing total accrued entitlement when leave is taken", () => {
+    const result = estimateHolidayPay({
+      ...base,
+      hoursWorked: 100,
+      openingAccruedHolidayHours: 10,
+      openingAccruedTotalHolidayHours: 98,
+      statutoryCapHours: 100,
+      holidayHoursTaken: 5,
       holidayPayHourlyRate: poundsToPence(25)
-    })).toThrow(/must not be paid separately/);
+    });
+    expect(result.accruedHolidayHoursThisPeriod).toBe(2);
+    expect(result.closingAccruedHolidayHours).toBe(7);
+    expect(result.closingAccruedTotalHolidayHours).toBe(100);
+    expect(result.statutoryCapReached).toBe(true);
+    expect(result.holidayPayForLeavePence).toBe(poundsToPence(125));
+  });
+
+  it("requires the opening total accrued balance when a statutory cap is supplied", () => {
+    expect(() => estimateHolidayPay({ ...base, statutoryCapHours: 100 })).toThrow(/Opening total accrued holiday hours are required/);
+  });
+
+  it("rejects an available opening balance greater than total accrued entitlement without a cap", () => {
+    expect(() => estimateHolidayPay({
+      ...base,
+      openingAccruedHolidayHours: 12,
+      openingAccruedTotalHolidayHours: 10
+    })).toThrow(/Opening available holiday hours cannot exceed opening total accrued holiday hours/);
+  });
+
+  it("does not accrue beyond the cap under rolled-up holiday pay", () => {
+    const result = estimateHolidayPay({
+      ...base,
+      treatment: "rolled-up",
+      openingAccruedHolidayHours: 8,
+      openingAccruedTotalHolidayHours: 98,
+      statutoryCapHours: 100,
+      holidayHoursTaken: 4
+    });
+    expect(result.accruedHolidayHoursThisPeriod).toBe(2);
+    expect(result.closingAccruedHolidayHours).toBe(6);
+    expect(result.closingAccruedTotalHolidayHours).toBe(100);
+    expect(result.holidayPayForLeavePence).toBe(0);
+    expect(result.rolledUpHolidayPayPence).toBe(poundsToPence(301.75));
   });
 
   it("supports part-year workers", () => {

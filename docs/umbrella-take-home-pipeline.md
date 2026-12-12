@@ -18,7 +18,8 @@ The umbrella take-home pipeline composes the existing 2026/27 assignment and pay
 
 - **Relief at source:** the employee's net payroll contribution is deducted after PAYE. The pension provider claims basic-rate relief separately. The estimator does not deduct the gross contribution again.
 - **Net pay:** the gross employee contribution reduces the pay passed to the PAYE estimator. For cumulative calculations, the caller must supply cumulative gross pension contributions to date so year-to-date taxable pay can be reconstructed.
-- Employer pension cost is an assignment-side cost. It is not subtracted from employee gross pay a second time. The assignment input's employer pension rate is the cost used during reconciliation; the pension estimator's employer contribution output is deliberately set to zero in this pipeline to avoid inventing a second employer contribution.
+- Employer pension cost is an assignment-side cost. The assignment input accepts an explicit employer pension rate as a percentage of gross employment pay. This is a user-supplied umbrella cost assumption, not a calculation of the statutory qualifying-earnings employer minimum. It is included in assignment reconciliation before gross employment pay is derived.
+- The pension estimator's illustrative employer contribution is set to zero in this pipeline because employer pension cost is already reconciled on the assignment side. This avoids inventing a second employer contribution or double counting it. Do not assume the assignment-side percentage and the pension estimator's illustrative 3% are interchangeable.
 
 ## Earnings bases
 
@@ -33,9 +34,9 @@ Employer NI, any explicitly allocated Apprenticeship Levy, employer pension cost
 
 ## Important limitations
 
-- Indicative 2026/27 rules only. PAYE does not reproduce every HMRC table, tax-code adjustment, week-53 case or payroll edge case.
+- Indicative 2026/27 rules only. PAYE does not reproduce every HMRC table, tax-code adjustment, week-53 case or payroll edge case. Numeric tax-code suffixes other than L are rejected rather than interpreted.
 - Standard NI category A only; no directors, deferment, category-specific rates, salary sacrifice or irregular/additional periods.
-- Pension uses statutory qualifying earnings and illustrative contribution rates. Scheme-specific pensionable pay, auto-enrolment eligibility, salary sacrifice, higher-rate relief and annual allowance are not assessed.
+- Pension uses statutory qualifying earnings and illustrative contribution rates for the employee contribution estimate. Scheme-specific pensionable pay, auto-enrolment eligibility, salary sacrifice, higher-rate relief and annual allowance are not assessed. The assignment-side employer pension cost remains a separate user-supplied percentage of gross employment pay.
 - Student loans support Plans 1, 2, 4 and 5 plus postgraduate loans. Special notices, protected-earnings restrictions and attachment orders are excluded.
 - Holiday pay depends on correct worker classification and payroll records. The caller remains responsible for eligibility, normal remuneration and statutory protections.
 - Umbrella-specific deductions such as attachment orders, expenses, salary advances, insurance, benefits, statutory payments and other adjustments are not included.

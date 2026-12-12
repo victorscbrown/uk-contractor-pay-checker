@@ -44,6 +44,24 @@ describe("pay-period employee Class 1 NI — 2026/27 category A", () => {
     expect(result.employeeNi).toBe(poundsToPence(234.66));
   });
 
+  it("matches independently recomputed 2026/27 category A NI across all standard frequencies", () => {
+    const scenarios = [
+      { frequency: "weekly" as const, gross: 1_000, expected: 58.66 },
+      { frequency: "fortnightly" as const, gross: 2_000, expected: 117.32 },
+      { frequency: "four-weekly" as const, gross: 4_000, expected: 234.66 },
+      { frequency: "monthly" as const, gross: 4_333.33, expected: 254.17 }
+    ];
+
+    for (const scenario of scenarios) {
+      const result = estimatePeriodEmployeeNi({
+        grossPay: poundsToPence(scenario.gross),
+        frequency: scenario.frequency,
+        category: "A"
+      });
+      expect(result.employeeNi).toBe(poundsToPence(scenario.expected));
+    }
+  });
+
   it("rejects negative pay, fractional pence and unsupported NI categories", () => {
     expect(() => estimatePeriodEmployeeNi({ grossPay: -1, frequency: "weekly" })).toThrow(/Gross pay/);
     expect(() => estimatePeriodEmployeeNi({ grossPay: 100.5, frequency: "weekly" })).toThrow(/Gross pay/);

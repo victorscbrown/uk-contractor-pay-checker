@@ -95,6 +95,42 @@ describe("2026/27 student and postgraduate loan deductions", () => {
     expect(fourWeekly.studentLoan?.periodMultiplier).toBe(4);
   });
 
+  it("checks 2026/27 deductions for Plans 2, 4 and 5 against published thresholds", () => {
+    const monthlyCases = [
+      { plan: "plan-2" as const, earnings: 3_000, threshold: 2_448.75, expected: 49 },
+      { plan: "plan-4" as const, earnings: 3_000, threshold: 2_816.25, expected: 16 },
+      { plan: "plan-5" as const, earnings: 2_200, threshold: 2_083.33, expected: 10 }
+    ];
+
+    for (const scenario of monthlyCases) {
+      const result = estimateStudentLoanDeductions({
+        niableEarnings: poundsToPence(scenario.earnings),
+        frequency: "monthly",
+        studentLoanPlan: scenario.plan
+      });
+      expect(result.studentLoan?.threshold).toBe(poundsToPence(scenario.threshold));
+      expect(result.studentLoan?.deduction).toBe(poundsToPence(scenario.expected));
+    }
+  });
+
+  it("checks weekly whole-pound rounding for Plans 2, 4 and 5", () => {
+    const weeklyCases = [
+      { plan: "plan-2" as const, earnings: 700, threshold: 565.09, expected: 12 },
+      { plan: "plan-4" as const, earnings: 800, threshold: 649.90, expected: 13 },
+      { plan: "plan-5" as const, earnings: 600, threshold: 480.76, expected: 10 }
+    ];
+
+    for (const scenario of weeklyCases) {
+      const result = estimateStudentLoanDeductions({
+        niableEarnings: poundsToPence(scenario.earnings),
+        frequency: "weekly",
+        studentLoanPlan: scenario.plan
+      });
+      expect(result.studentLoan?.threshold).toBe(poundsToPence(scenario.threshold));
+      expect(result.studentLoan?.deduction).toBe(poundsToPence(scenario.expected));
+    }
+  });
+
   it("returns zero below threshold and rejects invalid earnings", () => {
     expect(estimateStudentLoanDeductions({
       niableEarnings: poundsToPence(2_000),

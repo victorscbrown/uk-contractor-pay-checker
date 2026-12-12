@@ -53,7 +53,10 @@ function parseTaxCode(raw: string, defaultJurisdiction: TaxJurisdiction): Parsed
   if (body === "D1") return { jurisdiction, allowance: 0, flatRate: 45, noTax: false };
   if (body === "0T") return { jurisdiction, allowance: 0, flatRate: null, noTax: false };
   const match = body.match(/^(\d{1,4})([A-Z])?$/);
-  if (!match) throw new RangeError("Unsupported tax code. Use a standard numeric code, BR, D0, D1, 0T or NT.");
+  if (!match) throw new RangeError("Unsupported tax code. Use a standard numeric code ending in L, BR, D0, D1, 0T or NT.");
+  if (match[2] !== undefined && match[2] !== "L") {
+    throw new RangeError("Unsupported tax-code suffix. M, N, T and other suffixes require separate allowance or payroll treatment.");
+  }
   return { jurisdiction, allowance: Number(match[1]) * 1_000, flatRate: null, noTax: false };
 }
 

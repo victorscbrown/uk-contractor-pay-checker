@@ -49,6 +49,22 @@ describe("pay-period PAYE Income Tax estimator", () => {
     expect(() => estimatePayeIncomeTax({ ...base, frequency: "daily" as never })).toThrow(/pay frequency/);
   });
 
+  it("rejects unsupported tax-code suffixes instead of treating them as an L code", () => {
+    const base = {
+      currentPeriodGrossPay: poundsToPence(3_000),
+      frequency: "monthly" as const,
+      periodNumber: 1,
+      jurisdiction: "england" as const,
+      basis: "non-cumulative" as const
+    };
+    for (const taxCode of ["1257M", "1257N", "1257T", "1257Y", "S1257M"]) {
+      expect(() => estimatePayeIncomeTax({ ...base, taxCode }))
+        .toThrow(/Unsupported tax-code suffix/);
+    }
+    expect(estimatePayeIncomeTax({ ...base, taxCode: "1257L" }).estimatedTaxThisPeriod)
+      .toBe(poundsToPence(390.50));
+  });
+
   it("supports BR and NT codes and rejects K codes", () => {
     const base = { currentPeriodGrossPay: poundsToPence(2_000), frequency: "monthly" as const, periodNumber: 1, jurisdiction: "england" as const, basis: "non-cumulative" as const };
     expect(estimatePayeIncomeTax({ ...base, taxCode: "BR" }).estimatedTaxThisPeriod).toBe(poundsToPence(400));
@@ -88,4 +104,50 @@ describe("pay-period PAYE Income Tax estimator", () => {
       jurisdiction: "england", taxCode: "1257L", basis: "cumulative"
     })).toThrow(/grossPayToDate/);
   });
+
+  it("calculates cumulative monthly PAYE through the third period", () => {
+    const result = estimatePayeIncomeTax({
+      currentPeriodGrossPay: poundsToPence(3_000),
+      grossPayToDate: poundsToPence(9_000),
+      taxPaidToDate: poundsToPence(781),
+      frequency: "monthly",
+      periodNumber: 3,
+      jurisdiction: "england",
+      taxCode: "1257L",
+      basis: "cumulative"
+    });
+    expect(result.cumulativeTaxLiability).toBe(poundsToPence(1_171.50));
+    expect(result.estimatedTaxThisPeriod).toBe(poundsToPence(390.50));
+  });
+
+  it("calculates cumulative weekly PAYE when earnings cross into the higher-rate band", () => {
+    const result = estimatePayeIncomeTax({
+      currentPeriodGrossPay: poundsToPence(1_000),
+      grossPayToDate: poundsToPence(13_000),
+      taxPaidToDate: poundsToPence(1_899.69),
+      frequency: "weekly",
+      periodNumber: 13,
+      jurisdiction: "england",
+      taxCode: "1257L",
+      basis: "cumulative"
+    });
+    expect(result.cumulativeTaxLiability).toBe(poundsToPence(2_058));
+    expect(result.estimatedTaxThisPeriod).toBe(poundsToPence(158.31));
+  });
+
+  it("calculates cumulative Scottish PAYE through month six", () => {
+    const result = estimatePayeIncomeTax({
+      currentPeriodGrossPay: poundsToPence(3_000),
+      grossPayToDate: poundsToPence(18_000),
+      taxPaidToDate: poundsToPence(1_962.95),
+      frequency: "monthly",
+      periodNumber: 6,
+      jurisdiction: "england",
+      taxCode: "S1257L",
+      basis: "cumulative"
+    });
+    expect(result.cumulativeTaxLiability).toBe(poundsToPence(2_355.54));
+    expect(result.estimatedTaxThisPeriod).toBe(poundsToPence(392.59));
+  });
+
 });

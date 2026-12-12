@@ -1,8 +1,8 @@
 # Privacy, security and accessibility audit
 
-**Review branch:** `phase-1-calculation-foundation`  
+**Review branch:** `accessibility-review`  
 **Review date:** 11 December 2026  
-**Status:** Initial code-level review; not a penetration test, formal WCAG audit or production-host verification.
+**Status:** Automated accessibility regression checks pass on the latest completed CI run before the current keyboard/reflow additions. Axe-core scans cover the initial form, calculated results, validation error and expanded holiday controls. Additional keyboard traversal and 320px reflow tests have now been committed and are awaiting CI. Manual screen-reader, 200% zoom, touch-target and full contrast review remain outstanding. This is not a formal WCAG audit or production-host verification.
 
 ## Executive summary
 
@@ -21,12 +21,12 @@ The initial code review identified missing deployment security headers and sever
 | HTTP security headers | No shared static-host header file existed. | Added `public/_headers` for Cloudflare Pages and Netlify-compatible static hosting. |
 | Content Security Policy | No CSP was previously configured. | Added a restrictive same-origin policy. Validate against a hosted preview before production; provider features or future integrations may require deliberate policy changes. |
 | Transport security | Production domain and HTTPS configuration have not been verified. | HSTS intentionally deferred until HTTPS and subdomain coverage are confirmed. |
-| Keyboard navigation | No skip link was present. | Added “Skip to calculator”, a main landmark target and an E2E keyboard test. |
+| Keyboard navigation | No skip link was present. | Added “Skip to calculator”, a main landmark target, a skip-link focus test and an extended keyboard traversal test that checks focus remains on visible controls through to the calculate action. |
 | Focus visibility | Some native controls had focus styling, but a consistent global focus treatment was absent. | Added global `:focus-visible` styling. |
 | Motion | No reduced-motion override was present. | Added a `prefers-reduced-motion` rule. |
 | Text contrast | Several secondary text styles used pale grey values, especially privacy and result footnotes. | Darkened selected low-emphasis text. A complete contrast measurement across every state remains outstanding. |
 | Error association | Validation is exposed through a visible `role="alert"`, but errors are not associated with individual invalid fields. | Outstanding accessibility improvement. |
-| Text sizing | Some hints, footnotes and metadata remain 9–11px. | Review and increase small text where practical before public launch. |
+| Text sizing | Some secondary hints, footnotes and metadata remain small, although selected supporting text was increased to 12px. | Review remaining small text for readability and measure contrast before public launch. |
 
 ## Security header policy added
 
@@ -56,26 +56,28 @@ Positive findings in the reviewed UI:
 
 Outstanding work before making a WCAG conformance claim:
 
-1. Run axe-core or an equivalent automated audit against desktop and mobile states, including errors, expanded holiday controls and populated results.
-2. Manually test the complete form using keyboard only and at 200% zoom.
+1. Automated axe-core checks cover initial, calculated-result, validation-error and expanded holiday-control states. The four-state scan passed in CI at commit `972e153`. Further keyboard traversal and 320px viewport reflow checks have since been added and are awaiting their own CI result. Keep these checks in CI and add further states as the UI evolves.
+2. Manually test the complete form using keyboard only and at 200% zoom. The automated skip-link test verifies only the first navigation step, not the entire tab sequence.
 3. Measure all text/background contrast combinations against WCAG 2.2 AA; do not infer compliance from visual appearance.
-4. Improve small secondary text and associate validation messages with relevant inputs using `aria-describedby` and `aria-invalid` where appropriate.
-5. Test screen-reader announcements for the calculation result and validation errors with at least one desktop screen reader and one mobile screen reader.
-6. Check touch target spacing and reflow at narrow viewport widths.
+4. Selected small secondary text has been increased to 12px and darkened. Validation currently uses a focused global `role="alert"`; per-field `aria-describedby` / `aria-invalid` association remains outstanding where appropriate.
+5. Test screen-reader announcements for the calculation result and validation errors with at least one desktop screen reader and one mobile screen reader. The result has a concise polite status announcement; this has not been verified with a real screen reader.
+6. Check touch target spacing and reflow at narrow viewport widths. A 320px viewport test now checks for horizontal document overflow, alongside the existing mobile layout ordering test. Neither test measures every target size or proves 200% zoom reflow.
 
 This is an initial accessibility improvement pass, not a WCAG 2.2 AA certification.
 
 ## Dependency and CI controls
 
 - CI currently runs `npm audit --audit-level=high`; the latest successful run reported zero vulnerabilities.
-- TypeScript, unit tests, production build and desktop/mobile Playwright tests passed in CI after the browser-fixture correction.
-- Dependencies are exact-pinned in `package.json`.
-- A committed `package-lock.json` is still absent. Until one is generated and reviewed, transitive dependency resolution is not fully reproducible. Add a lockfile and switch CI from `npm install` to `npm ci` before public launch.
+- TypeScript, unit tests, production build and desktop/mobile Playwright tests passed in CI at commit `1d00c47`; the expanded four-state axe run passed at `972e153`.
+- Dependencies are exact-pinned in `package.json`, and a committed `package-lock.json` is present.
+- CI uses `npm ci` for the locked application dependencies, then installs pinned `axe-core@4.14.1` without changing the lockfile. `npm audit --audit-level=high` passed in the latest completed CI run.
 
 ## Release gates
 
-- [ ] Generate and commit a reviewed lockfile; use `npm ci` in CI.
-- [ ] Run automated accessibility checks and complete manual keyboard/screen-reader/zoom review.
+- [x] Commit a lockfile and use `npm ci` in CI.
+- [x] Run automated axe checks across initial, result, error and holiday-enabled states.
+- [ ] Confirm the newly added extended keyboard traversal and 320px reflow tests pass in CI.
+- [ ] Complete manual keyboard, screen-reader, 200% zoom and touch-target review.
 - [ ] Validate the CSP and all response headers on a Cloudflare Pages or Netlify preview.
 - [ ] Confirm HTTPS redirect and decide HSTS policy for the actual production domain.
 - [ ] Recheck that no third-party scripts, analytics or external endpoints receive financial inputs.

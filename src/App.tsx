@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { poundsToPence, penceToPounds } from "./calculator/money";
 import { reconcileAssignment } from "./calculator/assignment/reconcile";
 import type { AssignmentCostInput } from "./calculator/assignment/types";
@@ -88,14 +88,34 @@ function App() {
   const [holidayWeekEndingDay, setHolidayWeekEndingDay] = useState("6");
   const [holidayHoursTaken, setHolidayHoursTaken] = useState("0");
   const [openingHolidayBalance, setOpeningHolidayBalance] = useState("0");
+  const [openingTotalHolidayAccrued, setOpeningTotalHolidayAccrued] = useState("0");
+  const [statutoryHolidayCapHours, setStatutoryHolidayCapHours] = useState("");
   const [holidayReferenceCsv, setHolidayReferenceCsv] = useState("");
   const [result, setResult] = useState<UmbrellaTakeHomeResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
+  const resultPanelRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (error) errorRef.current?.focus();
+  }, [error]);
+
+  useEffect(() => {
+    if (!result) return;
+    const panel = resultPanelRef.current;
+    if (!panel) return;
+    panel.focus({ preventScroll: true });
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    panel.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  }, [result]);
 
   function calculate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
     try {
+      if (holidayEnabled && jurisdiction === "northern-ireland") {
+        throw new RangeError("Holiday-pay estimates are not available for Northern Ireland. The current estimator covers England, Scotland and Wales only; turn off holiday-pay treatment to calculate take-home without a holiday-pay estimate.");
+      }
       const rate = numberFrom(dayRate, "Day rate", 0.01);
       const days = numberFrom(daysPerWeek, "Days worked per week", 0.1, 7);
       const weeklyMargin = numberFrom(umbrellaMarginPerWeek, "Umbrella margin per week");
@@ -173,15 +193,17 @@ function App() {
         const hourlyRate = numberFrom(currentHourlyRate, "Current hourly rate", 0.01);
         let workPay = assignmentPreview.grossEmploymentPay;
         let referencePeriod: { holidayStartDate: string; weeks: HolidayPayReferenceWeek[]; weekEndingDay: number } | undefined;
-        const hoursTaken = holidayTreatment === "accrue-and-pay-when-taken" ? numberFrom(holidayHoursTaken, "Holiday hours taken", 0) : 0;
-        const openingBalance = numberFrom(openingHolidayBalance, "Opening accrued holiday balance", 0);
+        const hoursTaken = numberFrom(holidayHoursTaken, "Holiday hours taken", 0);
+        const openingBalance = numberFrom(openingHolidayBalance, "Opening available holiday balance", 0);
+        const openingTotalAccrued = numberFrom(openingTotalHolidayAccrued, "Opening total accrued holiday entitlement", 0);
+        const capHours = numberFrom(statutoryHolidayCapHours, "Statutory annual cap in hours", 0.01);
         if (holidayTreatment === "rolled-up") {
           const gross = assignmentPreview.grossEmploymentPay;
           workPay = Math.floor(gross / 1.1207);
           while (workPay > 0 && workPay + calculateRolledUpHolidayPayPence(workPay) > gross) workPay--;
           while (workPay + calculateRolledUpHolidayPayPence(workPay) < gross) workPay++;
           if (workPay + calculateRolledUpHolidayPayPence(workPay) !== gross) throw new RangeError("This gross amount cannot be reconciled exactly to rolled-up holiday pay. Adjust the assignment inputs slightly.");
-        } else if (hoursTaken > 0) {
+        } else if (hoursTaken > 0 && holidayTreatment === "accrue-and-pay-when-taken") {
           if (!holidayStartDate) throw new RangeError("Enter the date your holiday starts.");
           const weeks = parseHolidayReferenceCsv(holidayReferenceCsv);
           referencePeriod = { holidayStartDate, weeks, weekEndingDay: Number(holidayWeekEndingDay) };
@@ -195,6 +217,7 @@ function App() {
           workerCategory: holidayWorker, leaveYearStartDate: leaveYearStart,
           treatment: holidayTreatment, hoursWorked: workedHours, workPay,
           currentHourlyRate: poundsToPence(hourlyRate), openingAccruedHolidayHours: openingBalance,
+          openingAccruedTotalHolidayHours: openingTotalAccrued, statutoryCapHours: capHours,
           ...(hoursTaken > 0 ? { holidayHoursTaken: hoursTaken } : {})
         }, ...(referencePeriod ? { referencePeriod } : {}) };
       }
@@ -215,7 +238,7 @@ function App() {
     <div className="site-shell">
       <a className="skip-link" href="#main-content">Skip to calculator</a>
       <header className="topbar">
-        <a className="brand" href="/" aria-label="UK Contractor Pay Checker home">
+        <a className="brand" href="/">
           <span className="brand-mark">CP</span>
           <span className="brand-name">UK Contractor <strong>Pay Checker</strong></span>
         </a>
@@ -251,7 +274,7 @@ function App() {
                 <h2 id="calculator-title">Build your estimate</h2>
                 <p>Enter the details from your contract and umbrella quote.</p>
               </div>
-              <span className="step-indicator">01 / 03</span>
+              
             </div>
 
             <form onSubmit={calculate} onChange={() => { setResult(null); setError(null); }}>
@@ -304,7 +327,7 @@ function App() {
                   </Field>
                   {payeBasis === "cumulative" ? (
                     <Field label="Pay period number" hint={`1 to ${TAX_PERIODS[frequency]} for the selected frequency.`}>
-                      <input type="number" min="1" max={TAX_PERIODS[frequency]} step="1" value={periodNumber} onChange={e => setPeriodNumber(e.target.value)} required />
+                      <input inputMode="numeric" type="number" min="1" max={TAX_PERIODS[frequency]} step="1" value={periodNumber} onChange={e => setPeriodNumber(e.target.value)} required />
                     </Field>
                   ) : null}
                 </div>
@@ -315,14 +338,14 @@ function App() {
                     <p>Use your latest payslip. Gross pay includes this pay period; tax paid is the amount deducted before this payday.</p>
                     <div className="field-grid">
                       <Field label="Gross employment pay to date">
-                        <div className="input-with-prefix"><span>£</span><input type="number" min="0.01" step="0.01" value={grossPayToDate} onChange={e => setGrossPayToDate(e.target.value)} required /></div>
+                        <div className="input-with-prefix"><span>£</span><input inputMode="decimal" type="number" min="0.01" step="0.01" value={grossPayToDate} onChange={e => setGrossPayToDate(e.target.value)} required /></div>
                       </Field>
                       <Field label="Income Tax already paid">
-                        <div className="input-with-prefix"><span>£</span><input type="number" min="0" step="0.01" value={taxPaidToDate} onChange={e => setTaxPaidToDate(e.target.value)} required /></div>
+                        <div className="input-with-prefix"><span>£</span><input inputMode="decimal" type="number" min="0" step="0.01" value={taxPaidToDate} onChange={e => setTaxPaidToDate(e.target.value)} required /></div>
                       </Field>
                       {pensionEnabled && pensionMethod === "net-pay" ? (
                         <Field label="Gross net-pay pension contributions to date" hint="Include this pay period's gross contribution.">
-                          <div className="input-with-prefix"><span>£</span><input type="number" min="0" step="0.01" value={pensionGrossToDate} onChange={e => setPensionGrossToDate(e.target.value)} required /></div>
+                          <div className="input-with-prefix"><span>£</span><input inputMode="decimal" type="number" min="0" step="0.01" value={pensionGrossToDate} onChange={e => setPensionGrossToDate(e.target.value)} required /></div>
                         </Field>
                       ) : null}
                     </div>
@@ -334,6 +357,8 @@ function App() {
 
               <div className="form-section">
                 <h3><span className="number-chip">3</span> Optional deductions</h3>
+                <details className="optional-deductions">
+                  <summary>Student loans and pension <span>Open only if these apply to you</span></summary>
                 <div className="field-grid">
                   <Field label="Student loan plan">
                     <select value={studentLoanPlan} onChange={e => setStudentLoanPlan(e.target.value as StudentLoanPlan | "none")}>
@@ -366,7 +391,7 @@ function App() {
                 {pensionEnabled ? (
                   <div className="field-grid compact-grid">
                     <Field label="Employee contribution">
-                      <div className="input-with-suffix"><input type="number" min="0" max="100" step="0.1" value={employeePensionRate} onChange={e => setEmployeePensionRate(e.target.value)} /><span>%</span></div>
+                      <div className="input-with-suffix"><input inputMode="decimal" type="number" min="0" max="100" step="0.1" value={employeePensionRate} onChange={e => setEmployeePensionRate(e.target.value)} /><span>%</span></div>
                     </Field>
                     <Field label="Pension tax treatment">
                       <select value={pensionMethod} onChange={e => setPensionMethod(e.target.value as PensionTaxReliefMethod)}>
@@ -381,12 +406,13 @@ function App() {
                   <summary>Advanced employer cost assumptions</summary>
                   <div className="field-grid compact-grid">
                     <Field label="Employer pension cost (% of gross)" hint="Only enter this if your umbrella confirms it is funded from the assignment rate.">
-                      <div className="input-with-suffix"><input type="number" min="0" max="100" step="0.1" value={employerPensionRate} onChange={e => setEmployerPensionRate(e.target.value)} /><span>%</span></div>
+                      <div className="input-with-suffix"><input inputMode="decimal" type="number" min="0" max="100" step="0.1" value={employerPensionRate} onChange={e => setEmployerPensionRate(e.target.value)} /><span>%</span></div>
                     </Field>
                     <Field label="Apprenticeship Levy allocation" hint="Leave at 0 unless your umbrella confirms an allocation. Maximum statutory rate is 0.5%.">
-                      <div className="input-with-suffix"><input type="number" min="0" max="0.5" step="0.01" value={levyRate} onChange={e => setLevyRate(e.target.value)} /><span>%</span></div>
+                      <div className="input-with-suffix"><input inputMode="decimal" type="number" min="0" max="0.5" step="0.01" value={levyRate} onChange={e => setLevyRate(e.target.value)} /><span>%</span></div>
                     </Field>
                   </div>
+                </details>
                 </details>
               </div>
 
@@ -396,47 +422,56 @@ function App() {
                   <div><strong>Include statutory holiday-pay treatment</strong><span>For eligible irregular-hours and part-year workers only.</span></div>
                   <label className="switch"><input type="checkbox" aria-label="Include statutory holiday-pay treatment" checked={holidayEnabled} onChange={e => setHolidayEnabled(e.target.checked)} /><span className="switch-track" /></label>
                 </div>
+                {holidayEnabled && jurisdiction === "northern-ireland" ? (
+                  <div className="calculation-note">
+                    <span className="note-symbol">!</span>
+                    <span>The holiday-pay estimator currently covers England, Scotland and Wales only. Northern Ireland has separate holiday entitlement and pay rules, so this 12.07% accrual, 52-week reference period and rolled-up holiday-pay treatment must not be used for Northern Ireland.</span>
+                  </div>
+                ) : null}
                 {holidayEnabled ? (
                   <>
                     <div className="field-grid compact-grid">
                       <Field label="Worker pattern"><select value={holidayWorker} onChange={e => setHolidayWorker(e.target.value as typeof holidayWorker)}><option value="irregular-hours">Irregular-hours worker</option><option value="part-year">Part-year worker</option></select></Field>
                       <Field label="Holiday-pay treatment"><select value={holidayTreatment} onChange={e => setHolidayTreatment(e.target.value as typeof holidayTreatment)}><option value="accrue-and-pay-when-taken">Accrue and pay when leave is taken</option><option value="rolled-up">Rolled-up holiday pay</option></select></Field>
                       <Field label="Leave year start date" hint="Must be 1 April 2024 or later."><input type="date" value={leaveYearStart} onChange={e => setLeaveYearStart(e.target.value)} required /></Field>
-                      <Field label="Hours worked this pay period" hint="Enter hours actually worked, excluding any holiday hours taken."><input type="number" min="0" step="0.25" value={hoursWorked} onChange={e => setHoursWorked(e.target.value)} required /></Field>
-                      <Field label="Current hourly rate" hint="Used to value accrued entitlement, not to calculate current take-home."><div className="input-with-prefix"><span>£</span><input type="number" min="0.01" step="0.01" value={currentHourlyRate} onChange={e => setCurrentHourlyRate(e.target.value)} required /></div></Field>
+                      <Field label="Hours worked this pay period" hint="Enter hours actually worked, excluding any holiday hours taken."><input inputMode="decimal" type="number" min="0" step="0.25" value={hoursWorked} onChange={e => setHoursWorked(e.target.value)} required /></Field>
+                      <Field label="Current hourly rate" hint="Used to value accrued entitlement, not to calculate current take-home."><div className="input-with-prefix"><span>£</span><input inputMode="decimal" type="number" min="0.01" step="0.01" value={currentHourlyRate} onChange={e => setCurrentHourlyRate(e.target.value)} required /></div></Field>
                     </div>
-                    {holidayTreatment === "accrue-and-pay-when-taken" ? (
-                      <>
-                        <div className="field-grid compact-grid">
-                          <Field label="Opening accrued holiday balance (hours)" hint="Available balance before this pay period."><input type="number" min="0" step="0.5" value={openingHolidayBalance} onChange={e => setOpeningHolidayBalance(e.target.value)} /></Field>
-                          <Field label="Holiday hours taken in this pay period"><input type="number" min="0" step="0.5" value={holidayHoursTaken} onChange={e => setHolidayHoursTaken(e.target.value)} /></Field>
-                          {Number(holidayHoursTaken) > 0 ? <Field label="First day of holiday" hint="Reference weeks must end before this date."><input type="date" value={holidayStartDate} onChange={e => setHolidayStartDate(e.target.value)} required /></Field> : null}
-                        </div>
-                        {Number(holidayHoursTaken) > 0 ? <>
-                          <Field label="Your normal pay-week ending day" hint="Choose the day your complete seven-day payroll week ends. The calculator checks each CSV date against this day.">
-                            <select value={holidayWeekEndingDay} onChange={e => setHolidayWeekEndingDay(e.target.value)}>
-                              <option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday (usual default)</option>
-                            </select>
-                          </Field>
-                          <Field label="52-week holiday-pay reference history" hint="Enter complete pay weeks only, ending on the day selected above. Use gross pay before employee tax, NI and pension deductions. Include holiday pay for irregular-hours/part-year workers, even if it is the only pay in a week: enter the holiday pay, 0 hours worked and eligible=true. Exclude and mark the whole week eligible=false if any sickness or statutory family leave occurred, or no pay was due; use earlier qualifying paid weeks instead. Do not count SSP, SMP or other statutory-leave payments as normal remuneration. Include qualifying task-linked commission, status-related payments and regularly paid overtime. Bonus and allowance treatment depends on the payment; do not assume reimbursements qualify. Format: week-ending date, total qualifying remuneration in £, hours actually worked, eligible (true/false). Supply up to 104 complete weeks.">
-                          <textarea className="reference-history-input" rows={7} value={holidayReferenceCsv} onChange={e => setHolidayReferenceCsv(e.target.value)} placeholder={"2026-11-28,1000.00,40,true\n2026-11-21,950.00,38,true\n2026-11-14,0,0,false"} />
-                        </Field>
-                        </> : null}
-                      </>
-                    ) : null}
-                    <div className="calculation-note"><span className="note-symbol">i</span><span>{holidayTreatment === "rolled-up" ? "12.07% rolled-up pay is included within gross employment pay and itemised separately. Eligibility and payslip presentation must be confirmed." : "When leave is taken, the estimate uses the latest eligible paid weeks from the supplied 104-week window. Correctly classify normal remuneration and excluded weeks using payroll records; enhanced contractual leave and special statutory protections are not fully modelled."}</span></div>
+                    <div className="field-grid compact-grid">
+                      <Field label="Opening accrued holiday balance (hours)" hint="Available leave balance before this pay period."><input inputMode="decimal" type="number" min="0" step="0.5" value={openingHolidayBalance} onChange={e => setOpeningHolidayBalance(e.target.value)} /></Field>
+                      <Field label="Total holiday entitlement accrued so far (hours)" hint="Include leave already taken. This is the leave-year total accrued, not the remaining available balance."><input inputMode="decimal" type="number" min="0" step="0.5" value={openingTotalHolidayAccrued} onChange={e => setOpeningTotalHolidayAccrued(e.target.value)} /></Field>
+                      <Field label="Statutory annual cap for your working pattern (hours)" hint="Enter the statutory annual maximum in hours for this worker. It must reflect the 5.6-week entitlement and 28-day limit where applicable, using a representative working pattern. This calculator does not derive it."><input inputMode="decimal" type="number" min="0.5" step="0.5" value={statutoryHolidayCapHours} onChange={e => setStatutoryHolidayCapHours(e.target.value)} required /></Field>
+                      <Field label="Holiday hours taken in this pay period" hint="Leave taken reduces the available-hours balance under both payment methods."><input inputMode="decimal" type="number" min="0" step="0.5" value={holidayHoursTaken} onChange={e => setHolidayHoursTaken(e.target.value)} /></Field>
+                      {holidayTreatment === "accrue-and-pay-when-taken" && Number(holidayHoursTaken) > 0 ? <Field label="First day of holiday" hint="Reference weeks must end before this date."><input type="date" value={holidayStartDate} onChange={e => setHolidayStartDate(e.target.value)} required /></Field> : null}
+                    </div>
+                    {holidayTreatment === "accrue-and-pay-when-taken" && Number(holidayHoursTaken) > 0 ? <>
+                      <Field label="Your normal pay-week ending day" hint="Choose the day your complete seven-day payroll week ends. The calculator checks each CSV date against this day.">
+                        <select value={holidayWeekEndingDay} onChange={e => setHolidayWeekEndingDay(e.target.value)}>
+                          <option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday (usual default)</option>
+                        </select>
+                      </Field>
+                      <Field label="52-week holiday-pay reference history" hint="Enter complete pay weeks only, ending on the day selected above. Use gross pay before employee tax, NI and pension deductions. Include holiday pay for irregular-hours/part-year workers, even if it is the only pay in a week: enter the holiday pay, 0 hours worked and eligible=true. Exclude and mark the whole week eligible=false if any sickness or statutory family leave occurred, or no pay was due; use earlier qualifying paid weeks instead. Do not count SSP, SMP or other statutory-leave payments as normal remuneration. Include qualifying task-linked commission, status-related payments and regularly paid overtime. Bonus and allowance treatment depends on the payment; do not assume reimbursements qualify. Format: week-ending date, total qualifying remuneration in £, hours actually worked, eligible (true/false). Supply up to 104 complete weeks.">
+                        <textarea className="reference-history-input" autoCapitalize="off" autoCorrect="off" spellCheck={false} rows={7} value={holidayReferenceCsv} onChange={e => setHolidayReferenceCsv(e.target.value)} placeholder={"2026-11-28,1000.00,40,true\n2026-11-21,950.00,38,true\n2026-11-14,0,0,false"} />
+                      </Field>
+                    </> : null}
+                    <div className="calculation-note"><span className="note-symbol">i</span><span>{holidayTreatment === "rolled-up" ? "12.07% rolled-up pay is included within gross employment pay and itemised separately. Leave hours still accrue and leave taken reduces the available-hours balance; no second holiday payment is added when leave is taken." : "When leave is taken, the estimate uses the latest eligible paid weeks from the supplied 104-week window. Correctly classify normal remuneration and excluded weeks using payroll records; enhanced contractual leave and special statutory protections are not fully modelled."}</span></div>
+                    <div className="calculation-note"><span className="note-symbol">!</span><span>The statutory annual cap is applied using the cap and opening total-accrued balance you supply. This is a period-level estimate, not a persistent leave-year ledger; inaccurate opening balances or an incorrect cap will make the closing balance inaccurate. It does not calculate additional holiday accrual or average holiday-pay payments during sickness or statutory family leave. It is not a leave-management or statutory recordkeeping system. Since 6 April 2026, employers in Great Britain must keep adequate annual-leave and holiday-pay records for six years; retain your employer's payroll and leave records separately.</span></div>
                   </>
                 ) : null}
               </div>
 
-              {error ? <div className="error-message" role="alert">{error}</div> : null}
+              {error ? <div ref={errorRef} id="calculation-error" className="error-message" role="alert" tabIndex={-1}>{error}</div> : null}
               <button className="calculate-button" type="submit">Calculate my take-home <span>→</span></button>
               <p className="privacy-note">Your inputs are processed locally in this browser. This page does not send or store your financial inputs.</p>
             </form>
           </section>
 
-          <aside className="results-column" aria-live="polite">
-            <section className={`result-panel ${result ? "has-result" : ""}`}>
+          <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+            {result ? `Estimate calculated. Estimated take-home per ${periodLabel}: ${money(result.netTakeHomePay)}.` : ""}
+          </p>
+          <aside className="results-column">
+            <section ref={resultPanelRef} className={`result-panel ${result ? "has-result" : ""}`} tabIndex={-1} aria-labelledby="result-heading">
+              <h2 id="result-heading" className="sr-only">Your take-home estimate</h2>
               <div className="result-topline">
                 <span className="section-kicker">YOUR ESTIMATE</span>
                 <span className="estimate-tag">Illustrative</span>
@@ -449,11 +484,13 @@ function App() {
                   <div className="result-divider" />
                   <div className="result-line"><span>Gross employment pay</span><strong>{money(result.grossEmploymentPay)}</strong></div>
                   {result.holiday ? <>
-                    <div className="result-line"><span>Holiday hours accrued this period</span><strong>{result.holiday.holiday.accruedHolidayHoursThisPeriod.toFixed(0)} hrs</strong></div>
-                    <div className="result-line"><span>Accrued holiday value (not cash pay)</span><strong>{money(result.holiday.holiday.accruedHolidayPayValuePence)}</strong></div>
+                    <div className="result-line"><span>Statutory holiday accrual this period</span><strong>{result.holiday.holiday.accruedHolidayHoursThisPeriod.toFixed(0)} hrs</strong></div>
+                    {holidayTreatment === "accrue-and-pay-when-taken" ? <div className="result-line"><span>Accrued holiday value (not cash pay)</span><strong>{money(result.holiday.holiday.accruedHolidayPayValuePence)}</strong></div> : null}
                     <div className="result-line"><span>Holiday hours taken</span><strong>{result.holiday.holiday.holidayHoursTaken.toFixed(1)} hrs</strong></div>
                     {result.holiday.holiday.holidayPayForLeavePence > 0 ? <div className="result-line"><span>Holiday pay included in gross</span><strong>{money(result.holiday.holiday.holidayPayForLeavePence)}</strong></div> : null}
-                    <div className="result-line"><span>Closing accrued holiday balance</span><strong>{result.holiday.holiday.closingAccruedHolidayHours.toFixed(1)} hrs</strong></div>
+                    <div className="result-line"><span>Closing available holiday balance</span><strong>{result.holiday.holiday.closingAccruedHolidayHours.toFixed(1)} hrs</strong></div>
+                    <div className="result-line"><span>Total accrued entitlement</span><strong>{result.holiday.holiday.closingAccruedTotalHolidayHours.toFixed(1)} / {result.holiday.holiday.statutoryCapHours?.toFixed(1)} hrs</strong></div>
+                    <div className="result-line"><span>Statutory annual cap</span><strong>{result.holiday.holiday.statutoryCapReached ? "Reached" : "Not reached"}</strong></div>
                     {result.holiday.holiday.rolledUpHolidayPayPence > 0 ? <div className="result-line"><span>Rolled-up holiday pay included in gross</span><strong>{money(result.holiday.holiday.rolledUpHolidayPayPence)}</strong></div> : null}
                     {result.holiday.referencePeriodAverage ? <div className="result-line"><span>Reference weeks used</span><strong>{result.holiday.referencePeriodAverage.weeksConsidered}</strong></div> : null}
                   </> : null}
