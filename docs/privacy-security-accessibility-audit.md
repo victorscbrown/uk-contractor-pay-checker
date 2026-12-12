@@ -2,7 +2,7 @@
 
 **Review branch:** `holiday-pay-review`  
 **Review date:** 12 December 2026  
-**Status:** Latest branch commit `b11010b` passed both push and pull-request CI (118 unit tests, 33 Playwright passes, 5 intentional desktop-project skips, typecheck, build, npm audit and automated axe checks). Cloudflare confirmed a successful Pages preview deployment for that exact commit. Manual screen-reader testing, physical-device testing, measured contrast review and live response-header/CSP verification remain outstanding. This is not a formal WCAG audit or production-host verification.
+**Status:** Latest branch commit `a9c4ca3` passed both push and pull-request CI (118 unit tests, 33 Playwright passes, 5 intentional desktop-project skips, typecheck, build, npm audit and automated axe checks). Cloudflare confirmed a successful Pages preview deployment for that exact commit. The earlier code preview `b11010b` was fetched through Cloudflare Browser Rendering and returned HTTP 200; the rendered page contained the calculator, and its response included the committed CSP, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy` and `Cross-Origin-Opener-Policy` headers. The preview also returned `X-Robots-Tag: noindex`, appropriate for a non-production preview. This confirms header delivery on that preview only, not the production hostname. Manual screen-reader testing, physical-device testing and measured contrast review remain outstanding. This is not a formal WCAG audit or production-host verification.
 
 ## Executive summary
 
@@ -39,7 +39,7 @@ The `public/_headers` file applies these policies to all paths:
 - `Permissions-Policy`: disables camera, microphone and geolocation.
 - `Cross-Origin-Opener-Policy: same-origin`
 
-The file format is supported by Cloudflare Pages and Netlify static hosting. The rules are committed source configuration, not proof that a live server is emitting them. Verify response headers with a deployed preview and inspect the browser console for CSP violations before launch.
+The file format is supported by Cloudflare Pages and Netlify static hosting. The response headers were observed on the deployed `b11010b` Cloudflare Pages preview. This verifies delivery for that preview, not the production hostname. A full browser console/CSP-violation review and production response-header check remain outstanding.
 
 HSTS is not included until the production hostname, HTTPS enforcement and subdomain policy are confirmed. Do not enable `includeSubDomains` or preload by assumption.
 
