@@ -104,7 +104,6 @@ function App() {
     if (!result) return;
     const panel = resultPanelRef.current;
     if (!panel) return;
-    panel.focus({ preventScroll: true });
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     panel.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
   }, [result]);
