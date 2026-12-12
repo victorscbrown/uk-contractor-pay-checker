@@ -2,12 +2,13 @@
 
 ## Scope and evidence boundary
 
-This is a source-level and automated-test review of branch `holiday-pay-review`, commit `a85f3082a96300eea17ff341791197a41532485a`. It is not a manual browser audit, screen-reader certification, penetration test, production network capture or hosting-log inspection.
+This is a source-level and automated-test review of branch `holiday-pay-review`, latest reviewed commit `bb003730dff2ea793c9b86c9cd9397997d186d51` (`bb00373`). It is not a manual browser audit, screen-reader certification, penetration test, production network capture or hosting-log inspection.
 
 Latest evidence:
-- Push CI run [49029864116](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49029864116): success.
-- Cloudflare Pages preview for `a85f308`: https://43db171c.uk-contractor-pay-checker.pages.dev
-- Pull request #1 remains draft and unmerged.
+- Push CI run [49032075111](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49032075111): success.
+- Pull-request CI run [49032078691](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49032078691): success.
+- Cloudflare Pages preview for `bb00373`: https://73cbe04e.uk-contractor-pay-checker.pages.dev
+- Pull request [#1](https://github.com/victorscbrown/uk-contractor-pay-checker/pull/1) remains draft and unmerged.
 
 ## Accessibility findings
 
@@ -22,7 +23,7 @@ The Playwright suite contains:
 - Specific mobile touch target checks: input height at least 48px and holiday toggle at least 44px.
 - Desktop and mobile Chromium projects.
 
-The latest CI run passed all configured steps, including unit tests, TypeScript, production build, npm audit and desktop/mobile Playwright tests. This establishes automated regression coverage, not manual conformance.
+The latest pull-request CI run passed all configured steps: dependency installation, npm audit, TypeScript, unit tests, production build, Chromium installation and desktop/mobile Playwright tests. This establishes automated regression coverage, not manual conformance.
 
 ### Source-level positive observations
 
@@ -70,17 +71,34 @@ Findings:
 - The static Pages headers file sets a restrictive Content Security Policy. In particular, `connect-src 'self'` disallows cross-origin fetch/XHR/WebSocket connections from the page unless policy is changed. It also sets `default-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`, `form-action 'self'`, `base-uri 'self'`, `script-src 'self'` and `style-src 'self'`.
 - Additional configured headers include `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, restrictive `Permissions-Policy` and `Cross-Origin-Opener-Policy: same-origin`.
 
+### Automated privacy regression coverage added
+
+The Playwright privacy test now uses synthetic values (day rate £517.25 and weekly umbrella margin £23.50) and checks:
+- no requests to third-party origins during page load, input and calculation;
+- no request method other than GET or HEAD;
+- neither synthetic input appears in a request URL or request body;
+- no localStorage/sessionStorage keys, document cookies or browser-context cookies;
+- no IndexedDB databases, Cache Storage entries or service-worker registrations;
+- input values do not appear in the page URL; and
+- both inputs are blank after reload.
+
+The test changes are committed in `647523f` and extended in `bb00373`. The latest push and pull-request CI runs both passed, including desktop and mobile Playwright browser tests.
+
+**Interpretation boundary:** this is a useful automated regression guard for the tested flow and synthetic values. It does not prove that every possible value, browser, extension, future script, deployment configuration or hosting service cannot transmit or retain data. The test also does not inspect Cloudflare edge logs or platform analytics.
+
 ### Important limitations of this review
 
 The above is not proof that the deployed page never transmits or stores data. The following remain unverified:
 - Full dependency/lockfile and built-asset inspection for transitive code and injected scripts.
 - Browser DevTools network capture on the exact preview build while entering synthetic values and calculating.
-- Browser storage inspection before and after calculation, reload and navigation.
+- Browser storage inspection using a real browser profile before and after calculation, reload and navigation.
 - Cloudflare Pages/edge access logs and any configured analytics/observability settings.
 - Production hostname, HTTPS, redirects, response headers and deployment environment.
 - Whether a future script, tag manager, browser extension or hosting configuration changes the data-flow picture.
 
-The privacy statement currently says: “Your inputs are processed locally in this browser. This page does not send or store your financial inputs.” The source review supports the intended architecture but does not justify treating that statement as independently verified in the deployed environment until runtime checks are complete.
+The current preview deployment is confirmed by the Cloudflare Pages deployment comment, but direct access to the preview through the available browser inspection route failed. No manual visual review, DevTools capture or live storage inspection is claimed.
+
+The privacy statement currently says: “Your inputs are processed locally in this browser. This page does not send or store your financial inputs.” The source review and automated regression test support the intended architecture but do not justify treating that statement as independently verified in the deployed environment until runtime checks are complete.
 
 ## Recommended next verification procedure
 
@@ -102,6 +120,7 @@ Do not use real contractor pay, tax codes, employer details or payslips during t
 - Automated accessibility regression: **PASS**.
 - Manual accessibility review: **OPEN**.
 - Source-level privacy/data-flow review: **PASS WITH LIMITATIONS**.
+- Automated privacy regression test: **PASS in CI, limited to the tested scenarios**.
 - Deployed runtime network/storage inspection: **OPEN**.
 - Production hosting/log/privacy verification: **OPEN**.
 
