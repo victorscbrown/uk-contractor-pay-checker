@@ -176,3 +176,16 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - Cloudflare OpenAPI inspection identified the Browser Run dynamic-script endpoint, which supports Playwright sessions and network recording. An initial invocation used the wrong runner argument shape and returned `page.on is not a function`; a subsequent corrected attempt was rate-limited with HTTP 429 and a 20-second retry instruction. No usable session ID or network trace was returned. No live payload capture or storage verification is claimed.
 - This is a route to a proper live inspection, not a completed privacy check. The next attempt must use the documented runner signature `async ({ page, context, browser, request }) => { ... }`, enable recording, use synthetic values only, retrieve the network recording by session and target IDs, and inspect browser storage before and after reload. Avoid retrying while rate-limited.
 - The current project progress score remains **60/100**. The automated test and build status is green, but the live preview privacy acceptance criterion remains open. PR #1 remains draft, open and unmerged; no production deployment, reviewer contact or expenditure occurred.
+
+
+## Live preview privacy verification — 12 December 2026
+
+- Established an interactive Cloudflare Browser Run Playwright session against the exact `c14a21c` preview using synthetic values (£517.25 day rate and £23.50 weekly umbrella margin).
+- The live request listener observed six requests across navigation and reload: document, JS and CSS requests repeated after reload. All were GET requests to the exact preview origin. No third-party origin, non-GET request, request body, URL leakage or occurrence of either synthetic input in a request was observed.
+- Browser inspection before reload found no localStorage/sessionStorage keys, cookies, IndexedDB databases, Cache Storage entries or service-worker registrations. After reload both synthetic input fields were blank.
+- Detailed method and findings are in `docs/accessibility-privacy-verification-2026-12-12.md`, commit [467edec](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/467edeca11852460a8664b94920c0d564e6d20aa).
+- The separate Browser Run recording retrieval endpoint returned 404 “Recording not found”; the live Playwright event observations were returned directly and recorded, but no downloadable HAR/persisted recording was obtained. This does not invalidate the captured listener output, but limits independent replay.
+- **Privacy acceptance for the tested preview interaction: passed.** This is not full privacy certification. Platform-side edge logging/analytics, production host checks and all future code changes remain outside this test.
+- The prior documentation CI run [49038215661](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49038215661) completed successfully, including all configured desktop/mobile browser tests.
+- No readiness points are added yet: one tested interaction now has positive live evidence, but the broader privacy acceptance includes platform-side and production controls. Overall score remains **60/100** until those criteria are closed.
+- PR #1 remains draft, open and unmerged. No production deployment, external contact or spend occurred.
