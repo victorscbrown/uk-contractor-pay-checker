@@ -69,6 +69,47 @@ describe("pay-period employee Class 1 NI — 2026/27 category A", () => {
     expect(result.employeeNi).toBe(poundsToPence(107.18));
   });
 
+  it("tests both NI threshold boundaries across all four standard pay frequencies", () => {
+    const cases = [
+      { frequency: "weekly" as const, primary: 242, upper: 967 },
+      { frequency: "fortnightly" as const, primary: 484, upper: 1_934 },
+      { frequency: "four-weekly" as const, primary: 968, upper: 3_868 },
+      { frequency: "monthly" as const, primary: 1_048, upper: 4_189 }
+    ];
+
+    for (const item of cases) {
+      const belowPrimary = estimatePeriodEmployeeNi({
+        grossPay: poundsToPence(item.primary - 1), frequency: item.frequency
+      });
+      const atPrimary = estimatePeriodEmployeeNi({
+        grossPay: poundsToPence(item.primary), frequency: item.frequency
+      });
+      const abovePrimary = estimatePeriodEmployeeNi({
+        grossPay: poundsToPence(item.primary + 1), frequency: item.frequency
+      });
+      expect(belowPrimary.employeeNi).toBe(0);
+      expect(atPrimary.employeeNi).toBe(0);
+      expect(abovePrimary.employeeNi).toBe(poundsToPence(0.08));
+
+      const atUpper = estimatePeriodEmployeeNi({
+        grossPay: poundsToPence(item.upper), frequency: item.frequency
+      });
+      const aboveUpper = estimatePeriodEmployeeNi({
+        grossPay: poundsToPence(item.upper + 1), frequency: item.frequency
+      });
+      expect(atUpper.upperRateEarnings).toBe(0);
+      expect(atUpper.upperRateNi).toBe(0);
+      expect(aboveUpper.upperRateEarnings).toBe(poundsToPence(1));
+      expect(aboveUpper.upperRateNi).toBe(poundsToPence(0.02));
+    }
+  });
+
+  it("rejects an unsupported NI pay frequency", () => {
+    expect(() => estimatePeriodEmployeeNi({
+      grossPay: poundsToPence(1_000), frequency: "daily" as never
+    })).toThrow(/Unsupported pay frequency/);
+  });
+
   it("rejects negative pay, fractional pence and unsupported NI categories", () => {
     expect(() => estimatePeriodEmployeeNi({ grossPay: -1, frequency: "weekly" })).toThrow(/Gross pay/);
     expect(() => estimatePeriodEmployeeNi({ grossPay: 100.5, frequency: "weekly" })).toThrow(/Gross pay/);
