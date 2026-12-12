@@ -13,7 +13,7 @@ The current application is an indicative calculator. Do not use it as a payroll 
 3. HMRC's [employee National Insurance calculator](https://www.gov.uk/guidance/work-out-an-employees-national-insurance-contributions) to isolate employee Class 1 NI.
 4. Independent commercial payroll software or a UK payroll practitioner for repeatable pay-period and cumulative cases.
 
-HMRC Basic PAYE Tools is not the default route for this project: HMRC describes it as software for registered employers with fewer than 10 employees and says it is not designed for agents or bookkeepers. Use it only where an eligible employer has legitimate access and a suitable test payroll. The HMRC public calculator pages are available, but the umbrella calculator's live service redirected to a cookie-blocked session during the current validation attempt. No live result has been recorded.
+HMRC Basic PAYE Tools is not the default route for this project: HMRC describes it as software for registered employers with fewer than 10 employees and says it is not designed for agents or bookkeepers. Use it only where an eligible employer has legitimate access and a suitable test payroll. The HMRC public calculator pages are available, but both the dedicated umbrella calculator and the employee PAYE calculator redirected to HMRC's cookie-blocked session page during the 12 December 2026 validation attempt. No live HMRC calculator result has been recorded; the published PayDocs PAYE example is the independent third-party comparison captured so far.
 
 Use the same tax year, payment date, tax code, NI category, gross pay, pension basis and loan notices in both systems. A comparison is invalid if one system uses annualised assignment income while the other uses a single pay period.
 
