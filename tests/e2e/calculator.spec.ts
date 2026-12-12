@@ -43,6 +43,7 @@ test("standard estimate keeps specialist payroll and holiday fields out of the d
 
   await page.getByLabel("PAYE calculation basis").selectOption("cumulative");
   await expect(page.getByLabel("Pay period number")).toBeVisible();
+  await page.getByLabel("Pay period number").fill("2");
   await expect(page.getByLabel("Gross employment pay to date")).toBeVisible();
 
   await page.locator(".holiday-section .switch-track").click();
