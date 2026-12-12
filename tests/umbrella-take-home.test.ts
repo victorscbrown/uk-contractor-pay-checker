@@ -105,7 +105,13 @@ describe("umbrella take-home pipeline", () => {
     });
     expect(result.holiday?.holidayPayIncludedInGrossPence).toBe(poundsToPence(120.70));
     expect(result.grossEmploymentPay).toBe(poundsToPence(1_120.70));
-    expect(result.paye.estimatedTaxThisPeriod).toBeGreaterThan(0);
+    // Independent monthly PAYE check: £1,120.70 - £1,048.26 free pay
+    // = £72.44, taxable pay rounded down to £72; 20% = £14.40.
+    // Employee NI: (£1,120.70 - £1,048.00) × 8% = £5.816, rounded to £5.82.
+    expect(result.paye.estimatedTaxThisPeriod).toBe(poundsToPence(14.40));
+    expect(result.employeeNi.employeeNi).toBe(poundsToPence(5.82));
+    expect(result.totalEmployeeDeductions).toBe(poundsToPence(20.22));
+    expect(result.netTakeHomePay).toBe(poundsToPence(1_100.48));
   });
 
   it("does not treat employer costs as employee deductions", () => {
