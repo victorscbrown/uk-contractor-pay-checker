@@ -283,8 +283,14 @@ main { max-width: 1180px; margin: 0 auto; padding: 48px 28px 64px; }
   }
 
   .tax-year-pill {
-    flex: 0 0 auto;
-    white-space: nowrap;
+    flex: 0 1 40%;
+    width: 40%;
+    max-width: 40%;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+    line-height: 1.25;
   }
 
   .empty-checks > span {
