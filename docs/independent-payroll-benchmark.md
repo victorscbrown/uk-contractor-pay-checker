@@ -157,7 +157,7 @@ Sources: HMRC, [2026 to 2027 Employer further guide to PAYE and National Insuran
 | Holiday pay | Published statutory examples and code/guidance review | Practitioner sign-off outstanding |
 | End-to-end pay-period umbrella scenarios | No matching live HMRC/payroll-software output captured | Outstanding |
 
-## 6. Next lowest-friction checks
+## 9. Next lowest-friction checks
 
 1. Keep the published annual umbrella result as a narrow external benchmark.
 2. Use HMRC's published tax, NI and student-loan tables to expand the independent reference calculations, keeping each component separate.
@@ -168,6 +168,7 @@ No personal payslip is required for the checks recorded here. No production depl
 
 ## Sources
 
+- HMRC, [2026/27 Taxable Pay Tables B-D](https://assets.publishing.service.gov.uk/media/69a05a803e672177d0bc773f/Tax_Tables_B-D_2026_to_2027.pdf) — manual taxable-pay rounding and Scottish cumulative rate tables; used only as a secondary reference, not as an RTI payroll-software comparator.
 - HMRC, [Rates and thresholds for employers 2026 to 2027](https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027) — Income Tax rates, Personal Allowance, Class 1 NI thresholds and rates.
 - HMRC, [2026 to 2027 Student and Postgraduate Loan deduction tables](https://www.gov.uk/government/publications/sl3-student-loan-deduction-tables/2026-to-2027-student-and-postgraduate-loan-deduction-tables) — thresholds, calculation and rounding guidance.
 - Pay Maths, [Umbrella company calculator 2026/27](https://paymaths.co.uk/calculators/umbrella-company/) — published annualised umbrella scenario and explicit pay-period limitation.
