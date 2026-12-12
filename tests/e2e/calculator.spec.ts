@@ -339,6 +339,7 @@ test("mobile numeric and holiday-history fields provide appropriate keyboard hin
   await expect(page.getByLabel("Pay period number")).toHaveAttribute("inputmode", "numeric");
 
   await page.locator(".holiday-section .switch-track").click();
+  await page.getByLabel("Holiday hours taken in this pay period").fill("1");
   const referenceHistory = page.getByLabel("52-week holiday-pay reference history");
   await expect(referenceHistory).toHaveAttribute("autocapitalize", "off");
   await expect(referenceHistory).toHaveAttribute("autocorrect", "off");
