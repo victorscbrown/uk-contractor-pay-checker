@@ -4,7 +4,7 @@ Repository: `victorscbrown/uk-contractor-pay-checker`
 Working branch: `holiday-pay-review`  
 Pull request: [#1](https://github.com/victorscbrown/uk-contractor-pay-checker/pull/1) — draft, open and unmerged.  
 Latest code revision assessed: `bb003730dff2ea793c9b86c9cd9397997d186d51` (`bb00373`).  
-Latest documentation revision: `33e84567b3361ff98b7bf02ec28a67d42fd0a2ca` (`33e8456`).
+Latest documentation revisions include `da3d148` (release readiness) and `bac5dce` (payroll validation matrix); this register itself is updated separately.
 
 ## How progress is measured
 
@@ -40,6 +40,8 @@ The launch score is deliberately lower than the implementation score because ind
 - Latest pull-request CI: [run 49032078691](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49032078691) — success.
 - Latest preview: https://73cbe04e.uk-contractor-pay-checker.pages.dev — deployment success confirmed by Cloudflare Pages PR comment.
 - Updated privacy/accessibility evidence: [verification report](accessibility-privacy-verification-2026-12-12.md), commit `33e8456`.
+- Refreshed release evidence: [release-readiness report](release-readiness.md), commit `da3d148`.
+- Refreshed calculation evidence: [payroll-validation matrix](payroll-validation-matrix.md), commit `bac5dce`.
 - Pre-pilot decision: [pre-pilot acceptance review](pre-pilot-acceptance-review.md).
 
 ## Immediate next tasks — in execution order
