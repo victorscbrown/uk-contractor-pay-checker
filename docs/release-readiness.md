@@ -2,16 +2,16 @@
 
 ## Current decision
 
-**Internal engineering checks: passed for commit `d2c1816`. Public payroll release: not yet approved.**
+**Code validation: passed for commit `b11010b`. Documentation is being consolidated; public payroll release: not yet approved.**
 
-The current branch is `holiday-pay-review`; pull request #1 remains open and draft, targeting `phase-1-calculation-foundation`. It is unmerged. The production default branch has not been changed by this work. The latest commit has passed CI, but a preview deployment for this exact commit has not been independently confirmed in this review.
+The current branch is `holiday-pay-review`; pull request #1 remains open and draft, targeting `phase-1-calculation-foundation`. It is unmerged. The production default branch has not been changed. Cloudflare confirmed a successful preview deployment for code commit `b11010b` at https://da963fe5.uk-contractor-pay-checker.pages.dev. Subsequent commits in this review update documentation only; their CI and preview status must be checked separately.
 
 ## Latest verified CI
 
-Both GitHub Actions runs completed successfully against commit `d2c181620b771f2b42fc294bc356e0863024daf5`:
+Both GitHub Actions runs completed successfully against code commit `b11010b709abc037fd711a87a275d096260ef862`:
 
-- Push run: [49018893975](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49018893975).
-- Pull-request run: [49018898045](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49018898045).
+- Push run: [49020166102](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49020166102).
+- Pull-request run: [49020170478](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49020170478).
 
 Each run completed:
 - Dependency installation and `npm audit --audit-level=high`: zero vulnerabilities.
@@ -31,7 +31,7 @@ These results establish a green automated engineering build. They do not constit
 2. **Payroll specialist review.** Obtain a UK umbrella payroll practitioner's review of assignment reconciliation, PAYE, employee NI, pension, student loans and holiday-pay treatment. The review brief is prepared in `docs/payroll-practitioner-review.md`; the separate holiday-pay brief is `docs/holiday-pay-practitioner-review.md`. No practitioner has been engaged and no fee has been authorised.
 3. **Holiday-pay boundary.** The tool is not a full leave-year ledger. Worker classification, normal-remuneration inputs, protected absence, carry-over, contractual enhancements and termination cases require employer-specific/legal determination and specialist review.
 4. **Manual UX/accessibility.** Complete a targeted desktop/mobile visual inspection, keyboard-only pass and screen-reader check on real devices. Current Chromium automation and axe checks do not replace this.
-5. **Privacy and hosting verification.** Confirm final deployment headers, logs, analytics and third-party requests. Preserve the product requirement that users' financial inputs are not transmitted to analytics or advertising services. A final preview deployment for the release candidate must be verified before launch.
+5. **Privacy and hosting verification.** The app/package inspection found no analytics SDK, advertising SDK, backend client or application API integration; the form calculations run through local modules in the browser. A successful preview deployment is confirmed, but actual response headers/CSP, browser network requests, hosting logs and production domain/HTTPS behaviour have not been inspected. Verify those before launch and preserve the requirement that financial inputs are not transmitted to analytics or advertising services.
 6. **Operational readiness.** Confirm production domain/HTTPS, monitoring that does not capture financial inputs, deployment ownership and rollback procedure.
 
 ## Product and calculation boundaries to disclose
@@ -59,15 +59,15 @@ The HMRC umbrella and PAYE interactive calculators were attempted again on 12 De
 
 ### Independent reviewer options
 
-**Preferred first enquiry: CIPP Consultancy.** The Chartered Institute of Payroll Professionals advertises independent payroll consultancy with no affiliation to payroll software or service providers. Its services explicitly include payroll compliance audits and holiday-pay calculation reviews. It can match a consultant to the scope; public pricing is not published. Ask CIPP to nominate a reviewer with demonstrable umbrella PAYE gross-to-net experience and holiday-pay expertise, and confirm there is no conflict with umbrella providers or payroll software vendors.
+**Preferred first enquiry: CIPP Consultancy.** The Chartered Institute of Payroll Professionals (CIPP) advertises payroll compliance audits and a dedicated Holiday Pay Calculation Review. It says its consultant skills matrix can be used to match a consultant to the required skills. Public pricing is not published. Ask CIPP to nominate a reviewer with demonstrable umbrella PAYE gross-to-net experience as well as holiday-pay expertise, and confirm there is no conflict with umbrella providers or payroll software vendors. General contact details published by CIPP are enquiries@cipp.org.uk and +44 (0)121 712 1000; ask for the Consultancy team or use its consultancy enquiry page: https://www.cipp.org.uk/best-practice/consultancy.html.
 
 **Alternative: Phase 3 payroll audit team.** Phase 3 advertises independent payroll audits, CIPP-accredited payroll specialists, review of tax/NI/pension treatment and accuracy. It may be a suitable alternative if it can confirm experience reviewing umbrella assignment-to-gross-pay models and software calculation engines. Its published information does not establish that specific umbrella-calculator expertise, so verify before appointment.
 
-**Fee planning only — not a quote:** Payroll World's public consultancy rate card lists £90 per hour (excluding VAT). A tightly scoped 4–6 hour desktop review would therefore provide a rough market budgeting reference of £360–£540 plus VAT. This is not a quote from CIPP or Phase 3; obtain a fixed fee or capped-hours proposal before authorising any work.
+**Fee planning only — not a quote:** Payroll World's current published consultancy rate card lists £75 per hour (excluding VAT). A tightly scoped 4–6 hour desktop review would therefore provide a rough market budgeting reference of £300–£450 plus VAT. This is not a quote from CIPP or any proposed reviewer; obtain a fixed fee or capped-hours proposal before authorising work. CIPP does not publish a fee on the service page.
 
 Suggested engagement: desk review of the existing reference fixtures and calculation specification, independent recalculation of 8–10 representative cases, review of Scottish PAYE, PAYE cumulative rounding, NI, pension methods, student loans, umbrella funding reconciliation and holiday-pay boundary assumptions; written discrepancy log and pass/conditional/fail recommendation. No payslip or personal data should be needed. Supply synthetic test cases and source references only.
 
-No reviewer has been contacted, engaged or paid. No external fee has been authorised.
+No reviewer has been contacted, engaged or paid. No external fee has been authorised. A draft enquiry is prepared in `docs/practitioner-review-enquiry.md` for review; it is not sent.
 
 ## Release controls
 
