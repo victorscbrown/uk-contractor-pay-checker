@@ -126,6 +126,22 @@ describe("pay-period PAYE Income Tax estimator", () => {
     }
   });
 
+  it("matches the published 2026/27 third-party £30,000 annual PAYE examples across all four pay frequencies", () => {
+    const scenarios = [
+      { frequency: "weekly" as const, gross: 576.92, period: 1, expectedTax: 67.00 },
+      { frequency: "fortnightly" as const, gross: 1_153.85, period: 1, expectedTax: 134.00 },
+      { frequency: "four-weekly" as const, gross: 2_307.69, period: 1, expectedTax: 268.00 },
+      { frequency: "monthly" as const, gross: 2_500.00, period: 1, expectedTax: 290.20 }
+    ];
+    for (const item of scenarios) {
+      const result = estimatePayeIncomeTax({
+        currentPeriodGrossPay: poundsToPence(item.gross), frequency: item.frequency,
+        periodNumber: item.period, jurisdiction: "england", taxCode: "1257L", basis: "non-cumulative"
+      });
+      expect(result.estimatedTaxThisPeriod).toBe(poundsToPence(item.expectedTax));
+    }
+  });
+
   it("matches the published 2026/27 third-party monthly PAYE worked example", () => {
     const result = estimatePayeIncomeTax({
       currentPeriodGrossPay: poundsToPence(3_000),
