@@ -132,6 +132,20 @@ Required reviewer output:
 - Confirm whether the calculator's user-supplied cap and opening-balance controls are sufficient for the intended estimator scope; do not treat this as a complete leave-year ledger.
 
 
+### HPR-08 — jurisdiction scope: Great Britain versus Northern Ireland
+
+**Desk-review finding (12 December 2026; not independent practitioner sign-off):** the 12.07% accrual method, 52-week reference period and permitted rolled-up holiday-pay method implemented here are the Great Britain framework under the Working Time Regulations 1998. They must not be applied to Northern Ireland. Northern Ireland has separate Working Time Regulations (Northern Ireland) 2016. Current nidirect guidance describes a 12-week reference period for variable pay and states that rolled-up holiday pay is not lawful. The 2024 Northern Ireland amendments address carry-over and related holiday-pay provisions; they do not make the Great Britain rolled-up holiday-pay option available.
+
+The calculator's tax jurisdiction selector includes Northern Ireland. The holiday-pay UI now warns that its estimator is Great Britain only, and calculation is blocked if Northern Ireland is selected while holiday-pay treatment is enabled. The umbrella PAYE estimate remains available for Northern Ireland when holiday-pay treatment is switched off. This is a protective scope restriction, not a Northern Ireland holiday-pay calculation.
+
+Sources: [nidirect, Taking your holidays](https://www.nidirect.gov.uk/articles/taking-your-holidays); [Working Time Regulations (Northern Ireland) 2016](https://www.legislation.gov.uk/nisr/2016/49); [Working Time (Amendment) Regulations (Northern Ireland) 2024](https://www.legislation.gov.uk/nisr/2024/153); [GOV.UK, Great Britain holiday-pay reforms](https://www.gov.uk/government/publications/simplifying-holiday-entitlement-and-holiday-pay-calculations/holiday-pay-and-entitlement-reforms-from-1-january-2024).
+
+Required reviewer output:
+- Confirm the current Northern Ireland reference-period and holiday-pay rules against the relevant NI legislation and authoritative guidance.
+- Confirm whether any NI-specific entitlement accrual rules or contractual arrangements alter the current product restriction.
+- Keep NI holiday-pay calculation disabled until a separate NI implementation has been legally and payroll validated.
+
+
 ## Code-level limitations confirmed
 
 - Enforced week-ending weekday and complete-week date boundary; no independent proof that the submitted payroll data itself covers a complete week.
