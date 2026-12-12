@@ -326,7 +326,7 @@ function App() {
                     </select>
                   </Field>
                   {payeBasis === "cumulative" ? (
-                    <Field label="Pay period number" hint={`1 to ${TAX_PERIODS[frequency]} for the selected frequency.`}>
+                    <Field label="Pay period number" hint={`Payment number in this tax year: 1 to ${TAX_PERIODS[frequency]}. For fortnightly or 4-weekly pay, enter the payment number, not HMRC's tax-week number.`}>
                       <input inputMode="numeric" type="number" min="1" max={TAX_PERIODS[frequency]} step="1" value={periodNumber} onChange={e => setPeriodNumber(e.target.value)} required />
                     </Field>
                   ) : null}
