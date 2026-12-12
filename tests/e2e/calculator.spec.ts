@@ -31,6 +31,25 @@ test("optional deductions stay out of the initial form until requested", async (
   await expect(page.getByLabel("Include an employee pension contribution")).toBeVisible();
 });
 
+
+test("standard estimate keeps specialist payroll and holiday fields out of the default journey", async ({ page }) => {
+  await page.goto("/");
+
+  await expect(page.getByLabel("PAYE calculation basis")).toHaveValue("non-cumulative");
+  await expect(page.getByLabel("Gross employment pay to date")).toHaveCount(0);
+  await expect(page.getByLabel("Income Tax already paid")).toHaveCount(0);
+  await expect(page.getByLabel("Current hourly rate")).toHaveCount(0);
+  await expect(page.getByLabel("52-week holiday-pay reference history")).toHaveCount(0);
+
+  await page.getByLabel("PAYE calculation basis").selectOption("cumulative");
+  await expect(page.getByLabel("Pay period number")).toBeVisible();
+  await expect(page.getByLabel("Gross employment pay to date")).toBeVisible();
+
+  await page.locator(".holiday-section .switch-track").click();
+  await expect(page.getByLabel("Current hourly rate")).toBeVisible();
+  await expect(page.getByLabel("Statutory annual cap for your working pattern (hours)")).toBeVisible();
+});
+
 test("holiday accrual can be included in the take-home estimate", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel(/Contract day rate/).fill("500");
