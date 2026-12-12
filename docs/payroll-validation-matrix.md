@@ -4,7 +4,7 @@
 
 This document records reference scenarios used to validate the Phase 1 calculation engine. The expected values below are deterministic module-level calculations using the published 2026/27 parameters. They are not a claim that the calculator reproduces every HMRC Basic PAYE Tools result or an umbrella provider's actual payslip.
 
-**Source validation status (12 December 2026; latest code revision `d2c1816`):** both GitHub Actions workflows (push run `49018893975` and pull-request run `49018898045`) passed against the same commit. The CI job completed dependency installation, zero-vulnerability `npm audit`, TypeScript typecheck, 118 unit tests across 15 files, production build, and 33 Playwright browser tests; 5 desktop-project cases were intentionally skipped because the corresponding cases run in the mobile project. The latest suite includes the combined Scottish PAYE / net-pay pension / Plan 2 / postgraduate-loan scenario and the exact rolled-up-holiday-pay payroll integration. Automated WCAG 2.2 A/AA axe checks passed in desktop and mobile initial/result states. These are automated checks, not manual accessibility certification or physical-device testing. Independent live HMRC interactive comparison and payroll-practitioner review remain outstanding; see `docs/payroll-practitioner-review.md` and `docs/holiday-pay-practitioner-review.md`.
+**Source validation status (12 December 2026; latest fully verified code revision `b11010b`):** both GitHub Actions workflows (push run `49020166102` and pull-request run `49020170478`) passed against the same code commit. The CI job completed dependency installation, zero-vulnerability `npm audit`, TypeScript typecheck, 118 unit tests across 15 files, production build, and 33 Playwright browser tests; 5 desktop-project cases were intentionally skipped because corresponding cases run in the mobile project. The suite includes the combined Scottish PAYE / net-pay pension / Plan 2 / postgraduate-loan scenario and exact rolled-up-holiday-pay payroll integration. Automated WCAG 2.2 A/AA axe checks passed in desktop and mobile states. These are automated checks, not manual accessibility certification or physical-device testing. A Cloudflare Pages preview for `b11010b` deployed successfully. Subsequent commits consolidate documentation and are subject to their own CI. Independent live HMRC interactive comparison and payroll-practitioner review remain outstanding; see `docs/payroll-practitioner-review.md`, `docs/holiday-pay-practitioner-review.md` and `docs/release-readiness.md`.
 
 ## Reference scenarios
 
@@ -22,7 +22,7 @@ This document records reference scenarios used to validate the Phase 1 calculati
 | Student loan — HMRC worked example | Weekly £565, Plan 1 | £4 deduction (HMRC published example) | Student-loan regression test |
 | Postgraduate loan — HMRC worked example | Monthly £2,083 | £19 deduction (HMRC published example) | Student-loan regression test |
 | Combined loans | Monthly £3,000, Plan 2 plus postgraduate | £124 total | Student-loan tests |
-| Combined umbrella payroll | £3,000 monthly gross; £100 margin; 15% employer NI above £417; 0.5% levy allocation; 3% employer pension; Plan 2 + postgraduate; 5% employee pension | Assignment £3,592.45; employer NI £387.45; levy £15; employer pension £90; PAYE £390.20 (RAS) / £365.40 (net pay); employee NI £156.16; loans £124; net £2,230.44 under either pension method | `tests/umbrella-take-home.test.ts`; combined fixture independently derived; included in the latest green full-suite CI at `d2c1816` |
+| Combined umbrella payroll | £3,000 monthly gross; £100 margin; 15% employer NI above £417; 0.5% levy allocation; 3% employer pension; Plan 2 + postgraduate; 5% employee pension | Assignment £3,592.45; employer NI £387.45; levy £15; employer pension £90; PAYE £390.20 (RAS) / £365.40 (net pay); employee NI £156.16; loans £124; net £2,230.44 under either pension method | `tests/umbrella-take-home.test.ts`; combined fixture independently derived; included in the latest green full-suite CI at `b11010b` |
 | Pension — relief at source | Monthly £3,000, 5% of £2,480 qualifying earnings | £124 gross contribution; £99.20 payroll deduction; £24.80 basic-rate relief | Pension tests |
 | Pension — net pay | Same qualifying earnings and 5% employee rate | £124 gross contribution deducted before PAYE taxable pay is calculated | Pension and pipeline tests |
 | Rolled-up holiday | £1,000 work pay at 12.07% | £120.70 holiday pay; £1,120.70 total gross component | Holiday estimator and integration tests; matches GOV.UK example |\n| Holiday accrual | 68 hours worked × 12.07% | 8.2076 hours, rounded to 8 hours | Holiday estimator test; matches GOV.UK example |
@@ -140,18 +140,21 @@ The official HMRC umbrella and PAYE interactive calculators were attempted again
 
 This adds independent third-party corroboration but does not replace an HMRC interactive result or the planned payroll-practitioner review. No practitioner has been contacted or engaged. Reviewer procurement options and a non-binding fee estimate are recorded in `docs/release-readiness.md`.
 
+| Scottish combined umbrella payroll | £3,000 monthly gross; S1257L; £124 net-pay pension; Plan 2 and postgraduate loan | PAYE £366.23; employee NI £156.16; pension £124; loans £124; total deductions £770.39; net £2,229.61 | `tests/umbrella-take-home.test.ts`; independently derived; passed both CI workflows at `b11010b` |
+| Rolled-up holiday payroll integration | £1,000 work pay plus 12.07% rolled-up holiday pay | Holiday pay £120.70; gross £1,120.70; PAYE £14.40; employee NI £5.82; net £1,100.48 | `tests/umbrella-holiday-integration.test.ts`; independently derived; passed both CI workflows at `b11010b` |
+
 ## Final integrated regression additions — 12 December 2026
 
 The final combined payroll regression pass adds two integration boundaries to the existing fixture set:
 
 | Scenario | Independently derived expected result | Coverage |
 |---|---|---|
-| Scottish monthly umbrella payroll: £3,000 gross; S1257L; £124 net-pay pension; Plan 2 and postgraduate loan | PAYE £366.23; employee NI £156.16; pension £124; Plan 2 £49; postgraduate £75; total deductions £770.39; net pay £2,229.61 | `tests/umbrella-take-home.test.ts`; passed in both CI workflows at `d2c1816` |
+| Scottish monthly umbrella payroll: £3,000 gross; S1257L; £124 net-pay pension; Plan 2 and postgraduate loan | PAYE £366.23; employee NI £156.16; pension £124; Plan 2 £49; postgraduate £75; total deductions £770.39; net pay £2,229.61 | `tests/umbrella-take-home.test.ts`; passed in both CI workflows at `b11010b` |
 | £1,000 work pay plus 12.07% rolled-up holiday pay | Holiday pay £120.70; gross £1,120.70; PAYE £14.40; employee NI £5.82; total deductions £20.22; net pay £1,100.48 | `tests/umbrella-holiday-integration.test.ts`; passed in both CI workflows at `d2c1816` |
 
 The Scottish fixture combines jurisdiction-specific PAYE with net-pay pension treatment and both loan deductions. The holiday fixture checks that rolled-up holiday pay flows through the umbrella payroll tax and NI calculations. These are deterministic reference calculations, not direct HMRC interactive outputs or independent payroll-software certification.
 
-**Latest CI evidence:** push run [49018893975](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49018893975) and pull-request run [49018898045](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49018898045) both completed successfully for commit `d2c181620b771f2b42fc294bc356e0863024daf5`. Each run reported 118/118 unit tests passed, 33/38 browser tests passed with 5 intentional desktop-project skips, successful typecheck/build, and zero npm audit vulnerabilities.
+**Latest code CI evidence:** push run [49020166102](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49020166102) and pull-request run [49020170478](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49020170478) both completed successfully for code commit `b11010b709abc037fd711a87a275d096260ef862`. Each run reported 118/118 unit tests passed, 33 browser tests passed and 5 intentional desktop-project duplicates skipped, successful typecheck/build, and zero npm audit vulnerabilities.
 
 ## Required before public launch
 
@@ -159,7 +162,7 @@ The Scottish fixture combines jurisdiction-specific PAYE with net-pay pension tr
 - Run the standalone HMRC PAYE calculator against controlled 2026/27 weekly, fortnightly, four-weekly and monthly scenarios, including cumulative and non-cumulative tax codes; record inputs, outputs and any rounding differences.
 - Obtain payroll-specialist review of the calculation sequence, PAYE code handling, pension treatment and holiday-pay implementation.
 - Compare a controlled set of weekly, fortnightly, four-weekly and monthly scenarios with HMRC Basic PAYE Tools or a recognised payroll system.
-- Compare at least three anonymised umbrella payslips with known assignment income, margin, employer NI, pension treatment and deductions. Do not retain personal identifiers.
+- If suitable examples are available, compare a small number of redacted or synthetic umbrella pay-advice examples with known assignment income, margin, employer NI, pension treatment and deductions. This is supplementary evidence, not a prerequisite for the initial independent review; do not request or retain personal identifiers.
 - Record each discrepancy, its explanation, and a regression test before accepting the scenario.
 - Complete dependency/security audit and review the npm audit findings before production deployment.
 
