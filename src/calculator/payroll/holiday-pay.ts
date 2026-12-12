@@ -102,6 +102,9 @@ export function estimateHolidayPay(input: HolidayPayInput): HolidayPayResult {
   assertNonNegativeNumber(openingAccruedHolidayHours, "Opening available holiday hours");
   assertNonNegativeNumber(openingAccruedTotalHolidayHours, "Opening total accrued holiday hours");
   assertNonNegativeNumber(holidayHoursTaken, "Holiday hours taken");
+  if (openingAccruedHolidayHours > openingAccruedTotalHolidayHours) {
+    throw new RangeError("Opening available holiday hours cannot exceed opening total accrued holiday hours");
+  }
   if (input.statutoryCapHours !== undefined) {
     assertNonNegativeNumber(input.statutoryCapHours, "Statutory cap hours");
     if (input.openingAccruedTotalHolidayHours === undefined) {
