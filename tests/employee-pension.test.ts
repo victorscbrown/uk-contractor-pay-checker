@@ -104,4 +104,17 @@ describe("2026/27 employee workplace pension estimator", () => {
     }
   });
 
+  it("matches the published £250 weekly qualifying-earnings pension example", () => {
+    const result = estimateEmployeePension({
+      pensionablePay: poundsToPence(250),
+      frequency: "weekly"
+    });
+    expect(result.qualifyingEarnings).toBe(poundsToPence(130));
+    expect(result.grossEmployeeContribution).toBe(poundsToPence(6.50));
+    expect(result.employeePayrollDeduction).toBe(poundsToPence(5.20));
+    expect(result.basicRateTaxRelief).toBe(poundsToPence(1.30));
+    expect(result.employerContribution).toBe(poundsToPence(3.90));
+    expect(result.totalPensionContribution).toBe(poundsToPence(11.70));
+  });
+
 });
