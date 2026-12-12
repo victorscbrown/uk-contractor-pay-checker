@@ -146,3 +146,10 @@ This inspection confirms page rendering and response-header delivery on this pre
 ## Updated automated accessibility evidence
 
 The previous custom-switch focus test failures were resolved by applying the visible outline to the switch label/control itself and changing the assertion to inspect that element. Current push [49036322283](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49036322283) and PR [49036324245](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49036324245) runs both passed the complete desktop/mobile browser suite. This closes the automated focus-indicator regression only; manual keyboard, screen-reader, contrast and physical-device checks remain open.
+
+
+### Limited visual snapshot
+
+A browser screenshot was captured from the same deployed preview at a 900 × 700 CSS-pixel viewport. The visible first viewport showed the header and tax-year label, hero heading and description, trust points, scope disclaimer, umbrella-cost explainer and the start of the calculator card. No obvious overlap, clipped text or broken layout was visible in that captured viewport.
+
+This is a single desktop-width first-viewport observation, not a full-page visual audit. A corresponding mobile screenshot could not be captured because the browser service rate-limited the subsequent request. Mobile layout confidence therefore remains based on the automated desktop/mobile Playwright suite, including 320px reflow and overflow assertions, rather than a manual mobile visual inspection.
