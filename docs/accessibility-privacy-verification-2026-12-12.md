@@ -168,3 +168,8 @@ A rendered-browser accessibility-tree request against the same preview returned 
 The accessibility tree also includes the helper text in the accessible names of several numeric/text inputs. That is not automatically a defect, but should be considered during a manual screen-reader pass to ensure announcements are concise and not repetitive. The optional “Student loans and pension” disclosure appears as a disclosure triangle in the tree.
 
 This provides an additional semantic snapshot of the initial state. It is not a substitute for VoiceOver/NVDA interaction testing, expanded-state inspection, focus-order testing or user testing with assistive technology.
+
+
+### Follow-up deployment check
+
+The later deployment comment identifies preview commit `58854cf` at https://3fcbf15b.uk-contractor-pay-checker.pages.dev. A fresh rendered-browser request to that exact URL also returned HTTP 200. It served the same application title and same-origin JavaScript/CSS assets, and returned the same CSP and configured security headers listed above, including `X-Robots-Tag: noindex`. The rendered response's ETag matched the prior preview response, consistent with the same static application build being served. The latest branch head subsequently advanced with documentation-only commit `4a0c9a9`; no new application code was introduced by those documentation updates.
