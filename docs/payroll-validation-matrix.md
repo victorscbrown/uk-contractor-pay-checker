@@ -225,3 +225,10 @@ It also records that the employer pension cost is a user-supplied percentage of 
 **New legal boundary:** Finance Act 2026 introduced joint and several liability rules for relevant umbrella-company PAYE liabilities from 6 April 2026. The calculator does not assess supply-chain compliance, determine the relevant liable agency/end client, or verify PAYE remittances. This changes liability in the labour supply chain; it is not an additional worker payroll deduction. See the desk review and HMRC's [current umbrella labour-supply-chain guidance](https://www.gov.uk/guidance/paye-rules-for-labour-supply-chains-that-include-umbrella-companies-from-6-april-2026).
 
 The live HMRC umbrella and PAYE calculators remain unverified in this browser session because their interactive journeys were cookie/session blocked. Direct comparator runs, payroll-software comparisons, the remaining pension/holiday boundary checks and manual mobile/accessibility review remain open. No external certification or practitioner sign-off is claimed.
+
+
+## NI threshold-boundary regression extension — 12 December 2026
+
+- Commit [8fe64cb](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/8fe64cb9c23309609efc9af61c577efb7c6e4a1e) adds tests immediately below, at and above the primary threshold, and at/above the upper earnings limit, across weekly, fortnightly, four-weekly and monthly category A NI periods. It also tests rejection of an unsupported pay frequency.
+- Expected boundary behaviour is derived directly from the published threshold table in `src/calculator/payroll/period-employee-ni.ts`: no main-rate earnings at/below the primary threshold; the 8% band begins above it; the 2% band begins above the upper earnings limit. This adds tests only; no NI calculation logic changed.
+- CI for this commit: push run [49035124451](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49035124451) and PR run [49035128769](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49035128769) were in progress at the time of this documentation update. Do not treat as passed until both complete successfully.
