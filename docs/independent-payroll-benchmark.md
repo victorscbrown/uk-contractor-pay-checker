@@ -39,7 +39,7 @@ The following figures were recomputed from the 2026/27 category A rates (8% betw
 |---|---:|---:|---:|---:|
 | Weekly | £1,000.00 | £242.00 | £967.00 | £58.66 |
 | Fortnightly | £2,000.00 | £484.00 | £1,934.00 | £117.32 |
-| Four-weekly | £4,000.00 | £967.00 | £3,867.00 | £234.66 |
+| Four-weekly | £4,000.00 | £968.00 | £3,868.00 | £234.64 |
 | Monthly | £4,333.33 | £1,048.00 | £4,189.00 | £254.17 |
 
 Each result is calculated as 8% of earnings between the period PT and UEL, plus 2% of earnings above the UEL, rounded to the nearest penny. The four app outputs match these independently recomputed arithmetic values.
@@ -59,7 +59,7 @@ A second monthly check at £3,000 gross gives employee NI of £156.16, matching 
 
 The comparator shows £1,952.00 of earnings charged at 8%, giving £156.16. The app's period employee NI tests assert the same monthly thresholds and deduction. This is a genuine published third-party calculator output comparison for one monthly employee-NI case, not an HMRC result or payroll practitioner sign-off.
 
-The same page explains that its employee NI calculator offers weekly or monthly periods. It does not provide the required fortnightly and four-weekly cases in its published examples. Those are covered here by independent arithmetic fixtures using the corresponding HMRC period thresholds. HMRC's own calculator supports weekly, fortnightly, four-weekly and monthly frequencies, but its live session still redirects to a cookie-blocked page in this environment.
+The same page explains that its employee NI calculator offers weekly or monthly periods. It does not provide the required fortnightly and four-weekly cases in its published examples. Those are covered here by independent arithmetic fixtures using the corresponding HMRC period thresholds. The four-weekly exact-percentage thresholds are £968 and £3,868, derived by multiplying the weekly £242 and £967 thresholds by four; these differ from the four-weekly pension qualifying-earnings limits. HMRC's own calculator supports weekly, fortnightly, four-weekly and monthly frequencies, but its live session still redirects to a cookie-blocked page in this environment.
 
 ## 4. PAYE free-pay and rounding validation
 
