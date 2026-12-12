@@ -89,3 +89,13 @@ Do not add more regression tests unless the independent comparator or practition
 - A limited 900×700 desktop screenshot and initial accessibility tree were inspected. The tree exposes the main landmarks, headings, labelled inputs/selects, holiday checkbox, calculate button and result region. Input accessible names include helper text; this needs manual screen-reader assessment.
 - The detailed evidence and boundaries are in `docs/accessibility-privacy-verification-2026-12-12.md` and `docs/project-progress-register.md`.
 - The branch PR remains open, draft and unmerged. No production deployment or external reviewer engagement has occurred.
+
+
+## Latest release-candidate verification — 12 December 2026
+
+- Latest code commit: [c14a21c](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/c14a21c65c2f539613d1d53e44f3de6178150afd).
+- The secondary-text and control-boundary contrast regression test was corrected to operate the visible custom pension switch track. The test assertions and contrast thresholds were retained.
+- Push CI [49037498854](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49037498854) passed dependency audit, TypeScript, unit tests, production build, Chromium installation and desktop/mobile Playwright tests.
+- Cloudflare Pages preview deployment succeeded for the exact commit: https://bf03fb8f.uk-contractor-pay-checker.pages.dev.
+- PR #1 remains open, draft and unmerged. No production deployment, practitioner contact, external spend or merge has been authorised.
+- Release decision remains **NO-GO for public production launch**. Outstanding gates include independent payroll/legal assurance, manual accessibility, deployed runtime privacy verification, production domain/HTTPS/header checks and operational ownership/rollback controls. The internal readiness score remains 60/100.
