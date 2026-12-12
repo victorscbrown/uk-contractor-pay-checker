@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Children, cloneElement, isValidElement, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { poundsToPence, penceToPounds } from "./calculator/money";
 import { reconcileAssignment } from "./calculator/assignment/reconcile";
 import type { AssignmentCostInput } from "./calculator/assignment/types";
@@ -54,19 +54,16 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   const hintId = useId();
 
   function attachControl(node: React.ReactNode): React.ReactNode {
-    return React.Children.map(node, child => {
-      if (!React.isValidElement(child)) return child;
+    return Children.map(node, child => {
+      if (!isValidElement(child)) return child;
       if (child.type === "input" || child.type === "select" || child.type === "textarea") {
-        return React.cloneElement(child as React.ReactElement<Record<string, unknown>>, {
+        return cloneElement(child as React.ReactElement<Record<string, unknown>>, {
           id: controlId,
           ...(hint ? { "aria-describedby": hintId } : {})
         });
       }
-      return React.cloneElement(
-        child as React.ReactElement<{ children?: React.ReactNode }>,
-        undefined,
-        attachControl(child.props.children)
-      );
+      const element = child as React.ReactElement<{ children?: React.ReactNode }>;
+      return cloneElement(element, undefined, attachControl(element.props.children));
     });
   }
 
