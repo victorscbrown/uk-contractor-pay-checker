@@ -196,6 +196,31 @@ test("keyboard users can skip directly to the main calculator content", async ({
 });
 
 
+test("keyboard focus indicators remain visibly high contrast on fields and custom switches", async ({ page }) => {
+  await page.goto("/");
+  const dayRate = page.getByLabel(/Contract day rate/);
+  await dayRate.focus();
+  const fieldFocus = await dayRate.evaluate(element => {
+    const style = getComputedStyle(element);
+    return { outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth, outlineColor: style.outlineColor };
+  });
+  expect(fieldFocus.outlineStyle).toBe("solid");
+  expect(fieldFocus.outlineWidth).toBe("3px");
+  expect(fieldFocus.outlineColor).toBe("rgb(7, 95, 83)");
+
+  const holidayToggle = page.getByRole("checkbox", { name: "Include statutory holiday-pay treatment" });
+  await holidayToggle.focus();
+  const switchFocus = await holidayToggle.evaluate(element => {
+    const track = element.nextElementSibling as HTMLElement;
+    const style = getComputedStyle(track);
+    return { outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth, outlineColor: style.outlineColor };
+  });
+  expect(switchFocus.outlineStyle).toBe("solid");
+  expect(switchFocus.outlineWidth).toBe("3px");
+  expect(switchFocus.outlineColor).toBe("rgb(7, 95, 83)");
+});
+
+
 test("calculator has no automated WCAG 2.2 A/AA violations in its initial and result states", async ({ page }) => {
   await page.goto("/");
   await page.addScriptTag({ content: axe.source });
