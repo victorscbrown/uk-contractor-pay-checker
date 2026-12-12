@@ -227,7 +227,7 @@ test("secondary text and essential control boundaries meet contrast thresholds",
   await page.goto("/");
   await page.locator("details.optional-deductions").evaluate(element => { (element as HTMLDetailsElement).open = true; });
   await page.locator("details.advanced-options").evaluate(element => { (element as HTMLDetailsElement).open = true; });
-  await page.getByLabel("Include an employee pension contribution").check();
+  await page.locator(".toggle-row").filter({ hasText: "Include an employee pension contribution" }).locator(".switch-track").click();
   await page.getByLabel(/Contract day rate/).fill("500");
   await page.getByLabel(/Umbrella margin per week/).fill("20");
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
