@@ -2,16 +2,16 @@
 
 ## Current decision
 
-**Latest branch validation: passed for commit `d7044a6`. Public payroll release: not yet approved.**
+**Latest branch validation: passed for commit `4d06bdc`. Public payroll release: not yet approved.**
 
-The current branch is `holiday-pay-review`; pull request #1 remains open and draft, targeting `phase-1-calculation-foundation`. It is unmerged. The production default branch has not been changed. Cloudflare confirmed a successful preview deployment for latest commit `d7044a6` at https://c233988b.uk-contractor-pay-checker.pages.dev. The application code itself is unchanged from the validated code commit `d2c1816`; the later commits consolidate release and validation documentation.
+The current branch is `holiday-pay-review`; pull request #1 remains open and draft, targeting `phase-1-calculation-foundation`. It is unmerged. The production default branch has not been changed. Cloudflare confirmed a successful preview deployment for latest commit `4d06bdc` at https://f087b862.uk-contractor-pay-checker.pages.dev. The application code itself is unchanged from the validated code commit `d2c1816`; the later commits consolidate release and validation documentation.
 
 ## Latest verified CI
 
-Both GitHub Actions runs completed successfully against latest branch commit `d7044a6d6526e9f6d258d9f8649e1e5e5c62e5df`:
+Both GitHub Actions runs completed successfully against latest branch commit `4d06bdc63f83d7488cd3cfd92e3e58b08f3b9b26`:
 
-- Push run: [49023039525](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49023039525).
-- Pull-request run: [49023045283](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49023045283).
+- Push run: [49027269320](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49023039525).
+- Pull-request run: [49027271803](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49023045283).
 
 Each run completed:
 - Dependency installation and `npm audit --audit-level=high`: zero vulnerabilities.
@@ -21,7 +21,7 @@ Each run completed:
 - Playwright: 33 passed; 5 intentionally skipped desktop-project duplicates exercised by the mobile project.
 - Automated axe WCAG 2.2 A/AA checks: passed in desktop and mobile initial/result states.
 
-The tests cover the standard umbrella calculation, all four regular pay frequencies, cumulative PAYE, pension treatment, student loans, Scottish PAYE, rolled-up holiday pay integration, mobile layout/reflow, keyboard navigation and automated accessibility checks. Cloudflare confirmed the latest commit preview deployment succeeded. Security headers were independently observed on the immediately preceding code preview `b11010b`; production-host headers still require verification. The five skips are not failures.
+The latest push and pull-request jobs both completed every configured step successfully: dependency installation, npm audit, TypeScript, unit tests, production build, Chromium installation and desktop/mobile browser tests. Cloudflare confirmed the latest commit preview deployment succeeded. Security headers were independently observed on the immediately preceding code preview `b11010b`; production-host headers still require verification. The five skips are not failures.
 
 These results establish a green automated engineering build. They do not constitute HMRC approval, payroll certification, a complete visual review, assistive-technology testing or physical-device testing.
 
