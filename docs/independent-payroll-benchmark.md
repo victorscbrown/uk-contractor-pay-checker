@@ -1,0 +1,97 @@
+# Independent payroll benchmark — 2026/27
+
+## Status and scope
+
+This document records a first-pass independent arithmetic review of the Phase 1 umbrella PAYE estimator. It deliberately separates:
+
+1. A published third-party umbrella-calculator result reproduced from its stated inputs.
+2. Independent arithmetic recomputation using the published figures and rates.
+3. Statutory parameter checks against HMRC publications.
+4. Comparisons that remain outstanding because a live HMRC or payroll-software session has not been obtained.
+
+This is not HMRC certification, payroll-software parity, or practitioner sign-off. The calculator remains an estimator.
+
+## 1. Published end-to-end umbrella benchmark
+
+**Comparator:** Pay Maths, 2026/27 umbrella calculator, page checked 12 December 2026.  
+**Published scenario:** England; £500/day; 5 days/week; 46 weeks; £25/week umbrella margin; no levy, employer pension, employee pension or student loan; standard category A NI.
+
+| Item | Published result | Independent arithmetic check |
+|---|---:|---:|
+| Assignment income | £115,000.00 | £500 × 5 × 46 = £115,000.00 |
+| Umbrella margin | £1,150.00 | £25 × 46 = £1,150.00 |
+| Gross employment pay | £99,652.17 | £113,850.00 less employer NI |
+| Employer NI | £14,197.83 | (£99,652.17 − £5,000) × 15%, rounded to penny |
+| Taxable income after allowance | £87,082.17 | £99,652.17 − £12,570 |
+| Income Tax | £27,292.87 | £37,700 × 20% + £49,382.17 × 40%, rounded to penny |
+| Employee NI | £4,003.64 | £37,700 × 8% + £49,382.17 × 2%, rounded to penny |
+| Annual take-home | £68,355.66 | Gross less Income Tax and employee NI |
+
+**Result:** all published amounts reproduce to the penny using the published 2026/27 thresholds and rates. The existing automated fixture `tests/external-umbrella-benchmark.test.ts` also matches these published values.
+
+**Important qualification:** Pay Maths explicitly describes this as a whole-tax-year calculation using annual NI thresholds. It warns that actual pay-period payroll can differ slightly because each period uses its own thresholds and rounding. This benchmark therefore validates one annualised standard umbrella scenario; it does not validate the app's weekly/monthly PAYE table behavior, cumulative PAYE, pensions, student loans, or holiday-pay implementation.
+
+## 2. Independent employee NI arithmetic by pay frequency
+
+The following figures were recomputed from the 2026/27 category A rates (8% between the Primary Threshold and Upper Earnings Limit; 2% above the UEL) and the period thresholds recorded in the validation pack. They are arithmetic cross-checks, not outputs copied from an HMRC interactive calculator.
+
+| Frequency | Gross pay | Primary Threshold | UEL | Independent NI result |
+|---|---:|---:|---:|---:|
+| Weekly | £1,000.00 | £242.00 | £967.00 | £58.66 |
+| Fortnightly | £2,000.00 | £484.00 | £1,934.00 | £117.32 |
+| Four-weekly | £4,000.00 | £967.00 | £3,867.00 | £234.66 |
+| Monthly | £4,333.33 | £1,048.00 | £4,189.00 | £254.17 |
+
+Each result is calculated as 8% of earnings between the period PT and UEL, plus 2% of earnings above the UEL, rounded to the nearest penny. The four app outputs match these independently recomputed arithmetic values.
+
+A second monthly check at £3,000 gross gives employee NI of £156.16, matching the app's current fixture.
+
+## 3. Isolated monthly PAYE arithmetic — indicative only
+
+For a standard 1257L non-cumulative monthly case in England, the estimator prorates the £12,570 annual allowance over 12 periods:
+
+- Gross taxable pay: £3,000.00
+- Prorated allowance: £1,047.50
+- Indicative taxable pay: £1,952.50
+- Indicative tax at 20%: £390.50
+
+The app returns £390.50. This confirms its stated prorated-band arithmetic. It is **not** a direct HMRC payroll-table comparison: HMRC's payroll tables and rounding conventions can produce differences, and the live HMRC calculator session has not yet been captured.
+
+## 4. Existing statutory worked-example checks
+
+The current regression suite also includes HMRC-published worked examples for:
+- Plan 1 student loan: £565 weekly earnings gives a £4 deduction.
+- Postgraduate loan: £2,083 monthly earnings gives a £19 deduction.
+
+Those fixtures check the stated HMRC examples and rounding method. They do not validate every student-loan plan, notice, unusual pay period, or all commercial payroll implementations.
+
+## 5. Results and unresolved validation
+
+| Area | Current evidence | Status |
+|---|---|---|
+| Annual umbrella assignment waterfall | Pay Maths published 2026/27 result; independent arithmetic recomputation; app regression fixture | Matched for this one annual case |
+| Annual Income Tax | Published benchmark and independent band calculation | Matched for this one annual case |
+| Annual employee NI | Published benchmark and independent rate calculation | Matched for this one annual case |
+| Period employee NI | Four pay-frequency arithmetic checks using HMRC rates/thresholds | Arithmetic matched; no live HMRC output |
+| Monthly PAYE | Estimator's prorated-band arithmetic checked | Not independently matched to HMRC payroll tables |
+| Cumulative PAYE | Code review and internal regression only | External comparison outstanding |
+| Scotland PAYE | Internal regression only | External comparison outstanding |
+| Student loans | HMRC worked examples and internal frequency tests | Limited worked-example validation only |
+| Pension | Statutory qualifying-earnings arithmetic and internal tests | Scheme-specific and payroll comparison outstanding |
+| Holiday pay | Published statutory examples and code/guidance review | Practitioner sign-off outstanding |
+| End-to-end pay-period umbrella scenarios | No matching live HMRC/payroll-software output captured | Outstanding |
+
+## 6. Next lowest-friction checks
+
+1. Keep the published annual umbrella result as a narrow external benchmark.
+2. Use HMRC's published tax, NI and student-loan tables to expand the independent reference calculations, keeping each component separate.
+3. Retry the public HMRC calculators only where a working session is available; do not block the work on cookie/session failures.
+4. Seek one targeted payroll practitioner review only after the reference cases and discrepancy register are ready.
+
+No personal payslip is required for the checks recorded here. No production deployment or merge is authorized by this work.
+
+## Sources
+
+- HMRC, [Rates and thresholds for employers 2026 to 2027](https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027) — Income Tax rates, Personal Allowance, Class 1 NI thresholds and rates.
+- HMRC, [2026 to 2027 Student and Postgraduate Loan deduction tables](https://www.gov.uk/government/publications/sl3-student-loan-deduction-tables/2026-to-2027-student-and-postgraduate-loan-deduction-tables) — thresholds, calculation and rounding guidance.
+- Pay Maths, [Umbrella company calculator 2026/27](https://paymaths.co.uk/calculators/umbrella-company/) — published annualised umbrella scenario and explicit pay-period limitation.
