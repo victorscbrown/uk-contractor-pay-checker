@@ -462,6 +462,8 @@ test("Northern Ireland cannot use the Great Britain holiday-pay estimator", asyn
   await page.getByLabel(/Contract day rate/).fill("500");
   await page.getByLabel(/Umbrella margin per week/).fill("20");
   await page.locator(".holiday-section .switch-track").click();
+  await page.getByLabel("Current hourly rate").fill("25");
+  await page.getByLabel("Statutory annual cap for your working pattern (hours)").fill("224");
 
   await expect(page.getByText(/Northern Ireland has separate holiday entitlement and pay rules/i)).toBeVisible();
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
