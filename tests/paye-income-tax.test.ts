@@ -72,6 +72,37 @@ describe("pay-period PAYE Income Tax estimator", () => {
     expect(() => estimatePayeIncomeTax({ ...base, taxCode: "K100" })).toThrow(/K codes/);
   });
 
+  it("covers D0, D1 and 0T codes with their documented flat-rate or zero-allowance treatment", () => {
+    const base = {
+      currentPeriodGrossPay: poundsToPence(3_000),
+      frequency: "monthly" as const,
+      periodNumber: 1,
+      jurisdiction: "england" as const,
+      basis: "non-cumulative" as const
+    };
+    expect(estimatePayeIncomeTax({ ...base, taxCode: "D0" }).estimatedTaxThisPeriod)
+      .toBe(poundsToPence(1_200));
+    expect(estimatePayeIncomeTax({ ...base, taxCode: "D1" }).estimatedTaxThisPeriod)
+      .toBe(poundsToPence(1_350));
+    const zeroAllowance = estimatePayeIncomeTax({ ...base, taxCode: "0T" });
+    expect(zeroAllowance.periodAllowance).toBe(0);
+    expect(zeroAllowance.estimatedTaxThisPeriod).toBe(poundsToPence(600));
+  });
+
+  it("honours the Welsh C prefix and keeps BR flat-rate treatment", () => {
+    const base = {
+      currentPeriodGrossPay: poundsToPence(3_000),
+      frequency: "monthly" as const,
+      periodNumber: 1,
+      jurisdiction: "scotland" as const,
+      basis: "non-cumulative" as const
+    };
+    expect(estimatePayeIncomeTax({ ...base, taxCode: "C1257L" }).estimatedTaxThisPeriod)
+      .toBe(poundsToPence(390.20));
+    expect(estimatePayeIncomeTax({ ...base, taxCode: "CBR" }).estimatedTaxThisPeriod)
+      .toBe(poundsToPence(600));
+  });
+
   it("requires prior tax paid for cumulative periods after period 1", () => {
     expect(() => estimatePayeIncomeTax({
       currentPeriodGrossPay: poundsToPence(3_000), grossPayToDate: poundsToPence(6_000),
