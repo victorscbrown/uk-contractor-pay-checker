@@ -50,12 +50,32 @@ function numberFrom(value: string, label: string, min = 0, max = Number.POSITIVE
 }
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+  const controlId = useId();
+  const hintId = useId();
+
+  function attachControl(node: React.ReactNode): React.ReactNode {
+    return React.Children.map(node, child => {
+      if (!React.isValidElement(child)) return child;
+      if (child.type === "input" || child.type === "select" || child.type === "textarea") {
+        return React.cloneElement(child as React.ReactElement<Record<string, unknown>>, {
+          id: controlId,
+          ...(hint ? { "aria-describedby": hintId } : {})
+        });
+      }
+      return React.cloneElement(
+        child as React.ReactElement<{ children?: React.ReactNode }>,
+        undefined,
+        attachControl(child.props.children)
+      );
+    });
+  }
+
   return (
-    <label className="field">
-      <span className="field-label">{label}</span>
-      {children}
-      {hint ? <span className="field-hint">{hint}</span> : null}
-    </label>
+    <div className="field">
+      <label className="field-label" htmlFor={controlId}>{label}</label>
+      {attachControl(children)}
+      {hint ? <span className="field-hint" id={hintId}>{hint}</span> : null}
+    </div>
   );
 }
 
