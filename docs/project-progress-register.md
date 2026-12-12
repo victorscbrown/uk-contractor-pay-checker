@@ -64,3 +64,8 @@ The launch score is deliberately lower than the implementation score because ind
 ## Update discipline
 
 Update this register after each material task. Every score change must name the completed acceptance criterion and its evidence. If no task is completed, the score stays unchanged; do not inflate it because time has passed or because work has merely been attempted.
+
+
+## Additional regression coverage — 12 December 2026
+
+Commit [a58c5e1](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/a58c5e155a0a065f736761e8f936b9f1e8fd5e47) adds three focused input-boundary tests to `tests/holiday-pay-average.test.ts`: rejection of negative/non-finite hours, rejection of fractional/unsafe-integer remuneration pence, and rejection of missing eligibility classification. These tests exercise existing validation branches; no calculation behaviour was changed. The GitHub Actions run lookup immediately after the commit returned no push or pull-request runs, so CI status is **pending/unconfirmed** and must not be described as passed. Launch-readiness score remains 60/100.
