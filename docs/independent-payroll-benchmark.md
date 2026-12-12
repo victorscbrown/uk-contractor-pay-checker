@@ -61,7 +61,7 @@ The comparator shows £1,952.00 of earnings charged at 8%, giving £156.16. The 
 
 The same page explains that its employee NI calculator offers weekly or monthly periods. It does not provide the required fortnightly and four-weekly cases in its published examples. Those are covered here by independent arithmetic fixtures using the corresponding HMRC period thresholds. HMRC's own calculator supports weekly, fortnightly, four-weekly and monthly frequencies, but its live session still redirects to a cookie-blocked page in this environment.
 
-## 3. Isolated monthly PAYE arithmetic — indicative only
+## 4. Isolated monthly PAYE arithmetic — indicative only
 
 For a standard 1257L non-cumulative monthly case in England, the estimator prorates the £12,570 annual allowance over 12 periods:
 
@@ -72,7 +72,7 @@ For a standard 1257L non-cumulative monthly case in England, the estimator prora
 
 The app returns £390.50. This confirms its stated prorated-band arithmetic. It is **not** a direct HMRC payroll-table comparison: HMRC's payroll tables and rounding conventions can produce differences, and the live HMRC calculator session has not yet been captured.
 
-## 4. Existing statutory worked-example checks
+## 5. Existing statutory worked-example checks
 
 The current regression suite also includes HMRC-published worked examples for:
 - Plan 1 student loan: £565 weekly earnings gives a £4 deduction.
@@ -80,7 +80,7 @@ The current regression suite also includes HMRC-published worked examples for:
 
 Those fixtures check the stated HMRC examples and rounding method. They do not validate every student-loan plan, notice, unusual pay period, or all commercial payroll implementations.
 
-## 5. Expanded student-loan plan arithmetic checks
+## 6. Expanded student-loan plan arithmetic checks
 
 HMRC's 2026/27 deduction tables specify the pay-period thresholds, 9% undergraduate rate, 6% postgraduate rate, whole-pound downward rounding, and the weekly-average/multiplier method for fortnightly and four-weekly payroll. The existing tests already reproduce HMRC's explicit Plan 1 weekly (£565 earnings → £4) and postgraduate monthly (£2,083 → £19) worked examples.
 
@@ -97,7 +97,7 @@ Additional deterministic cases have now been added for Plans 2, 4 and 5:
 
 These results are arithmetic reproductions of HMRC's stated thresholds, percentages and rounding rules; they are not copied from a live payroll engine. The tests now exercise every undergraduate plan's weekly and monthly deduction path, alongside the existing multi-week rounding tests. HMRC confirms that loanable earnings use the same gross pay basis as employer secondary Class 1 NI, and that multi-week periods use an average weekly amount, multiply the rounded weekly deduction by the number of weeks, and record the total in payroll. <https://www.gov.uk/government/publications/sl3-student-loan-deduction-tables/2026-to-2027-student-and-postgraduate-loan-deduction-tables>
 
-## 6. Pension qualifying-earnings and contribution checks
+## 7. Pension qualifying-earnings and contribution checks
 
 **Statutory source:** The Pensions Regulator's 2026/27 earnings thresholds and minimum contribution guidance, cross-checked against NEST's published qualifying-earnings calculation guidance.
 
@@ -125,7 +125,7 @@ A direct published worked-example comparison is also available from the Low Inco
 
 Sources: Low Incomes Tax Reform Group, [Pensions auto enrolment: information for employers](https://www.litrg.org.uk/employers/pay-and-deductions/pensions-auto-enrolment-information-employers); The Pensions Regulator, [Earnings thresholds](https://www.thepensionsregulator.gov.uk/employers/new-employers/im-an-employer-who-doesnt-have-to-provide-a-pension-now/declare-your-compliance/ongoing-duties-for-employers/earnings-thresholds) and [Making contributions to your pension scheme](https://www.thepensionsregulator.gov.uk/en/employers/new-employers/im-an-employer-who-has-to-provide-a-pension/choose-a-pension-scheme/understanding-your-costs/making-contributions-to-your-pension-scheme); NEST, [Qualifying earnings calculation](https://www.nestpensions.org.uk/schemeweb/helpcentre/contributions/calculating-contributions/calculate-contributions-using-qualifying-earnings.html).
 
-## 7. Cumulative PAYE reference cases
+## 8. Cumulative PAYE reference cases
 
 Three cumulative cases have been added to the regression suite to exercise period-to-date allowance, progressive banding and tax already deducted:
 
@@ -137,11 +137,11 @@ Three cumulative cases have been added to the regression suite to exercise perio
 
 These are independent recomputations of the estimator's stated prorated-band method and now have regression coverage. They do not constitute live HMRC calculator or payroll-software output comparisons.
 
-**Observed HMRC manual-table rounding difference:** for the Scottish monthly period-six case, HMRC's 2026/27 manual Tables B-D produce cumulative tax of £2,355.53 using the published table thresholds and rounded tax figures. The estimator produces £2,355.54, a one-penny difference. HMRC states that Tables B-D are for the very small number of employers exempt from online RTI filing; employers operating PAYE in real time should use payroll software. The difference is recorded rather than treated as a confirmed defect or silently changed. A live HMRC calculator or payroll-engine comparison remains outstanding.
+**Observed HMRC manual-table rounding difference:** for the Scottish monthly period-six case, HMRC's 2026/27 manual Tables B-D produce cumulative tax of £2,355.53 using the published table thresholds and rounded tax figures. The HMRC table calculation is £1,675.76 base tax (Scottish Table C2, month 6) plus 21% of the £3,237 excess over £8,478 (£679.77), totalling £2,355.53. The estimator produces £2,355.54 because it rounds the individual progressive-band slices to pence before summing, a one-penny difference. HMRC states that Tables B-D are for the very small number of employers exempt from online RTI filing; employers operating PAYE in real time should use payroll software. The difference is recorded rather than treated as a confirmed defect or silently changed. A live HMRC calculator or payroll-engine comparison remains outstanding.
 
 Sources: HMRC, [2026 to 2027 Employer further guide to PAYE and National Insurance](https://www.gov.uk/government/publications/cwg2-further-guide-to-paye-and-national-insurance-contributions/2026-to-2027-employer-further-guide-to-paye-and-national-insurance-contributions); HMRC, [2026/27 Taxable Pay Tables B-D](https://assets.publishing.service.gov.uk/media/69a05a803e672177d0bc773f/Tax_Tables_B-D_2026_to_2027.pdf).
 
-## 8. Results and unresolved validation
+## 9. Results and unresolved validation
 
 | Area | Current evidence | Status |
 |---|---|---|
@@ -157,7 +157,7 @@ Sources: HMRC, [2026 to 2027 Employer further guide to PAYE and National Insuran
 | Holiday pay | Published statutory examples and code/guidance review | Practitioner sign-off outstanding |
 | End-to-end pay-period umbrella scenarios | No matching live HMRC/payroll-software output captured | Outstanding |
 
-## 9. Next lowest-friction checks
+## 10. Next lowest-friction checks
 
 1. Keep the published annual umbrella result as a narrow external benchmark.
 2. Use HMRC's published tax, NI and student-loan tables to expand the independent reference calculations, keeping each component separate.
