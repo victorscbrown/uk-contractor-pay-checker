@@ -454,3 +454,17 @@ test("mobile calculator remains usable with 200 percent text-size enlargement", 
   expect(result.buttonScrollHeight, JSON.stringify(result)).toBeLessThanOrEqual(result.buttonHeight + 1);
   await expect(page.getByRole("button", { name: /Calculate my take-home/ })).toBeVisible();
 });
+
+
+test("Northern Ireland cannot use the Great Britain holiday-pay estimator", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Tax jurisdiction").selectOption("northern-ireland");
+  await page.getByLabel(/Contract day rate/).fill("500");
+  await page.getByLabel(/Umbrella margin per week/).fill("20");
+  await page.locator(".holiday-section .switch-track").click();
+
+  await expect(page.getByText(/Northern Ireland has separate holiday entitlement and pay rules/i)).toBeVisible();
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  await expect(page.getByRole("alert")).toContainText(/not available for Northern Ireland/i);
+  await expect(page.getByText("Estimated take-home per month", { exact: true })).toHaveCount(0);
+});
