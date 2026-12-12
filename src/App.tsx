@@ -113,6 +113,9 @@ function App() {
     event.preventDefault();
     setError(null);
     try {
+      if (holidayEnabled && jurisdiction === "northern-ireland") {
+        throw new RangeError("Holiday-pay estimates are not available for Northern Ireland. The current estimator covers England, Scotland and Wales only; turn off holiday-pay treatment to calculate take-home without a holiday-pay estimate.");
+      }
       const rate = numberFrom(dayRate, "Day rate", 0.01);
       const days = numberFrom(daysPerWeek, "Days worked per week", 0.1, 7);
       const weeklyMargin = numberFrom(umbrellaMarginPerWeek, "Umbrella margin per week");
@@ -419,6 +422,12 @@ function App() {
                   <div><strong>Include statutory holiday-pay treatment</strong><span>For eligible irregular-hours and part-year workers only.</span></div>
                   <label className="switch"><input type="checkbox" aria-label="Include statutory holiday-pay treatment" checked={holidayEnabled} onChange={e => setHolidayEnabled(e.target.checked)} /><span className="switch-track" /></label>
                 </div>
+                {holidayEnabled && jurisdiction === "northern-ireland" ? (
+                  <div className="calculation-note">
+                    <span className="note-symbol">!</span>
+                    <span>The holiday-pay estimator currently covers England, Scotland and Wales only. Northern Ireland has separate holiday entitlement and pay rules, so this 12.07% accrual, 52-week reference period and rolled-up holiday-pay treatment must not be used for Northern Ireland.</span>
+                  </div>
+                ) : null}
                 {holidayEnabled ? (
                   <>
                     <div className="field-grid compact-grid">
