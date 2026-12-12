@@ -1,6 +1,13 @@
 import axe from "axe-core";
 import { expect, test } from "@playwright/test";
 
+test("field helper text is exposed as a description, not part of the accessible name", async ({ page }) => {
+  await page.goto("/");
+  const dayRate = page.getByRole("spinbutton", { name: "Contract day rate" });
+  await expect(dayRate).toHaveAccessibleName("Contract day rate");
+  await expect(dayRate).toHaveAccessibleDescription("Before VAT. Enter the rate paid to the umbrella, not your take-home rate.");
+});
+
 test("calculator renders and produces an umbrella PAYE estimate", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle(/UK Contractor Pay Checker/);
