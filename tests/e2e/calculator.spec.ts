@@ -223,6 +223,69 @@ test("keyboard focus indicators remain visibly high contrast on fields and custo
 });
 
 
+test("secondary text and essential control boundaries meet contrast thresholds", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("details.optional-deductions").evaluate(element => { (element as HTMLDetailsElement).open = true; });
+  await page.locator("details.advanced-options").evaluate(element => { (element as HTMLDetailsElement).open = true; });
+  await page.getByLabel("Include an employee pension contribution").check();
+  await page.getByLabel(/Contract day rate/).fill("500");
+  await page.getByLabel(/Umbrella margin per week/).fill("20");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  await expect(page.locator(".pension-note")).toBeVisible();
+
+  const measurements = await page.evaluate(() => {
+    const rgb = (value: string) => {
+      const parts = value.match(/[\\d.]+/g);
+      return parts ? parts.slice(0, 3).map(Number) : null;
+    };
+    const luminance = (value: string) => {
+      const channels = rgb(value);
+      if (!channels) throw new Error(`Cannot parse computed colour: ${value}`);
+      const linear = channels.map(channel => {
+        const scaled = channel / 255;
+        return scaled <= 0.04045 ? scaled / 12.92 : ((scaled + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+    };
+    const contrast = (foreground: string, background = "rgb(255, 255, 255)") => {
+      const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+      return (values[0] + 0.05) / (values[1] + 0.05);
+    };
+    const textSelectors = [
+      ".field-hint",
+      ".hero-aside p",
+      ".pension-note span",
+      ".input-with-prefix > span",
+      ".input-with-suffix > span"
+    ];
+    const text = textSelectors.flatMap(selector =>
+      [...document.querySelectorAll(selector)].map(element => {
+        const color = getComputedStyle(element).color;
+        return { selector, color, ratio: contrast(color) };
+      })
+    );
+    const input = document.querySelector(".field input");
+    const track = document.querySelector(".switch-track");
+    const inputBorder = getComputedStyle(input!).borderTopColor;
+    const switchTrack = getComputedStyle(track!).backgroundColor;
+    return {
+      text,
+      inputBorder,
+      inputBorderRatio: contrast(inputBorder),
+      switchTrack,
+      switchTrackRatio: contrast(switchTrack)
+    };
+  });
+
+  expect(measurements.text.length).toBeGreaterThan(0);
+  for (const item of measurements.text) {
+    expect(item.ratio, `${item.selector} ${item.color}`).toBeGreaterThanOrEqual(4.5);
+  }
+  expect(measurements.inputBorderRatio).toBeGreaterThanOrEqual(3);
+  expect(measurements.switchTrackRatio).toBeGreaterThanOrEqual(3);
+});
+
+
 test("calculator has no automated WCAG 2.2 A/AA violations in its initial and result states", async ({ page }) => {
   await page.goto("/");
   await page.addScriptTag({ content: axe.source });
