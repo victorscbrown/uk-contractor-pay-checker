@@ -4,16 +4,16 @@
 
 This is a source-and-test review of the current `holiday-pay-review` branch. It records what the existing automated suite actually exercises, the expected outputs asserted by those tests, and the remaining independent-validation gaps.
 
-**Latest revision checked:** `01257bdf53903832db481102869a55ccee5901b6` (`01257bd`).
+**Latest code revision checked:** `e86319329705ce64d2e47250bb29786d4144df13` (`e863193`), which adds the combined monthly payroll regression fixture. The following documentation update records that fixture and the CI result.
 
-**CI:** both the push workflow (run [49011358101](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49011358101)) and pull-request workflow (run [49011361445](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49011361445)) completed successfully. The push job confirms:
-- 115 unit tests passed across 15 test files.
+**CI:** both the push workflow (run [49018238135](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49018238135)) and pull-request workflow (run [49018242175](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49018242175)) completed successfully against `e863193`. The push job confirms:
+- 116 unit tests passed across 15 test files.
 - Dependency audit reported 0 vulnerabilities.
 - TypeScript check and production build passed.
 - Playwright: 33 browser tests passed, 5 skipped in the desktop project. The corresponding mobile-project tests passed, including mobile layout, focus movement, touch-target sizing, 320px reflow and enlarged-text checks.
 - Automated axe-core WCAG 2.2 A/AA checks passed in initial and result states.
 
-The PR remains open, draft and unmerged. No production deployment or merge was performed. Cloudflare confirmed preview deployment for this exact revision: [commit preview](https://99ad7377.uk-contractor-pay-checker.pages.dev) and [branch preview](https://holiday-pay-review.uk-contractor-pay-checker.pages.dev).
+The PR remains open, draft and unmerged. No production deployment or merge was performed. The existing branch preview remains the review environment; do not treat it as production.
 
 ## 1. Assignment-to-gross reconciliation
 
@@ -43,7 +43,37 @@ The existing end-to-end fixture uses a £3,000 monthly gross employment-pay resu
 
 The pension tests also assert gross employee contribution £124 and basic-rate relief £24.80 in the relief-at-source case. The net-pay case reduces PAYE taxable gross to £2,876.00. A separate cumulative net-pay fixture checks year-to-date pension contributions and period-two PAYE.
 
-**Important:** these rows are separate controlled scenarios, not one scenario with every optional deduction switched on. The code composes all supported components, but the current test suite does not yet provide a single all-options-on fixture covering pension plus student loan plus cumulative PAYE plus employer-side costs together.
+### Combined monthly payroll regression — added in `e863193`
+
+A single end-to-end test now exercises the assignment-cost and employee-payroll sides together. It uses a £3,000 gross monthly employment-pay target, £100 umbrella margin, £417 employer NI threshold, 15% employer NI, 0.5% levy allocation and 3% employer pension allocation. The independently derived assignment funding is:
+
+| Assignment component | Expected |
+|---|---:|
+| Gross employment pay | £3,000.00 |
+| Employer NI: (£3,000 − £417) × 15% | £387.45 |
+| Levy allocation: £3,000 × 0.5% | £15.00 |
+| Employer pension allocation: £3,000 × 3% | £90.00 |
+| Umbrella margin | £100.00 |
+| **Required assignment income** | **£3,592.45** |
+| Unallocated balance | £0.00 |
+
+Employee-side outputs are independently derived from the published 2026/27 period thresholds and rates:
+
+| Employee payroll item | Relief at source | Net pay |
+|---|---:|---:|
+| PAYE taxable gross | £3,000.00 | £2,876.00 |
+| PAYE | £390.20 | £365.40 |
+| Category A employee NI | £156.16 | £156.16 |
+| Employee pension payroll deduction | £99.20 | £124.00 |
+| Basic-rate pension relief shown separately | £24.80 | £0.00 |
+| Plan 2 deduction | £49.00 | £49.00 |
+| Postgraduate loan deduction | £75.00 | £75.00 |
+| **Total employee deductions** | **£769.56** | **£769.56** |
+| **Net take-home pay** | **£2,230.44** | **£2,230.44** |
+
+The test asserts that employer costs remain outside employee deductions, the assignment reconciles to zero balance, the Plan 2 and postgraduate deductions are both included, and the relief-at-source and net-pay methods produce the same net result for this basic-rate case. The expected values are calculated from the stated thresholds, percentage rates and rounding rules; they are not copied from the function output.
+
+This is an internal arithmetic regression, not an external payroll-engine comparison or practitioner sign-off. It uses non-cumulative PAYE and does not combine cumulative period-six PAYE with the loan/pension scenario.
 
 ## 3. Pay-frequency coverage
 
@@ -77,18 +107,18 @@ This is a plausible weighted-average implementation, but the correct treatment o
 
 The module also relies on the caller to determine week eligibility and which pay components count as normal remuneration. It is not a leave-year ledger and does not fully model protected absence, carry-over, contractual enhancements or termination rules.
 
-## 5. Remaining combined scenarios to add or independently run
+## 5. Remaining scenarios to add or independently run
 
 | Priority | Scenario | Why it matters | Current status |
 |---|---|---|---|
-| High | One monthly assignment with employer NI, margin, employer pension, employee net-pay pension, Plan 2 and postgraduate loan together | Checks all deductions and assignment costs interact without double counting | Individual component and pipeline tests exist; single combined fixture outstanding |
-| High | Same gross with relief-at-source versus net-pay pension, with a student loan | Confirms PAYE treatment differs while NI/loan basis remains gross NI-able earnings | Separate pension and loan tests exist; combined comparison outstanding |
+| High | One monthly assignment with employer NI, margin, employer pension, employee pension, Plan 2 and postgraduate loan together | Checks all deductions and assignment costs interact without double counting | Combined RAS and net-pay fixture added in `e863193`; automated CI passed |
+| High | Same gross with relief-at-source versus net-pay pension, with Plan 2 and postgraduate loans | Confirms PAYE treatment differs while NI/loan basis remains gross NI-able earnings | Combined comparison now automated; external payroll comparator remains outstanding |
 | High | Cumulative period 6 with net-pay pension and student loan | Confirms year-to-date taxable gross, pension contributions and current-period loan deduction are handled on the correct bases | Cumulative pension fixture exists; combined external payroll comparator outstanding |
 | High | Holiday paid in a period with assignment employer NI, PAYE and employee NI | Confirms holiday pay is included once in gross and flows through all applicable deductions | Rolled-up integration and payroll pipeline coverage exist; an exact externally benchmarked holiday-paid payslip remains outstanding |
 | Medium | Employer NI thresholds and employer pension/levy allocations at boundary values | Tests zero/low gross, threshold crossing and penny rounding | Component tests exist; real umbrella policy and annual levy allocation still need external evidence |
 | Medium | Scottish PAYE with pension and loans | Confirms jurisdiction-specific PAYE while NI/loan rules remain UK-wide | Scottish PAYE table cases exist; combined independent comparator outstanding |
 
-The next code-level validation should add the first combined fixture only after its expected values are independently calculated from the component rules and then reviewed against a second implementation. Do not manufacture expected results by copying the function output under test.
+The next code-level validation should focus on cumulative period-six PAYE with net-pay pension and student-loan deductions, followed by an independent payroll comparator. Do not manufacture expected results by copying the function output under test.
 
 ## 6. Independent validation still outstanding
 
@@ -100,6 +130,6 @@ The next code-level validation should add the first combined fixture only after 
 
 ## Conclusion
 
-The current branch has a green CI run and a meaningful set of automated unit, end-to-end, frequency, annual benchmark and mobile/accessibility checks. The strongest external evidence is still limited to published third-party examples and official HMRC manual-table/source checks; direct HMRC interactive and recognised payroll-software comparisons remain outstanding.
+The current branch has green push and pull-request CI runs against `e863193`: 116 unit tests across 15 files, zero reported dependency vulnerabilities, successful TypeScript checks and production build, and 33 Playwright browser tests passed with 5 desktop-project skips. The new combined monthly payroll regression is included in those 116 unit tests. The mobile browser project passed its layout, focus, touch-target, 320px reflow and enlarged-text checks. The strongest external evidence is still limited to published third-party examples and official HMRC manual-table/source checks; direct HMRC interactive and recognised payroll-software comparisons remain outstanding.
 
 This is an **internal validation milestone**, not payroll certification or release approval. Keep the PR draft and unmerged until the remaining high-priority scenarios and independent comparisons are resolved.
