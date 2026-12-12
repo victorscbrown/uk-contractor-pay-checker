@@ -345,3 +345,41 @@ test("mobile numeric and holiday-history fields provide appropriate keyboard hin
   await expect(referenceHistory).toHaveAttribute("autocorrect", "off");
   await expect(referenceHistory).toHaveJSProperty("spellcheck", false);
 });
+
+
+test("layout remains readable at the 640px CSS viewport equivalent of 200% desktop zoom", async ({ page }) => {
+  // A 1280px desktop viewport at 200% browser zoom exposes roughly 640 CSS pixels.
+  // Playwright cannot change the browser's native zoom setting, so test the
+  // resulting CSS viewport width directly rather than claiming native zoom coverage.
+  await page.setViewportSize({ width: 640, height: 900 });
+  await page.goto("/");
+
+  const layout = await page.evaluate(() => {
+    const viewport = document.documentElement.clientWidth;
+    const pageWidth = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
+    const controls = Array.from(document.querySelectorAll<HTMLElement>(
+      ".field input, .field select, .field textarea, .calculate-button"
+    ));
+    const clippedControls = controls.map((element) => {
+      const rect = element.getBoundingClientRect();
+      return {
+        control: element.getAttribute("aria-label") || element.getAttribute("name") || element.className,
+        left: rect.left,
+        right: rect.right
+      };
+    }).filter((rect) => rect.left < 0 || rect.right > viewport + 1);
+    const labels = Array.from(document.querySelectorAll<HTMLElement>(".field-label"));
+    const unreadableLabels = labels.filter((label) => {
+      const rect = label.getBoundingClientRect();
+      const style = getComputedStyle(label);
+      return rect.width === 0 || rect.height === 0 || style.visibility === "hidden";
+    }).length;
+    return { viewport, pageWidth, clippedControls, unreadableLabels };
+  });
+
+  expect(layout.pageWidth, JSON.stringify(layout)).toBeLessThanOrEqual(layout.viewport);
+  expect(layout.clippedControls, JSON.stringify(layout)).toEqual([]);
+  expect(layout.unreadableLabels).toBe(0);
+  await expect(page.getByRole("heading", { name: "Build your estimate" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Calculate my take-home/ })).toBeVisible();
+});
