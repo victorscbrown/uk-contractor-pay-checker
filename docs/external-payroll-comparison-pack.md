@@ -52,6 +52,19 @@ Capture from each comparator:
 
 Capture the app result against the same inputs. Record each component separately; do not compare only net pay because offsetting errors can conceal component-level mismatches.
 
+## Published external pay-frequency comparison — £30,000 annual pay
+
+**Comparator:** AfterTaxSalary, *Fortnightly and Four-Weekly Pay After Tax (2026/27)*, published 1 December 2026. The page publishes one annual salary across weekly, fortnightly, four-weekly and monthly frequencies. Using its rounded gross-per-payday examples, the app reproduces the PAYE and category A employee NI components:
+
+| Frequency | Gross per payday | Published PAYE | App PAYE | Published employee NI | App employee NI |
+|---|---:|---:|---:|---:|---:|
+| Weekly | £576.92 | £67.00 | £67.00 | £26.79 | £26.79 |
+| Fortnightly | £1,153.85 | £134.00 | £134.00 | £53.59 | £53.59 |
+| Four-weekly | £2,307.69 | £268.00 | £268.00 | £107.18 | £107.18 |
+| Monthly | £2,500.00 | £290.20 | £290.20 | £116.16 | £116.16 |
+
+The four-weekly NI result uses the exact-percentage thresholds of £968 PT and £3,868 UEL (four times the weekly thresholds). The page is a third-party worked example, not HMRC certification. It provides useful frequency coverage but does not validate Scottish rates, cumulative year-to-date calculations, umbrella costs or pensions. Source: [AfterTaxSalary 2026/27 fortnightly and four-weekly guide](https://aftertaxsalary.co.uk/fortnightly-pay-calculator), checked 12 December 2026.
+
 ## Scenario B — same gross in every frequency (existing regression fixture)
 
 **Purpose:** preserve a deterministic codebase regression, not an annual-equivalent salary comparison.
