@@ -97,7 +97,51 @@ Additional deterministic cases have now been added for Plans 2, 4 and 5:
 
 These results are arithmetic reproductions of HMRC's stated thresholds, percentages and rounding rules; they are not copied from a live payroll engine. The tests now exercise every undergraduate plan's weekly and monthly deduction path, alongside the existing multi-week rounding tests. HMRC confirms that loanable earnings use the same gross pay basis as employer secondary Class 1 NI, and that multi-week periods use an average weekly amount, multiply the rounded weekly deduction by the number of weeks, and record the total in payroll. <https://www.gov.uk/government/publications/sl3-student-loan-deduction-tables/2026-to-2027-student-and-postgraduate-loan-deduction-tables>
 
-## 5. Results and unresolved validation
+## 6. Pension qualifying-earnings and contribution checks
+
+**Statutory source:** The Pensions Regulator's 2026/27 earnings thresholds and minimum contribution guidance, cross-checked against NEST's published qualifying-earnings calculation guidance.
+
+The 2026/27 lower and upper qualifying-earnings limits are:
+
+| Pay frequency | Lower limit | Upper limit |
+|---|---:|---:|
+| Weekly | £120 | £967 |
+| Fortnightly | £240 | £1,934 |
+| Four-weekly | £480 | £3,867 |
+| Monthly | £520 | £4,189 |
+
+The minimum qualifying-earnings contribution is 8% in total, including at least 3% from the employer. The standard employee share is 5%. NEST confirms that the calculation uses the portion of each pay period's earnings between the lower and upper limits.
+
+The new regression cases independently reproduce the following 5% employee / 3% employer examples, with relief at source:
+
+| Frequency | Gross pay | Qualifying earnings | Employee gross | Employee payroll deduction | Basic-rate relief | Employer |
+|---|---:|---:|---:|---:|---:|---:|
+| Weekly | £200 | £80 | £4.00 | £3.20 | £0.80 | £2.40 |
+| Fortnightly | £500 | £260 | £13.00 | £10.40 | £2.60 | £7.80 |
+| Four-weekly | £1,000 | £520 | £26.00 | £20.80 | £5.20 | £15.60 |
+| Monthly | £3,000 | £2,480 | £124.00 | £99.20 | £24.80 | £74.40 |
+
+**Result:** the estimator's qualifying-earnings limits and arithmetic match the published statutory band method for all four supported pay frequencies. The added tests are independent arithmetic fixtures using the published thresholds and rates. They are not output comparisons against a live NEST or other pension-provider payroll engine. Provider-specific pensionable pay definitions, rounding, enrolment eligibility, salary sacrifice and scheme rules remain outside this estimator's scope.
+
+Sources: The Pensions Regulator, [Earnings thresholds](https://www.thepensionsregulator.gov.uk/employers/new-employers/im-an-employer-who-doesnt-have-to-provide-a-pension-now/declare-your-compliance/ongoing-duties-for-employers/earnings-thresholds) and [Making contributions to your pension scheme](https://www.thepensionsregulator.gov.uk/en/employers/new-employers/im-an-employer-who-has-to-provide-a-pension/choose-a-pension-scheme/understanding-your-costs/making-contributions-to-your-pension-scheme); NEST, [Qualifying earnings calculation](https://www.nestpensions.org.uk/schemeweb/helpcentre/contributions/calculating-contributions/calculate-contributions-using-qualifying-earnings.html).
+
+## 7. Cumulative PAYE reference cases
+
+Three cumulative cases have been added to the regression suite to exercise period-to-date allowance, progressive banding and tax already deducted:
+
+| Jurisdiction / frequency | Period | Gross pay to date | Tax due to date in estimator | Tax already paid | Current-period deduction |
+|---|---:|---:|---:|---:|---:|
+| England, monthly | 3 | £9,000 | £1,171.50 | £781.00 | £390.50 |
+| England, weekly | 13 | £13,000 | £2,058.00 | £1,899.69 | £158.31 |
+| Scotland, monthly | 6 | £18,000 | £2,355.54 | £1,962.95 | £392.59 |
+
+These are independent recomputations of the estimator's stated prorated-band method and now have regression coverage. They do not constitute live HMRC calculator or payroll-software output comparisons.
+
+**Observed HMRC manual-table rounding difference:** for the Scottish monthly period-six case, HMRC's 2026/27 manual Tables B-D produce cumulative tax of £2,355.53 using the published table thresholds and rounded tax figures. The estimator produces £2,355.54, a one-penny difference. HMRC states that Tables B-D are for the very small number of employers exempt from online RTI filing; employers operating PAYE in real time should use payroll software. The difference is recorded rather than treated as a confirmed defect or silently changed. A live HMRC calculator or payroll-engine comparison remains outstanding.
+
+Sources: HMRC, [2026 to 2027 Employer further guide to PAYE and National Insurance](https://www.gov.uk/government/publications/cwg2-further-guide-to-paye-and-national-insurance-contributions/2026-to-2027-employer-further-guide-to-paye-and-national-insurance-contributions); HMRC, [2026/27 Taxable Pay Tables B-D](https://assets.publishing.service.gov.uk/media/69a05a803e672177d0bc773f/Tax_Tables_B-D_2026_to_2027.pdf).
+
+## 8. Results and unresolved validation
 
 | Area | Current evidence | Status |
 |---|---|---|
