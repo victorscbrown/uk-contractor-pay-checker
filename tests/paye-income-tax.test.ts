@@ -142,7 +142,7 @@ describe("pay-period PAYE Income Tax estimator", () => {
       taxPaidToDate: poundsToPence(1_962.95),
       frequency: "monthly",
       periodNumber: 6,
-      jurisdiction: "england",
+      jurisdiction: "scotland",
       taxCode: "S1257L",
       basis: "cumulative"
     });
