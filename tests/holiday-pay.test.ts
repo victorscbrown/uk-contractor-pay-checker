@@ -109,6 +109,14 @@ describe("2026/27 holiday pay estimator", () => {
     expect(() => estimateHolidayPay({ ...base, statutoryCapHours: 100 })).toThrow(/Opening total accrued holiday hours are required/);
   });
 
+  it("rejects an available opening balance greater than total accrued entitlement without a cap", () => {
+    expect(() => estimateHolidayPay({
+      ...base,
+      openingAccruedHolidayHours: 12,
+      openingAccruedTotalHolidayHours: 10
+    })).toThrow(/Opening available holiday hours cannot exceed opening total accrued holiday hours/);
+  });
+
   it("does not accrue beyond the cap under rolled-up holiday pay", () => {
     const result = estimateHolidayPay({
       ...base,
