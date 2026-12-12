@@ -150,3 +150,8 @@ Commit [a58c5e1](https://github.com/victorscbrown/uk-contractor-pay-checker/comm
 ## Next workstream
 
 Proceed with exact-current-preview runtime verification using synthetic data, then continue the manual accessibility checklist. Production hostname checks cannot be completed until a production hostname/deployment is explicitly authorised. Do not use Cloudflare Pages management API, do not contact reviewers, and do not merge or deploy to production without explicit approval.
+
+
+## Latest preview runtime verification — 12 December 2026
+
+The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.dev returned HTTP 200 through Cloudflare Browser Rendering. The response delivered the committed CSP, nosniff, strict referrer policy, frame denial, restrictive permissions policy, COOP and preview noindex header. No HSTS was observed; this remains deferred until production hostname/subdomain checks. The accessibility tree exposed the main landmark, headings, form controls, optional disclosure, holiday checkbox and calculate action. Helper text is included in some accessible names and remains a manual screen-reader review item. This is DOM/accessibility-tree/header evidence only: live request payload capture, real-profile storage, Cloudflare edge logs and production checks remain open. Readiness remains 60/100.
