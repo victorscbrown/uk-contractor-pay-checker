@@ -213,8 +213,8 @@ test("keyboard focus indicators remain visibly high contrast on fields and custo
   await page.keyboard.press("Shift+Tab");
   await expect(holidayToggle).toBeFocused();
   const switchFocus = await holidayToggle.evaluate(element => {
-    const track = element.nextElementSibling as HTMLElement;
-    const style = getComputedStyle(track);
+    const control = element.closest(".switch") as HTMLElement;
+    const style = getComputedStyle(control);
     return { outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth, outlineColor: style.outlineColor };
   });
   expect(switchFocus.outlineStyle).toBe("solid");
