@@ -229,7 +229,7 @@ describe("umbrella take-home pipeline", () => {
     // prior PAYE = 20% × £9,138 = £1,827.60; current period tax = £365.60.
     const result = calculateUmbrellaTakeHome({
       assignment: {
-        assignmentIncome: poundsToPence(3_387.45),
+        assignmentIncome: poundsToPence(3_592.45),
         umbrellaMargin: poundsToPence(100),
         employerNiThreshold: poundsToPence(417),
         employerNiRate: 15
@@ -247,17 +247,17 @@ describe("umbrella take-home pipeline", () => {
       }
     });
 
-    expect(result.grossEmploymentPay).toBe(poundsToPence(2_900));
-    expect(result.taxableGrossForPaye).toBe(poundsToPence(2_776));
+    expect(result.grossEmploymentPay).toBe(poundsToPence(3_000));
+    expect(result.taxableGrossForPaye).toBe(poundsToPence(2_876));
     expect(result.paye.cumulativeTaxLiability).toBe(poundsToPence(2_193.20));
     expect(result.paye.estimatedTaxThisPeriod).toBe(poundsToPence(365.60));
-    expect(result.employeeNi.employeeNi).toBe(poundsToPence(148.16));
+    expect(result.employeeNi.employeeNi).toBe(poundsToPence(156.16));
     expect(result.employeePensionPayrollDeduction).toBe(poundsToPence(124));
     expect(result.studentLoans.studentLoan?.deduction).toBe(poundsToPence(49));
-    expect(result.studentLoans.postgraduateLoan?.deduction).toBe(poundsToPence(69));
-    expect(result.studentLoans.totalDeduction).toBe(poundsToPence(118));
-    expect(result.totalEmployeeDeductions).toBe(poundsToPence(755.76));
-    expect(result.netTakeHomePay).toBe(poundsToPence(2_144.24));
+    expect(result.studentLoans.postgraduateLoan?.deduction).toBe(poundsToPence(75));
+    expect(result.studentLoans.totalDeduction).toBe(poundsToPence(124));
+    expect(result.totalEmployeeDeductions).toBe(poundsToPence(769.76));
+    expect(result.netTakeHomePay).toBe(poundsToPence(2_230.24));
   });
 
   it("rejects missing cumulative gross pay", () => {
