@@ -149,7 +149,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 48px 28px 64px; }
   .topbar { min-height: 64px; height: auto; padding: 8px 17px; gap: 8px; }
   .brand { flex: 1 1 0; min-width: 0; }
   .brand-name { min-width: 0; font-size: 12px; }
-  .tax-year-pill { flex: 0 1 auto; max-width: 40%; min-width: 0; padding: 7px 9px; font-size: 10px; white-space: normal; text-align: center; line-height: 1.25; }
+  .tax-year-pill { display: block; flex: 0 1 40%; width: 40%; max-width: 40%; min-width: 0; padding: 7px 9px; font-size: 10px; white-space: normal; overflow-wrap: anywhere; text-align: center; line-height: 1.25; }
   main { padding: 31px 14px 44px; }
   .hero { margin-bottom: 24px; }
   .hero h1 { font-size: 36px; letter-spacing: -1.8px; }
