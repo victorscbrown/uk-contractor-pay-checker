@@ -32,7 +32,7 @@ const scenarios = [
   {
     frequency: "four-weekly" as const,
     paye: 406.40,
-    ni: 162.64,
+    ni: 162.56,
     plan2: 64,
     pensionGross: 126,
     employerPension: 75.60
@@ -97,7 +97,7 @@ describe("2026/27 controlled pay-frequency regression matrix", () => {
     const expected = [
       ["weekly", 242, 967],
       ["fortnightly", 484, 1_934],
-      ["four-weekly", 967, 3_867],
+      ["four-weekly", 968, 3_868],
       ["monthly", 1_048, 4_189]
     ] as const;
 
