@@ -61,16 +61,31 @@ The comparator shows £1,952.00 of earnings charged at 8%, giving £156.16. The 
 
 The same page explains that its employee NI calculator offers weekly or monthly periods. It does not provide the required fortnightly and four-weekly cases in its published examples. Those are covered here by independent arithmetic fixtures using the corresponding HMRC period thresholds. HMRC's own calculator supports weekly, fortnightly, four-weekly and monthly frequencies, but its live session still redirects to a cookie-blocked page in this environment.
 
-## 4. Isolated monthly PAYE arithmetic — indicative only
+## 4. PAYE free-pay and rounding validation
 
-For a standard 1257L non-cumulative monthly case in England, the estimator prorates the £12,570 annual allowance over 12 periods:
+The first independent PAYE review identified that the estimator was dividing the nominal £12,570 allowance evenly by 12 and rounding progressive-band slices to pennies. That is not HMRC's computerised PAYE routine. HMRC's 2026/27 Specification for PAYE Tax Table Routines (version 24.0, paragraphs 4.3.1–4.3.2 and 4.4.4) specifies tax-code-specific free pay, rounded up to a penny for the first period; cumulative taxable pay is then rounded down to a whole pound and the calculated tax is rounded down to a penny.
 
-- Gross taxable pay: £3,000.00
-- Prorated allowance: £1,047.50
-- Indicative taxable pay: £1,952.50
-- Indicative tax at 20%: £390.50
+For tax code 1257L, HMRC's published method produces these first-period free-pay amounts:
 
-The app returns £390.50. This confirms its stated prorated-band arithmetic. It is **not** a direct HMRC payroll-table comparison: HMRC's payroll tables and rounding conventions can produce differences, and the live HMRC calculator session has not yet been captured.
+| Frequency | HMRC free pay per payment |
+|---|---:|
+| Weekly | £241.92 |
+| Fortnightly | £483.84 |
+| Four-weekly | £967.68 |
+| Monthly | £1,048.26 |
+
+For the monthly case, the app now calculates:
+- Gross pay: £3,000.00
+- HMRC free pay: £1,048.26
+- Taxable pay before whole-pound rounding: £1,951.74
+- Taxable pay used for PAYE: £1,951
+- PAYE at 20%: £390.20
+
+The app's test suite now covers all four regular pay frequencies, and uses the same HMRC free-pay construction for weekly, fortnightly and four-weekly periods. HMRC's CWG2 guidance maps fortnightly cumulative payments to tax weeks 2, 4 … 52 and four-weekly payments to weeks 4, 8 … 52.
+
+**External comparison:** PayDocs publishes a 2026/27 month-six example with £3,000 current gross pay, £18,000 cumulative gross pay, £1,951.60 tax already deducted, and £390.40 PAYE for the current month. The app now reproduces £6,289.56 cumulative free pay, £2,342.00 tax due to date and £390.40 current PAYE for that exact published scenario. This is a third-party calculator comparison, not HMRC certification or a commercial payroll-engine audit.
+
+The HMRC computerised routine's exact method is now implemented for the supported standard numeric/L, BR, D0, D1 and NT code paths. Regulatory deduction caps, K codes, other suffixes, prior-employer adjustments, week 53 and unusual payroll cases remain excluded.
 
 ## 5. Existing statutory worked-example checks
 
@@ -127,17 +142,15 @@ Sources: Low Incomes Tax Reform Group, [Pensions auto enrolment: information for
 
 ## 8. Cumulative PAYE reference cases
 
-Three cumulative cases have been added to the regression suite to exercise period-to-date allowance, progressive banding and tax already deducted:
+Cumulative regression cases now use HMRC's free-pay construction and tax rounding rules:
 
-| Jurisdiction / frequency | Period | Gross pay to date | Tax due to date in estimator | Tax already paid | Current-period deduction |
+| Jurisdiction / frequency | Period | Gross pay to date | Tax due to date | Tax already paid | Current-period deduction |
 |---|---:|---:|---:|---:|---:|
-| England, monthly | 3 | £9,000 | £1,171.50 | £781.00 | £390.50 |
-| England, weekly | 13 | £13,000 | £2,058.00 | £1,899.69 | £158.31 |
-| Scotland, monthly | 6 | £18,000 | £2,355.54 | £1,962.95 | £392.59 |
+| England, monthly | 3 | £9,000 | £1,171.00 | £780.60 | £390.40 |
+| England, weekly | 13 | £13,000 | £2,057.00 | £1,898.40 | £158.60 |
+| Scotland, monthly | 6 | £18,000 | £2,354.48 | £1,962.00 | £392.48 |
 
-These are independent recomputations of the estimator's stated prorated-band method and now have regression coverage. They do not constitute live HMRC calculator or payroll-software output comparisons.
-
-**Observed HMRC manual-table rounding difference:** for the Scottish monthly period-six case, HMRC's 2026/27 manual Tables B-D produce cumulative tax of £2,355.53 using the published table thresholds and rounded tax figures. The HMRC table calculation is £1,675.76 base tax (Scottish Table C2, month 6) plus 21% of the £3,237 excess over £8,478 (£679.77), totalling £2,355.53. The estimator produces £2,355.54 because it rounds the individual progressive-band slices to pence before summing, a one-penny difference. HMRC states that Tables B-D are for the very small number of employers exempt from online RTI filing; employers operating PAYE in real time should use payroll software. The difference is recorded rather than treated as a confirmed defect or silently changed. A live HMRC calculator or payroll-engine comparison remains outstanding.
+The prior PAYE fixtures were corrected because they had used a simple annual allowance division and rounded tax slices to pennies, rather than HMRC's tax-code-specific free-pay and whole-pound/penny-down rules. The Scottish month-six one-penny manual-table difference recorded in the earlier review is no longer an appropriate comparison: the earlier taxable-pay basis was wrong. The new method is grounded in HMRC's computerised PAYE specification, not the manual tables alone. The PayDocs month-six example provides one independent third-party check; a live HMRC calculator or commercial payroll-engine comparison remains outstanding.
 
 Sources: HMRC, [2026 to 2027 Employer further guide to PAYE and National Insurance](https://www.gov.uk/government/publications/cwg2-further-guide-to-paye-and-national-insurance-contributions/2026-to-2027-employer-further-guide-to-paye-and-national-insurance-contributions); HMRC, [2026/27 Taxable Pay Tables B-D](https://assets.publishing.service.gov.uk/media/69a05a803e672177d0bc773f/Tax_Tables_B-D_2026_to_2027.pdf).
 
@@ -149,9 +162,9 @@ Sources: HMRC, [2026 to 2027 Employer further guide to PAYE and National Insuran
 | Annual Income Tax | Published benchmark and independent band calculation | Matched for this one annual case |
 | Annual employee NI | Published benchmark and independent rate calculation | Matched for this one annual case |
 | Period employee NI | Four pay-frequency arithmetic checks using HMRC rates/thresholds | Arithmetic matched; no live HMRC output |
-| Monthly PAYE | Estimator's prorated-band arithmetic checked | Not independently matched to HMRC payroll tables |
-| Cumulative PAYE | Code review and internal regression only | External comparison outstanding |
-| Scotland PAYE | Internal regression only | External comparison outstanding |
+| PAYE free pay and rounding | HMRC computerised PAYE specification and 4-frequency regression cases | Method implemented for supported codes; wider scenario comparison outstanding |
+| Monthly and cumulative PAYE | PayDocs month-six published example reproduced; HMRC specification cross-check | One external case matched; broader payroll-engine comparison outstanding |
+| Scotland PAYE | HMRC rate bands and HMRC free-pay/rounding method regression | Arithmetic aligned to published method; practitioner review outstanding |
 | Student loans | HMRC worked examples and internal frequency tests | Limited worked-example validation only |
 | Pension | Statutory qualifying-earnings arithmetic and internal tests | Scheme-specific and payroll comparison outstanding |
 | Holiday pay | Published statutory examples and code/guidance review | Practitioner sign-off outstanding |
@@ -169,6 +182,8 @@ No personal payslip is required for the checks recorded here. No production depl
 ## Sources
 
 - HMRC, [2026/27 Taxable Pay Tables B-D](https://assets.publishing.service.gov.uk/media/69a05a803e672177d0bc773f/Tax_Tables_B-D_2026_to_2027.pdf) — manual taxable-pay rounding and Scottish cumulative rate tables; used only as a secondary reference, not as an RTI payroll-software comparator.
+- HMRC, [Specification for PAYE tax table routines version 24.0](https://www.gov.uk/government/publications/payroll-technical-specifications-income-tax) — computerised free-pay construction, cumulative taxable-pay rounding and tax rounding.
 - HMRC, [Rates and thresholds for employers 2026 to 2027](https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027) — Income Tax rates, Personal Allowance, Class 1 NI thresholds and rates.
+- PayDocs, [2026/27 PAYE calculator](https://paydocs.co/uk/paye-calculator) — published month-six PAYE example used for the independent comparison.
 - HMRC, [2026 to 2027 Student and Postgraduate Loan deduction tables](https://www.gov.uk/government/publications/sl3-student-loan-deduction-tables/2026-to-2027-student-and-postgraduate-loan-deduction-tables) — thresholds, calculation and rounding guidance.
 - Pay Maths, [Umbrella company calculator 2026/27](https://paymaths.co.uk/calculators/umbrella-company/) — published annualised umbrella scenario and explicit pay-period limitation.
