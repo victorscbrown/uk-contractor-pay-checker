@@ -309,7 +309,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 48px 28px 64px; }
   border-color: #075f53;
   box-shadow: none;
 }
-.switch input:focus-visible + .switch-track {
+.switch input:focus + .switch-track {
   outline: 3px solid #075f53;
   outline-offset: 2px;
 }
