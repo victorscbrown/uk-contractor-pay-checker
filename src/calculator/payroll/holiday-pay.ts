@@ -176,7 +176,7 @@ export function estimateHolidayPay(input: HolidayPayInput): HolidayPayResult {
       "Rolled-up holiday pay is only available for eligible irregular-hours and part-year workers for leave years beginning on or after 1 April 2024. It must be paid with normal pay and shown separately on the payslip; workers must still be able to take leave.",
       "For leave taken under the accrue-and-pay method, the caller must supply the applicable average holiday-pay hourly rate. The 52-week reference-period calculation is available separately; rolled-up pay is not paid a second time when leave is taken.",
       "The estimate does not calculate additional holiday accrual during sickness or statutory family leave, or the average holiday-pay payments due during those periods when rolled-up holiday pay is used.",
-      "This calculator does not retain annual-leave records. Since 6 April 2026, employers must keep adequate records showing compliance with statutory annual-leave and holiday-pay duties and retain them for six years.",
+      "This calculator does not retain annual-leave records. In Great Britain, since 6 April 2026, employers must keep adequate records showing compliance with statutory annual-leave and holiday-pay duties and retain them for six years.",
       "Accrued holiday pay value is an indicative liability at the supplied current hourly rate, not a payroll deduction. Accrued holiday pay is excluded from current gross until paid.",
       "Do not add rolled-up holiday pay and a separate holiday payment for the same entitlement."
     ]
