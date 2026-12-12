@@ -1,0 +1,46 @@
+# Cloudflare preview privacy configuration review — 12 December 2026
+
+Repository: `victorscbrown/uk-contractor-pay-checker`
+Branch: `holiday-pay-review`
+PR: [#1](https://github.com/victorscbrown/uk-contractor-pay-checker/pull/1) — draft, open and unmerged.
+Reviewed using read-only Cloudflare account and Pages project endpoints. No Pages API write, deployment, configuration change or logging change was made.
+
+## Observed configuration
+
+The connected Cloudflare account contains the Pages project `uk-contractor-pay-checker` (`uk-contractor-pay-checker.pages.dev`).
+
+- Pages project Web Analytics tag: `null`.
+- Pages project Web Analytics token: `null`.
+- Account-level Logpush jobs: empty list.
+- Pages project uses Functions: `false`.
+- Preview and production environment variables: `null` at project configuration level; the latest deployment environment variables object was empty.
+- Project source is GitHub repository `victorscbrown/uk-contractor-pay-checker`.
+- Production branch remains `phase-1-calculation-foundation`.
+- Preview deployments are configured for all branches.
+- Production deployments are enabled for the configured production branch.
+- The latest deployment at inspection was a successful preview for head commit `33361098d4c0d167ca8d65cd26be334903847ad9`, URL: https://89dab14f.uk-contractor-pay-checker.pages.dev.
+- The canonical production deployment still points to base commit `a3772d638afd62c77a49643136b1a6a01bcd810d`; this inspection did not deploy production.
+
+## Interpretation and limits
+
+The project does not have Cloudflare Web Analytics configured through its Pages project settings, and no account-level Logpush jobs were listed. The project does not use Pages Functions, so there is no Pages Functions invocation path in this application configuration.
+
+These observations do **not** establish that Cloudflare creates or retains no operational, security, abuse-prevention, request metadata or platform logs. The review did not inspect Cloudflare internal platform logging, retention schedules, account-wide security event retention, provider access controls, or any logs outside the listed account-level Logpush configuration. It also did not inspect zone-level Logpush jobs for a custom domain; the Pages project currently lists only its pages.dev domain.
+
+The earlier live browser test remains the evidence for the tested preview interaction: same-origin GET document/JS/CSS requests only, no observed third-party requests or input leakage in URL/body, no browser storage/cookies/IndexedDB/Cache Storage/service workers, and blank inputs after reload. That is one synthetic interaction and is not a provider-side logging audit or full privacy certification.
+
+## CI and PR state at time of review
+
+- PR head: `33361098d4c0d167ca8d65cd26be334903847ad9`.
+- Push CI: [49038491087](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49038491087) — completed successfully.
+- PR CI: [49038494798](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49038494798) — completed successfully.
+- GitHub PR metadata reported `mergeable: true`; compare status `ahead`, 238 commits ahead and 0 behind.
+- PR remains draft, open and unmerged. No merge or production deployment was performed.
+
+## Acceptance decision
+
+**Configured analytics/log export review: passed for the specific settings inspected.**
+
+**Provider/platform logging and retention review: open.** It requires confirmation of Cloudflare's applicable service logging and retention terms/settings and any account-level controls not exposed by the inspected Pages and Logpush configuration.
+
+**Overall launch readiness remains 60/100.** No score increase is justified by this limited read-only configuration review. Manual screen-reader testing, independent payroll/legal assurance, production hostname/security checks, and operational release controls remain open.
