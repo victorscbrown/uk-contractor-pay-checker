@@ -137,3 +137,16 @@ Commit [a58c5e1](https://github.com/victorscbrown/uk-contractor-pay-checker/comm
 - The application code remained at `e8027f2`; intervening changes were documentation updates. Latest branch head advanced further through docs-only commits.
 - This is preview-only response verification. The production domain, live interactive request capture, Cloudflare logs/analytics and manual accessibility remain unverified. Readiness score remains **60/100**.
 - Detailed record: [accessibility-privacy-verification-2026-12-12.md](accessibility-privacy-verification-2026-12-12.md), commit [ce8568b](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/ce8568b754b015f46372f57ee7d905d9a89ea101).
+
+
+## Contrast regression closure — 12 December 2026
+
+- Latest code commit: [c14a21c](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/c14a21c65c2f539613d1d53e44f3de6178150afd). The contrast regression test now activates the custom pension switch through its visible switch track rather than attempting to click the visually hidden native checkbox. The contrast assertions remain intact.
+- Push CI run [49037498854](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49037498854) completed successfully. All configured steps passed: dependency audit, TypeScript, unit tests, production build, Chromium installation and desktop/mobile Playwright tests.
+- Cloudflare Pages confirmed successful preview deployment for commit `c14a21c`: https://bf03fb8f.uk-contractor-pay-checker.pages.dev. This is a preview only, not production.
+- PR #1 head is `c14a21c`, remains open, draft and unmerged. No merge, production deployment, external outreach or spend has occurred.
+- Readiness score remains **60/100**. The automated contrast regression is now green; manual contrast, screen-reader and physical-device checks remain outstanding, as do live runtime privacy checks, independent payroll/legal assurance and production operations.
+
+## Next workstream
+
+Proceed with exact-current-preview runtime verification using synthetic data, then continue the manual accessibility checklist. Production hostname checks cannot be completed until a production hostname/deployment is explicitly authorised. Do not use Cloudflare Pages management API, do not contact reviewers, and do not merge or deploy to production without explicit approval.
