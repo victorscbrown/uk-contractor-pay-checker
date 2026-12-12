@@ -265,15 +265,16 @@ test("secondary text and essential control boundaries meet contrast thresholds",
       })
     );
     const input = document.querySelector(".field input");
-    const track = document.querySelector(".switch-track");
+    const tracks = [...document.querySelectorAll(".switch-track")].map(track => {
+      const background = getComputedStyle(track).backgroundColor;
+      return { background, ratio: contrast(background) };
+    });
     const inputBorder = getComputedStyle(input!).borderTopColor;
-    const switchTrack = getComputedStyle(track!).backgroundColor;
     return {
       text,
       inputBorder,
       inputBorderRatio: contrast(inputBorder),
-      switchTrack,
-      switchTrackRatio: contrast(switchTrack)
+      tracks
     };
   });
 
@@ -282,7 +283,10 @@ test("secondary text and essential control boundaries meet contrast thresholds",
     expect(item.ratio, `${item.selector} ${item.color}`).toBeGreaterThanOrEqual(4.5);
   }
   expect(measurements.inputBorderRatio).toBeGreaterThanOrEqual(3);
-  expect(measurements.switchTrackRatio).toBeGreaterThanOrEqual(3);
+  expect(measurements.tracks.length).toBeGreaterThan(0);
+  for (const track of measurements.tracks) {
+    expect(track.ratio, `switch track ${track.background}`).toBeGreaterThanOrEqual(3);
+  }
 });
 
 
