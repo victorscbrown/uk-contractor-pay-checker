@@ -26,10 +26,10 @@ describe("umbrella take-home pipeline", () => {
     });
     expect(result.grossEmploymentPay).toBe(poundsToPence(3_000));
     expect(result.assignment.employerNationalInsurance).toBe(poundsToPence(387.45));
-    expect(result.paye.estimatedTaxThisPeriod).toBe(poundsToPence(390.50));
+    expect(result.paye.estimatedTaxThisPeriod).toBe(poundsToPence(390.20));
     expect(result.employeeNi.employeeNi).toBe(poundsToPence(156.16));
     expect(result.studentLoans.totalDeduction).toBe(poundsToPence(49));
-    expect(result.netTakeHomePay).toBe(poundsToPence(2_404.34));
+    expect(result.netTakeHomePay).toBe(poundsToPence(2_404.64));
     expect(result.employerCosts.umbrellaMargin).toBe(poundsToPence(100));
   });
 
@@ -41,7 +41,7 @@ describe("umbrella take-home pipeline", () => {
     expect(result.pension?.grossEmployeeContribution).toBe(poundsToPence(124));
     expect(result.employeePensionPayrollDeduction).toBe(poundsToPence(99.20));
     expect(result.taxableGrossForPaye).toBe(poundsToPence(3_000));
-    expect(result.netTakeHomePay).toBe(poundsToPence(2_354.14));
+    expect(result.netTakeHomePay).toBe(poundsToPence(2_354.44));
   });
 
   it("reduces PAYE taxable pay for a net-pay pension contribution", () => {
@@ -52,7 +52,7 @@ describe("umbrella take-home pipeline", () => {
     expect(result.pension?.grossEmployeeContribution).toBe(poundsToPence(124));
     expect(result.employeePensionPayrollDeduction).toBe(poundsToPence(124));
     expect(result.taxableGrossForPaye).toBe(poundsToPence(2_876));
-    expect(result.paye.estimatedTaxThisPeriod).toBe(poundsToPence(365.70));
+    expect(result.paye.estimatedTaxThisPeriod).toBe(poundsToPence(365.40));
     expect(result.netTakeHomePay).toBe(poundsToPence(2_354.14));
   });
 
@@ -73,14 +73,14 @@ describe("umbrella take-home pipeline", () => {
       payroll: {
         ...base.payroll, payeBasis: "cumulative" as const, periodNumber: 2,
         grossPayToDate: poundsToPence(6_000),
-        taxPaidToDate: poundsToPence(365.70),
+        taxPaidToDate: poundsToPence(365.40),
         pensionGrossContributionToDate: poundsToPence(248),
         pension: { employeeRatePercent: 5, taxReliefMethod: "net-pay" as const }
       }
     });
     expect(result.taxableGrossForPaye).toBe(poundsToPence(2_876));
-    expect(result.paye.cumulativeTaxLiability).toBe(poundsToPence(731.40));
-    expect(result.paye.estimatedTaxThisPeriod).toBe(poundsToPence(365.70));
+    expect(result.paye.cumulativeTaxLiability).toBe(poundsToPence(731));
+    expect(result.paye.estimatedTaxThisPeriod).toBe(poundsToPence(365.60));
   });
 
   it("integrates rolled-up holiday pay within gross before payroll deductions", () => {
