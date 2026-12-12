@@ -209,7 +209,9 @@ test("keyboard focus indicators remain visibly high contrast on fields and custo
   expect(fieldFocus.outlineColor).toBe("rgb(7, 95, 83)");
 
   const holidayToggle = page.getByRole("checkbox", { name: "Include statutory holiday-pay treatment" });
-  await holidayToggle.focus();
+  await page.getByRole("button", { name: /Calculate my take-home/ }).focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(holidayToggle).toBeFocused();
   const switchFocus = await holidayToggle.evaluate(element => {
     const track = element.nextElementSibling as HTMLElement;
     const style = getComputedStyle(track);
