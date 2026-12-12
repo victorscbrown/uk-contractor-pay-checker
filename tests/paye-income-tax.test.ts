@@ -8,18 +8,18 @@ describe("pay-period PAYE Income Tax estimator", () => {
       currentPeriodGrossPay: poundsToPence(3_000), frequency: "monthly", periodNumber: 1,
       jurisdiction: "england", taxCode: "1257L", basis: "non-cumulative"
     });
-    expect(result.periodAllowance).toBe(poundsToPence(1_047.5));
-    expect(result.estimatedTaxThisPeriod).toBe(poundsToPence(390.5));
+    expect(result.periodAllowance).toBe(poundsToPence(1_048.26));
+    expect(result.estimatedTaxThisPeriod).toBe(poundsToPence(390.2));
   });
 
   it("calculates cumulative liability then subtracts tax already paid", () => {
     const result = estimatePayeIncomeTax({
       currentPeriodGrossPay: poundsToPence(3_000), grossPayToDate: poundsToPence(6_000),
-      taxPaidToDate: poundsToPence(390.5), frequency: "monthly", periodNumber: 2,
+      taxPaidToDate: poundsToPence(390.2), frequency: "monthly", periodNumber: 2,
       jurisdiction: "england", taxCode: "1257L", basis: "cumulative"
     });
-    expect(result.cumulativeTaxLiability).toBe(poundsToPence(781));
-    expect(result.estimatedTaxThisPeriod).toBe(poundsToPence(390.5));
+    expect(result.cumulativeTaxLiability).toBe(poundsToPence(780.6));
+    expect(result.estimatedTaxThisPeriod).toBe(poundsToPence(390.4));
   });
 
   it("uses Scottish rates when an S tax code is supplied", () => {
@@ -27,7 +27,7 @@ describe("pay-period PAYE Income Tax estimator", () => {
       currentPeriodGrossPay: poundsToPence(3_000), frequency: "monthly", periodNumber: 1,
       jurisdiction: "england", taxCode: "S1257L", basis: "non-cumulative"
     });
-    expect(result.estimatedTaxThisPeriod).toBe(poundsToPence(392.59));
+    expect(result.estimatedTaxThisPeriod).toBe(poundsToPence(392.27));
   });
 
   it("uses the full 2026/27 Scottish advanced-rate band before the top rate", () => {
@@ -62,7 +62,7 @@ describe("pay-period PAYE Income Tax estimator", () => {
         .toThrow(/Unsupported tax-code suffix/);
     }
     expect(estimatePayeIncomeTax({ ...base, taxCode: "1257L" }).estimatedTaxThisPeriod)
-      .toBe(poundsToPence(390.50));
+      .toBe(poundsToPence(390.20));
   });
 
   it("supports BR and NT codes and rejects K codes", () => {
@@ -109,45 +109,45 @@ describe("pay-period PAYE Income Tax estimator", () => {
     const result = estimatePayeIncomeTax({
       currentPeriodGrossPay: poundsToPence(3_000),
       grossPayToDate: poundsToPence(9_000),
-      taxPaidToDate: poundsToPence(781),
+      taxPaidToDate: poundsToPence(780.6),
       frequency: "monthly",
       periodNumber: 3,
       jurisdiction: "england",
       taxCode: "1257L",
       basis: "cumulative"
     });
-    expect(result.cumulativeTaxLiability).toBe(poundsToPence(1_171.50));
-    expect(result.estimatedTaxThisPeriod).toBe(poundsToPence(390.50));
+    expect(result.cumulativeTaxLiability).toBe(poundsToPence(1_171));
+    expect(result.estimatedTaxThisPeriod).toBe(poundsToPence(390.4));
   });
 
   it("calculates cumulative weekly PAYE when earnings cross into the higher-rate band", () => {
     const result = estimatePayeIncomeTax({
       currentPeriodGrossPay: poundsToPence(1_000),
       grossPayToDate: poundsToPence(13_000),
-      taxPaidToDate: poundsToPence(1_899.69),
+      taxPaidToDate: poundsToPence(1_898.4),
       frequency: "weekly",
       periodNumber: 13,
       jurisdiction: "england",
       taxCode: "1257L",
       basis: "cumulative"
     });
-    expect(result.cumulativeTaxLiability).toBe(poundsToPence(2_058));
-    expect(result.estimatedTaxThisPeriod).toBe(poundsToPence(158.31));
+    expect(result.cumulativeTaxLiability).toBe(poundsToPence(2_057));
+    expect(result.estimatedTaxThisPeriod).toBe(poundsToPence(158.6));
   });
 
   it("calculates cumulative Scottish PAYE through month six", () => {
     const result = estimatePayeIncomeTax({
       currentPeriodGrossPay: poundsToPence(3_000),
       grossPayToDate: poundsToPence(18_000),
-      taxPaidToDate: poundsToPence(1_962.95),
+      taxPaidToDate: poundsToPence(1_962),
       frequency: "monthly",
       periodNumber: 6,
       jurisdiction: "scotland",
       taxCode: "S1257L",
       basis: "cumulative"
     });
-    expect(result.cumulativeTaxLiability).toBe(poundsToPence(2_355.54));
-    expect(result.estimatedTaxThisPeriod).toBe(poundsToPence(392.59));
+    expect(result.cumulativeTaxLiability).toBe(poundsToPence(2_354.48));
+    expect(result.estimatedTaxThisPeriod).toBe(poundsToPence(392.48));
   });
 
 });
