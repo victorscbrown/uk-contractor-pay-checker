@@ -517,6 +517,6 @@ test("pay inputs remain in the browser and are not persisted or sent to third-pa
   expect(unexpectedRequests).toEqual([]);
 
   await page.reload();
-  await expect(page.getByLabel(/Contract day rate/)).toHaveValue("500");
-  await expect(page.getByLabel(/Umbrella margin per week/)).toHaveValue("20");
+  await expect(page.getByLabel(/Contract day rate/)).toHaveValue("");
+  await expect(page.getByLabel(/Umbrella margin per week/)).toHaveValue("");
 });
