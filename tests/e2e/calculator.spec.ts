@@ -383,3 +383,58 @@ test("layout remains readable at the 640px CSS viewport equivalent of 200% deskt
   await expect(page.getByRole("heading", { name: "Build your estimate" })).toBeVisible();
   await expect(page.getByRole("button", { name: /Calculate my take-home/ })).toBeVisible();
 });
+
+
+test("mobile calculator remains usable with 200 percent text-size enlargement", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  const result = await page.evaluate(() => {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const textElements = new Set<HTMLElement>();
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (!node.textContent?.trim()) continue;
+      const parent = node.parentElement;
+      if (parent) textElements.add(parent);
+    }
+
+    for (const element of textElements) {
+      const currentSize = Number.parseFloat(getComputedStyle(element).fontSize);
+      if (Number.isFinite(currentSize) && currentSize > 0) {
+        element.style.setProperty("font-size", `${currentSize * 2}px`, "important");
+      }
+    }
+
+    const viewport = document.documentElement.clientWidth;
+    const pageWidth = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
+    const labels = Array.from(document.querySelectorAll<HTMLElement>(".field-label"));
+    const clippedLabels = labels.filter((label) => label.scrollWidth > label.clientWidth + 1);
+    const button = document.querySelector<HTMLElement>(".calculate-button");
+    const buttonRect = button?.getBoundingClientRect();
+    const controls = Array.from(document.querySelectorAll<HTMLElement>(
+      ".field input, .field select, .field textarea"
+    ));
+    const offscreenControls = controls.filter((control) => {
+      const rect = control.getBoundingClientRect();
+      return rect.left < -1 || rect.right > viewport + 1;
+    });
+    return {
+      viewport,
+      pageWidth,
+      labelCount: labels.length,
+      clippedLabelCount: clippedLabels.length,
+      buttonHeight: buttonRect?.height ?? 0,
+      buttonScrollHeight: button?.scrollHeight ?? 0,
+      offscreenControlCount: offscreenControls.length
+    };
+  });
+
+  expect(result.pageWidth, JSON.stringify(result)).toBeLessThanOrEqual(result.viewport);
+  expect(result.labelCount).toBeGreaterThan(0);
+  expect(result.clippedLabelCount, JSON.stringify(result)).toBe(0);
+  expect(result.offscreenControlCount, JSON.stringify(result)).toBe(0);
+  expect(result.buttonHeight).toBeGreaterThanOrEqual(48);
+  expect(result.buttonScrollHeight, JSON.stringify(result)).toBeLessThanOrEqual(result.buttonHeight + 1);
+  await expect(page.getByRole("button", { name: /Calculate my take-home/ })).toBeVisible();
+});
