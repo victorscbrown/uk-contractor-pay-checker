@@ -1,8 +1,8 @@
 # Privacy, security and accessibility audit
 
-**Review branch:** `accessibility-review`  
-**Review date:** 11 December 2026  
-**Status:** Automated accessibility regression checks pass on the latest completed CI run before the current keyboard/reflow additions. Axe-core scans cover the initial form, calculated results, validation error and expanded holiday controls. Additional keyboard traversal and 320px reflow tests have now been committed and are awaiting CI. Manual screen-reader, 200% zoom, touch-target and full contrast review remain outstanding. This is not a formal WCAG audit or production-host verification.
+**Review branch:** `holiday-pay-review`  
+**Review date:** 12 December 2026  
+**Status:** The latest completed full CI run for the current code baseline passed the automated axe-core scans, keyboard traversal and 320px reflow checks on desktop/mobile browser projects. The final docs-only commits are undergoing their own CI and preview build. Manual screen-reader, 200% zoom, touch-target and full contrast review remain outstanding. This is not a formal WCAG audit or production-host verification.
 
 ## Executive summary
 
@@ -56,7 +56,7 @@ Positive findings in the reviewed UI:
 
 Outstanding work before making a WCAG conformance claim:
 
-1. Automated axe-core checks cover initial, calculated-result, validation-error and expanded holiday-control states. The four-state scan passed in CI at commit `972e153`. Further keyboard traversal and 320px viewport reflow checks have since been added and are awaiting their own CI result. Keep these checks in CI and add further states as the UI evolves.
+1. Automated axe-core checks cover initial, calculated-result, validation-error and expanded holiday-control states. The latest completed full CI run passed these checks together with the extended keyboard traversal and 320px viewport reflow tests. Keep these checks in CI and add further states as the UI evolves.
 2. Manually test the complete form using keyboard only and at 200% zoom. The automated skip-link test verifies only the first navigation step, not the entire tab sequence.
 3. Measure all text/background contrast combinations against WCAG 2.2 AA; do not infer compliance from visual appearance.
 4. Selected small secondary text has been increased to 12px and darkened. Validation currently uses a focused global `role="alert"`; per-field `aria-describedby` / `aria-invalid` association remains outstanding where appropriate.
@@ -68,7 +68,7 @@ This is an initial accessibility improvement pass, not a WCAG 2.2 AA certificati
 ## Dependency and CI controls
 
 - CI currently runs `npm audit --audit-level=high`; the latest successful run reported zero vulnerabilities.
-- TypeScript, unit tests, production build and desktop/mobile Playwright tests passed in CI at commit `1d00c47`; the expanded four-state axe run passed at `972e153`.
+- TypeScript, unit tests (118 tests across 15 files), production build and desktop/mobile Playwright tests (33 passed, 5 intentional desktop duplicates skipped) passed in CI at commit `384b496`. Automated axe WCAG 2.2 A/AA checks passed in desktop and mobile initial/result states.
 - Dependencies are exact-pinned in `package.json`, and a committed `package-lock.json` is present.
 - CI uses `npm ci` for the locked application dependencies, then installs pinned `axe-core@4.14.1` without changing the lockfile. `npm audit --audit-level=high` passed in the latest completed CI run.
 
@@ -76,7 +76,7 @@ This is an initial accessibility improvement pass, not a WCAG 2.2 AA certificati
 
 - [x] Commit a lockfile and use `npm ci` in CI.
 - [x] Run automated axe checks across initial, result, error and holiday-enabled states.
-- [ ] Confirm the newly added extended keyboard traversal and 320px reflow tests pass in CI.
+- [x] Confirm extended keyboard traversal and 320px reflow tests pass in CI.
 - [ ] Complete manual keyboard, screen-reader, 200% zoom and touch-target review.
 - [ ] Validate the CSP and all response headers on a Cloudflare Pages or Netlify preview.
 - [ ] Confirm HTTPS redirect and decide HSTS policy for the actual production domain.
