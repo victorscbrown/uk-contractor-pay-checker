@@ -121,6 +121,38 @@ describe("umbrella take-home pipeline", () => {
     expect(result.employerCosts.employerPension).toBeGreaterThan(0);
   });
 
+  it("reconciles the published £30,000 annual-pay comparison end to end across all four pay frequencies", () => {
+    const scenarios = [
+      { frequency: "weekly" as const, gross: 576.92, period: 1, tax: 67.00, ni: 26.79, net: 483.13 },
+      { frequency: "fortnightly" as const, gross: 1_153.85, period: 1, tax: 134.00, ni: 53.59, net: 966.26 },
+      { frequency: "four-weekly" as const, gross: 2_307.69, period: 1, tax: 268.00, ni: 107.18, net: 1_932.51 },
+      { frequency: "monthly" as const, gross: 2_500.00, period: 1, tax: 290.20, ni: 116.16, net: 2_093.64 }
+    ];
+
+    for (const scenario of scenarios) {
+      const result = calculateUmbrellaTakeHome({
+        assignment: {
+          assignmentIncome: poundsToPence(scenario.gross),
+          umbrellaMargin: 0,
+          employerNiThreshold: 0,
+          employerNiRate: 0
+        },
+        payroll: {
+          frequency: scenario.frequency,
+          periodNumber: scenario.period,
+          jurisdiction: "england",
+          taxCode: "1257L",
+          payeBasis: "non-cumulative"
+        }
+      });
+
+      expect(result.grossEmploymentPay).toBe(poundsToPence(scenario.gross));
+      expect(result.paye.estimatedTaxThisPeriod).toBe(poundsToPence(scenario.tax));
+      expect(result.employeeNi.employeeNi).toBe(poundsToPence(scenario.ni));
+      expect(result.netTakeHomePay).toBe(poundsToPence(scenario.net));
+    }
+  });
+
   it("rejects missing cumulative gross pay", () => {
     expect(() => calculateUmbrellaTakeHome({
       ...base, payroll: { ...base.payroll, payeBasis: "cumulative" as const }
