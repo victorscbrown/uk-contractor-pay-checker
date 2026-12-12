@@ -192,3 +192,41 @@ The later deployment comment identifies preview commit `58854cf` at https://3fcb
 - No `Strict-Transport-Security` header was observed on this preview. HSTS remains deferred pending production hostname and subdomain verification.
 - Accessibility-tree request returned the expected named page root, skip link, brand link, main landmark, heading hierarchy, labelled rate/days/margin controls, tax and PAYE comboboxes, tax-code textbox, optional deductions disclosure, holiday checkbox and calculate button. Helper text is included in several accessible input names; manual VoiceOver/NVDA review remains necessary.
 - This check confirms rendered DOM, initial accessibility semantics and preview response headers. It does **not** provide DevTools request/payload capture, persistent real-profile storage inspection, Cloudflare edge-log/analytics review, full visual screenshot review or production-host verification. No privacy claim beyond the automated synthetic-data Playwright coverage is made.
+
+
+## Interactive live-preview privacy check — 12 December 2026
+
+### Method
+
+An interactive Cloudflare Browser Run Playwright session was established against the exact preview for application code commit `c14a21c`:
+
+`https://bf03fb8f.uk-contractor-pay-checker.pages.dev`
+
+The test used synthetic values only: contract day rate £517.25 and weekly umbrella margin £23.50. Playwright attached a request event listener before navigation, filled the two fields, submitted the calculator, waited for the visible monthly estimate, inspected browser storage, then reloaded and checked the fields again.
+
+Browser session ID: `5578ef58-6a32-4ade-ae2b-248928af2e97` (session list confirms it existed; the dynamic-script response itself returned the observations below).
+
+### Observed results
+
+- Page title: `UK Contractor Pay Checker — Know your take-home`.
+- The calculation completed and the monthly estimate became visible.
+- Six requests were observed across navigation and reload: two requests for `/`, two for the application JavaScript asset, and two for the CSS asset.
+- All six requests used **GET** and the exact preview origin `https://bf03fb8f.uk-contractor-pay-checker.pages.dev`.
+- No third-party origin was observed.
+- No request URL contained either synthetic input.
+- All observed requests had an empty request body; neither synthetic input appeared in a body.
+- Before reload: localStorage keys [], sessionStorage keys [], document.cookie empty, IndexedDB databases [], Cache Storage keys [], service-worker registrations 0.
+- The browser URL remained the preview root and did not contain either input.
+- After reload, the contract day rate and umbrella margin fields were both blank.
+
+### Evidence boundary / limitation
+
+The dynamic-script Playwright listener returned the request observations directly as structured output. A subsequent attempt to retrieve the separate persisted Browser Run recording by session ID returned HTTP 404 “Recording not found” for the sessions returned by the active-session list. Therefore, the live event observations are captured in this report, but a downloadable HAR/persisted recording was **not** obtained. The session recording retrieval limitation does not erase the live Playwright request-event observations, but it means the trace cannot be independently replayed from a HAR artifact.
+
+This check is a meaningful live preview privacy verification using synthetic values. It does not prove Cloudflare platform-side edge logging/analytics configuration, production hostname behaviour, every possible browser state, or absence of all future code regressions. The automated Playwright privacy test remains an additional regression layer. Production environment checks remain outstanding.
+
+### Outcome
+
+**Pass for the tested preview interaction:** no third-party requests, no non-GET requests, no synthetic financial values in observed URLs/bodies, no browser persistence in the inspected storage mechanisms, and no input restoration after reload.
+
+**Still open:** platform-side logging/analytics review; production domain and response-header checks; manual screen-reader/device review. Do not describe this single synthetic test as a complete privacy certification.
