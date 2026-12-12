@@ -75,7 +75,7 @@ Input: £3,000 gross in each pay period, 1257L England non-cumulative, NI catego
 |---|---:|---:|---:|---:|---:|
 | Weekly | £975.77 | £98.66 | £219 | £42.35 | £25.41 |
 | Fortnightly | £716.40 | £137.32 | £168 | £84.70 | £50.82 |
-| Four-weekly | £406.40 | £162.64 | £64 | £126.00 | £75.60 |
+| Four-weekly | £406.40 | £162.56 | £64 | £126.00 | £75.60 |
 | Monthly | £390.20 | £156.16 | £49 | £124.00 | £74.40 |
 
 These are deterministic regression values using HMRC's published free-pay construction and taxable-pay/tax rounding method for supported codes. The gross amount is intentionally held constant per period, so the scenarios do not represent equivalent annual earnings. Only the separate monthly period-six case below has a published third-party output comparison.
