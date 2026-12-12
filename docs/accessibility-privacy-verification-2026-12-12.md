@@ -2,12 +2,12 @@
 
 ## Scope and evidence boundary
 
-This is a source-level and automated-test review of branch `holiday-pay-review`, latest reviewed commit `bb003730dff2ea793c9b86c9cd9397997d186d51` (`bb00373`). It is not a manual browser audit, screen-reader certification, penetration test, production network capture or hosting-log inspection.
+This is a source-level and automated-test review of branch `holiday-pay-review`, latest code revision `e8027f2188380d89eeed87ae2ad3fbe9a527c960` (`e8027f2`), with verification performed against the subsequent documentation-only deployment `4e71169`. It is not a manual browser audit, screen-reader certification, penetration test, production network capture or hosting-log inspection.
 
 Latest evidence:
-- Push CI run [49032075111](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49032075111): success.
-- Pull-request CI run [49032078691](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49032078691): success.
-- Cloudflare Pages preview for `bb00373`: https://73cbe04e.uk-contractor-pay-checker.pages.dev
+- Push CI run [49036322283](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49036322283): success.
+- Pull-request CI run [49036324245](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49036324245): success.
+- Cloudflare Pages preview for the current branch deployment: https://d3d83daf.uk-contractor-pay-checker.pages.dev
 - Pull request [#1](https://github.com/victorscbrown/uk-contractor-pay-checker/pull/1) remains draft and unmerged.
 
 ## Accessibility findings
@@ -127,3 +127,22 @@ Do not use real contractor pay, tax codes, employer details or payslips during t
 A synthetic-data usability pilot may proceed only under the controls in `docs/pre-pilot-acceptance-review.md` and after explicit product-owner confirmation. A live-pay pilot and production launch remain **NO-GO** until the open gates are completed or the relevant functionality is disabled and residual risks are explicitly accepted.
 
 No external outreach, paid review, merge or production deployment is authorised by this review.
+
+
+## Live preview response and rendered DOM check — 12 December 2026
+
+The branch preview was inspected through a rendered-browser content request, not the Cloudflare Pages management API.
+
+- Preview: https://d3d83daf.uk-contractor-pay-checker.pages.dev
+- Deployment comment identifies latest deployed commit as `4e71169`; this is a documentation-only commit after code revision `e8027f2`.
+- Browser-rendered response: HTTP 200; final URL remained on the Pages preview hostname.
+- Rendered DOM contains the expected UK Contractor Pay Checker page title, `lang="en-GB"`, calculator form, labels, tax-year marker, result panel and privacy note. The app entry module and stylesheet are same-origin assets.
+- Observed response headers: `Content-Security-Policy` (including `connect-src 'self'`), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`, and `Cross-Origin-Opener-Policy: same-origin`. The preview also returned `X-Robots-Tag: noindex`.
+- The response did not include a `Strict-Transport-Security` header. This is consistent with the existing decision to defer HSTS until production hostname and subdomain coverage are established; do not infer that production HTTPS/HSTS has been checked.
+- The HTML response included Cloudflare `cf-ray`, `NEL` and `Report-To` response headers. These are platform/network telemetry headers, not evidence that application form values are transmitted. Cloudflare edge logging/analytics settings and retention remain uninspected.
+
+This inspection confirms page rendering and response-header delivery on this preview. It does **not** constitute a visual design review, DevTools request-body capture, persistent browser-profile inspection, or an audit of Cloudflare account-side logs. The automated Playwright privacy test remains the evidence for synthetic input handling within its tested browser flow; the attempted additional injected-script inspection did not produce usable runtime results and is not counted as evidence.
+
+## Updated automated accessibility evidence
+
+The previous custom-switch focus test failures were resolved by applying the visible outline to the switch label/control itself and changing the assertion to inspect that element. Current push [49036322283](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49036322283) and PR [49036324245](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49036324245) runs both passed the complete desktop/mobile browser suite. This closes the automated focus-indicator regression only; manual keyboard, screen-reader, contrast and physical-device checks remain open.
