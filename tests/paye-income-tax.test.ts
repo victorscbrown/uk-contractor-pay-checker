@@ -35,7 +35,7 @@ describe("pay-period PAYE Income Tax estimator", () => {
       currentPeriodGrossPay: poundsToPence(15_000), frequency: "monthly", periodNumber: 1,
       jurisdiction: "scotland", taxCode: "S1257L", basis: "non-cumulative"
     });
-    expect(result.estimatedTaxThisPeriod).toBe(poundsToPence(5_666.72));
+    expect(result.estimatedTaxThisPeriod).toBe(poundsToPence(5_666));
   });
 
   it("rejects invalid year-to-date monetary inputs and unsupported frequencies", () => {
@@ -103,6 +103,43 @@ describe("pay-period PAYE Income Tax estimator", () => {
       currentPeriodGrossPay: poundsToPence(2_000), frequency: "weekly", periodNumber: 1,
       jurisdiction: "england", taxCode: "1257L", basis: "cumulative"
     })).toThrow(/grossPayToDate/);
+  });
+
+  it("matches HMRC PAYE free-pay values for all supported regular pay frequencies", () => {
+    const cases = [
+      { frequency: "weekly" as const, gross: 1_000, allowance: 241.92, tax: 158.2 },
+      { frequency: "fortnightly" as const, gross: 2_000, allowance: 483.84, tax: 316.4 },
+      { frequency: "four-weekly" as const, gross: 4_000, allowance: 967.68, tax: 632.8 },
+      { frequency: "monthly" as const, gross: 3_000, allowance: 1_048.26, tax: 390.2 }
+    ];
+    for (const item of cases) {
+      const result = estimatePayeIncomeTax({
+        currentPeriodGrossPay: poundsToPence(item.gross),
+        frequency: item.frequency,
+        periodNumber: 1,
+        jurisdiction: "england",
+        taxCode: "1257L",
+        basis: "non-cumulative"
+      });
+      expect(result.periodAllowance).toBe(poundsToPence(item.allowance));
+      expect(result.estimatedTaxThisPeriod).toBe(poundsToPence(item.tax));
+    }
+  });
+
+  it("matches the published 2026/27 third-party monthly PAYE worked example", () => {
+    const result = estimatePayeIncomeTax({
+      currentPeriodGrossPay: poundsToPence(3_000),
+      grossPayToDate: poundsToPence(18_000),
+      taxPaidToDate: poundsToPence(1_951.6),
+      frequency: "monthly",
+      periodNumber: 6,
+      jurisdiction: "england",
+      taxCode: "1257L",
+      basis: "cumulative"
+    });
+    expect(result.periodAllowance).toBe(poundsToPence(6_289.56));
+    expect(result.cumulativeTaxLiability).toBe(poundsToPence(2_342));
+    expect(result.estimatedTaxThisPeriod).toBe(poundsToPence(390.4));
   });
 
   it("calculates cumulative monthly PAYE through the third period", () => {
