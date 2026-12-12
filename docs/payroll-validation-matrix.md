@@ -132,6 +132,14 @@ Automated coverage: `tests/external-umbrella-benchmark.test.ts`.
 
 The next independent validation step remains a genuine HMRC session or an approved payroll-software comparison using identical pay-period inputs, followed by payroll-specialist review. The annualised third-party fixture is an additional regression safeguard, not a substitute.
 
+### External comparator check — 12 December 2026
+
+A second current 2026/27 public payroll comparator (HRjoy) publishes a first-period monthly worked case of £2,500 gross on code 1257L, with PAYE £290.20 and category A employee NI £116.16. This agrees with the project's standard £30,000 annual salary monthly regression baseline for PAYE and employee NI. HRjoy's example includes a relief-at-source qualifying-earnings pension deduction, so only the PAYE and NI components are compared; the pension/net figures are not treated as directly equivalent.
+
+The official HMRC umbrella and PAYE interactive calculators were attempted again on 12 December 2026. Both redirected to session-blocked pages requiring browser cookies; no live HMRC interactive result was obtained. Their guidance pages confirm that both tools were updated for 2026/27. The umbrella calculator is scoped to one role and category A NI; the PAYE calculator supports weekly, fortnightly, four-weekly and monthly pay periods and can require prior-period totals.
+
+This adds independent third-party corroboration but does not replace an HMRC interactive result or the planned payroll-practitioner review. No practitioner has been contacted or engaged. Reviewer procurement options and a non-binding fee estimate are recorded in `docs/release-readiness.md`.
+
 ## Final integrated regression additions — 12 December 2026
 
 The final combined payroll regression pass adds two integration boundaries to the existing fixture set:
