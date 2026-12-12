@@ -184,3 +184,15 @@ The salary/holiday split is recorded exactly as printed. It is not evidence that
 ## Independent practitioner review
 
 A structured review brief now exists at `docs/payroll-practitioner-review.md`. It defines the umbrella assignment reconciliation, employer NI and Apprenticeship Levy assumptions, PAYE, employee NI, pension, student-loan and end-to-end payroll checks, together with the separate holiday-pay handoff. No practitioner has been engaged and no external cost is authorised.
+
+## Desk validation review — 12 December 2026
+
+A source-and-guidance review of the assignment reconciliation, end-to-end take-home pipeline, PAYE, employee NI, pension, student-loan and holiday-pay modules has been recorded in [`docs/desk-validation-review-2026-12-12.md`](./desk-validation-review-2026-12-12.md). No confirmed arithmetic defect was identified in the inspected modules during this pass; this is not a declaration of complete payroll correctness.
+
+The review confirms the UI's standard 2026/27 employer NI Secondary Threshold inputs of £96 weekly, £193 fortnightly, £385 four-weekly and £417 monthly, with a 15% standard employer rate. The non-weekly figures use statutory period equivalents and are not simply the weekly threshold multiplied by two or four.
+
+It also records that the employer pension cost is a user-supplied percentage of gross employment pay, not a scheme-specific qualifying-earnings calculation, and that Apprenticeship Levy is a user-supplied assignment allocation rather than an employer annual levy calculation.
+
+**New legal boundary:** Finance Act 2026 introduced joint and several liability rules for relevant umbrella-company PAYE liabilities from 6 April 2026. The calculator does not assess supply-chain compliance, determine the relevant liable agency/end client, or verify PAYE remittances. This changes liability in the labour supply chain; it is not an additional worker payroll deduction. See the desk review and HMRC's [current umbrella labour-supply-chain guidance](https://www.gov.uk/guidance/paye-rules-for-labour-supply-chains-that-include-umbrella-companies-from-6-april-2026).
+
+The live HMRC umbrella and PAYE calculators remain unverified in this browser session because their interactive journeys were cookie/session blocked. Direct comparator runs, payroll-software comparisons, the remaining pension/holiday boundary checks and manual mobile/accessibility review remain open. No external certification or practitioner sign-off is claimed.
