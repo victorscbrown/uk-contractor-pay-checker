@@ -8,10 +8,12 @@ The current application is an indicative calculator. Do not use it as a payroll 
 
 ## Comparator hierarchy
 
-1. HMRC's dedicated [umbrella-pay calculator](https://www.gov.uk/guidance/work-out-pay-from-an-umbrella-company) for end-to-end umbrella scenarios.
+1. HMRC's dedicated [umbrella-pay calculator](https://www.gov.uk/guidance/work-out-pay-from-an-umbrella-company) for end-to-end umbrella scenarios. It is updated for the current tax year, supports a single role and uses standard NI category A assumptions; it is the primary public comparator for the product's target case.
 2. HMRC's [employee Income Tax calculator](https://www.gov.uk/guidance/work-out-an-employees-income-tax) to isolate PAYE.
 3. HMRC's [employee National Insurance calculator](https://www.gov.uk/guidance/work-out-an-employees-national-insurance-contributions) to isolate employee Class 1 NI.
-4. Recognised RTI payroll software / HMRC Basic PAYE Tools, where access and setup permit, for payroll-period calculations and cumulative cases.
+4. Independent commercial payroll software or a UK payroll practitioner for repeatable pay-period and cumulative cases.
+
+HMRC Basic PAYE Tools is not the default route for this project: HMRC describes it as software for registered employers with fewer than 10 employees and says it is not designed for agents or bookkeepers. Use it only where an eligible employer has legitimate access and a suitable test payroll. The HMRC public calculator pages are available, but the umbrella calculator's live service redirected to a cookie-blocked session during the current validation attempt. No live result has been recorded.
 
 Use the same tax year, payment date, tax code, NI category, gross pay, pension basis and loan notices in both systems. A comparison is invalid if one system uses annualised assignment income while the other uses a single pay period.
 
@@ -140,7 +142,9 @@ GOV.UK states that from 6 April 2026 employers must keep detailed annual-leave a
 
 ## Official sources
 
-- GOV.UK, [Work out pay from an umbrella company](https://www.gov.uk/guidance/work-out-pay-from-an-umbrella-company).
+- GOV.UK, [Work out pay from an umbrella company](https://www.gov.uk/guidance/work-out-pay-from-an-umbrella-company) (updated 6 April 2026 for 2026/27; single-role calculator, standard category A NI).
+- GOV.UK, [Download HMRC's Basic PAYE Tools](https://www.gov.uk/basic-paye-tools) (registered employers with fewer than 10 employees).
+- GOV.UK, [How to use Basic PAYE Tools](https://www.gov.uk/government/publications/basic-paye-tools-user-guide/basic-paye-tools-user-guide) (not designed for agents or bookkeepers).
 - GOV.UK, [Work out an employee's Income Tax](https://www.gov.uk/guidance/work-out-an-employees-income-tax).
 - GOV.UK, [Work out an employee's National Insurance contributions](https://www.gov.uk/guidance/work-out-an-employees-national-insurance-contributions).
 - GOV.UK, [Rates and thresholds for employers 2026 to 2027](https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027).
