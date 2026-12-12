@@ -313,7 +313,8 @@ main { max-width: 1180px; margin: 0 auto; padding: 48px 28px 64px; }
   outline: 3px solid #075f53;
   outline-offset: 2px;
 }
-.switch:focus-within .switch-track {
+.switch:focus-within {
   outline: 3px solid #075f53;
   outline-offset: 2px;
+  border-radius: 6px;
 }
