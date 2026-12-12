@@ -4,16 +4,17 @@
 
 This document records reference scenarios used to validate the Phase 1 calculation engine. The expected values below are deterministic module-level calculations using the published 2026/27 parameters. They are not a claim that the calculator reproduces every HMRC Basic PAYE Tools result or an umbrella provider's actual payslip.
 
-**Validation status (12 December 2026):** both GitHub Actions workflows passed on commit `481974ab6a3cb088f34e36cbe69b1bd6c587fb08`. Each run completed dependency installation, `npm audit --audit-level=high` (zero vulnerabilities), TypeScript typecheck, production build, 110 unit tests across 15 files, and 33 Playwright browser tests; 5 additional browser-project cases were intentionally skipped. Published statutory worked-example arithmetic is covered for student loans, pension contributions and holiday pay. Direct scenario comparison against HMRC's live umbrella/PAYE calculators, a commercial payroll engine, and payroll-specialist review remain outstanding.
+**Validation status (12 December 2026):** the code and test changes in commit `702d13c0ae0a1836502d171382eab3ed1a99697d` passed the PR workflow: dependency audit (zero vulnerabilities), TypeScript typecheck, production build, 112 unit tests across 15 files, and 33 Playwright browser tests; 5 additional browser-project cases were intentionally skipped. The latest documentation commit is `efa16f4`; its CI and Cloudflare deployment checks are still in progress. One published third-party PAYE month-six example now matches, alongside published statutory worked-example arithmetic for student loans, pension contributions and holiday pay. Wider live HMRC/payroll-engine comparisons and payroll-practitioner review remain outstanding.
 
 ## Reference scenarios
 
 | Area | Scenario | Expected result | Test coverage |
 |---|---|---:|---|
 | Assignment | £1,000 weekly assignment income, £20 margin, £96 employer NI threshold, 15% employer NI | Gross employment pay £864.69; employer NI £115.30; residual £0.01 | Assignment reconciliation tests |
-| PAYE — rUK | Monthly £3,000, 1257L, non-cumulative | £390.50 estimated tax | PAYE tests |
-| PAYE — Scotland | Monthly £3,000, S1257L, non-cumulative | £392.59 estimated tax | PAYE tests |
-| PAYE — Scottish advanced/top boundary | Monthly £15,000, S1257L, non-cumulative | £5,666.72 estimated tax under the estimator's band-proration model | Scottish upper-band regression test |
+| PAYE — rUK | Monthly £3,000, 1257L, non-cumulative | £390.20 estimated tax | PAYE tests; HMRC computerised routine |
+| PAYE — Scotland | Monthly £3,000, S1257L, non-cumulative | £392.27 estimated tax | PAYE tests; HMRC computerised routine |
+| PAYE — Scottish advanced/top boundary | Monthly £15,000, S1257L, non-cumulative | £5,666.00 estimated tax | Scottish upper-band regression test |
+| PAYE — external cumulative comparison | Monthly £3,000, 1257L, month 6; £18,000 YTD gross; £1,951.60 prior tax | £390.40 current tax; £2,342.00 cumulative liability | Matches published PayDocs 2026/27 example |
 | Employee NI | Monthly £3,000, category A | £156.16 employee NI | Period NI tests |
 | Student loan | Monthly £3,000, Plan 2 | £49 deduction after whole-pound rounding | Student-loan tests |
 | Postgraduate loan | Monthly £3,000 | £75 deduction after whole-pound rounding | Student-loan tests |
@@ -34,8 +35,8 @@ This document records reference scenarios used to validate the Phase 1 calculati
 
 ## Important modelling qualifications
 
-1. **PAYE is an estimator, not HMRC payroll software.** It prorates annual allowances and bands. HMRC payroll tables use their own pay-adjustment and rounding conventions. Week 53, 27th fortnightly payday, 14th four-weekly payday, K codes, prior-employer adjustments and many special tax-code cases are not implemented.
-2. **PAYE comparison is not yet independently certified.** The reference figures above verify the engine's published-band calculations; they do not constitute a complete reconciliation against HMRC Basic PAYE Tools.
+1. **PAYE is an estimator, not HMRC payroll software.** Supported numeric/L, BR, D0, D1 and NT paths now implement HMRC's published free-pay construction, whole-pound taxable-pay rounding and downward penny tax rounding. The regulatory deduction cap, week 53, 27th fortnightly payday, 14th four-weekly payday, K codes, prior-employer adjustments and many special tax-code cases are not implemented.
+2. **PAYE comparison remains limited.** One published third-party monthly cumulative example is reproduced. The other frequency and jurisdiction cases are method-based regression tests, not direct HMRC Basic PAYE Tools or commercial payroll-engine comparisons. Practitioner review remains outstanding.
 3. **Employee NI supports category A only.** Directors' annual method, deferment, category-specific rates and irregular/additional NI periods are excluded.
 4. **Pension uses the statutory qualifying-earnings band as an illustration.** Scheme-specific pensionable pay, enrolment eligibility, salary sacrifice, employer contribution rules and higher-rate relief are not determined.
 5. **Student loans use Class 1 NI-able earnings.** Only one undergraduate plan plus a postgraduate loan is modelled. Priority attachment orders, protected earnings, notices and unusual pay periods are excluded. Multi-week calculations follow HMRC's average-weekly method and multiply the rounded weekly deduction.
