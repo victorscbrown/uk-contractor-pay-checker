@@ -60,3 +60,34 @@ The following checks remain open before any release decision:
 ## Release boundary
 
 Until the open checks are closed or explicitly accepted as product limitations, the product should be described as an indicative planning estimator. It should not be described as HMRC-approved, payroll-certified, guaranteed net pay or a replacement for an umbrella reconciliation statement / payslip.
+
+## Follow-up source checks — 12 December 2026
+
+### Direct HMRC interactive comparisons
+
+The official HMRC umbrella calculator and PAYE calculator landing pages are current for 2026/27. Their respective "Start now" journeys were followed during this review and both redirected to HMRC's session-blocked page, which states that browser cookies must be enabled before restarting. No interactive input/output result was available. This remains an access limitation, not a calculation pass.
+
+- [HMRC umbrella calculator guidance](https://www.gov.uk/guidance/work-out-pay-from-an-umbrella-company) — updated 6 April 2026.
+- [HMRC PAYE calculator guidance](https://www.gov.uk/guidance/work-out-an-employees-income-tax) — updated 6 April 2026.
+
+### Holiday-pay source comparison
+
+The current statutory guidance confirms:
+- 12.07% accrual for qualifying irregular-hours and part-year workers for leave years beginning on or after 1 April 2024.
+- Accrual rounded to the nearest hour, with 0.5 hour or more rounded up. The implementation's `Math.floor(raw + 0.5)` matches that threshold.
+- Rolled-up holiday pay is restricted to eligible irregular-hours and part-year workers, paid alongside normal pay and separately identified.
+- The 52-week holiday-pay reference period uses up to 52 qualifying paid weeks, reaching back no further than 104 weeks; sickness and statutory leave weeks are excluded.
+
+The implementation contains regression cases for the 68-hour accrual example, 12.07% rolled-up calculation, half-hour rounding boundary, leave-year eligibility, 104-week window, excluded sickness/statutory-leave weeks, holiday-only paid weeks and exact assignment-to-gross reconciliation.
+
+**Remaining boundary:** the average-pay module accepts caller-supplied week eligibility and normal-remuneration amounts. It does not decide whether a payment is legally normal remuneration, whether a week is excluded, or whether all relevant weeks have been supplied. Its hourly conversion is an estimator used to value leave expressed in hours; it is not a substitute for an employer's legal determination of the applicable week's pay. This must be explained in product scope and tested against representative payroll records before any claim of full holiday-pay compliance.
+
+Official sources:
+- [GOV.UK — holiday entitlement accrual](https://www.gov.uk/holiday-entitlement-rights/calculate-leave-entitlement).
+- [GOV.UK — holiday pay and 52-week reference period](https://www.gov.uk/holiday-entitlement-rights/holiday-pay).
+- [GOV.UK — holiday pay and entitlement reforms, sections 6.2–6.4](https://www.gov.uk/government/publications/simplifying-holiday-entitlement-and-holiday-pay-calculations/holiday-pay-and-entitlement-reforms-from-1-january-2024).
+- [Acas — calculating holiday pay for irregular-hours and part-year workers](https://www.acas.org.uk/irregular-hours-and-part-year-workers/calculating-holiday-pay).
+
+### Current decision
+
+No code change is justified by these source checks alone. The official calculator result capture remains blocked, and the holiday-pay data-classification boundary remains an explicit release limitation. These should be resolved through an accessible live comparator / controlled anonymised payroll fixtures and clear UI disclosure, not by inventing expected results.
