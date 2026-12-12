@@ -99,3 +99,8 @@ Do not add more regression tests unless the independent comparator or practition
 - Cloudflare Pages preview deployment succeeded for the exact commit: https://bf03fb8f.uk-contractor-pay-checker.pages.dev.
 - PR #1 remains open, draft and unmerged. No production deployment, practitioner contact, external spend or merge has been authorised.
 - Release decision remains **NO-GO for public production launch**. Outstanding gates include independent payroll/legal assurance, manual accessibility, deployed runtime privacy verification, production domain/HTTPS/header checks and operational ownership/rollback controls. The internal readiness score remains 60/100.
+
+
+## Exact latest preview verification — 12 December 2026
+
+The `c14a21c` preview https://bf03fb8f.uk-contractor-pay-checker.pages.dev returned HTTP 200 and served the expected calculator. Browser Rendering confirmed the configured CSP and security headers, plus `X-Robots-Tag: noindex`; no HSTS was observed on preview. The accessibility tree exposed the main landmark, headings and expected labelled form controls. Some input accessible names include helper text, requiring manual assistive-technology review. These checks do not establish request-payload privacy, persistent browser storage behaviour, Cloudflare edge-log settings or production hostname security. The launch decision remains NO-GO pending those checks and the other documented assurance gates.
