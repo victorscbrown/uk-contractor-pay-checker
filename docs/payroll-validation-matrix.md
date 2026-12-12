@@ -4,7 +4,7 @@
 
 This document records reference scenarios used to validate the Phase 1 calculation engine. The expected values below are deterministic module-level calculations using the published 2026/27 parameters. They are not a claim that the calculator reproduces every HMRC Basic PAYE Tools result or an umbrella provider's actual payslip.
 
-**Validation status:** automated calculation and regression tests pass. Published HMRC arithmetic benchmarks are covered for student loans and holiday pay. HMRC also publishes a dedicated umbrella-pay calculator updated for 2026/27; direct scenario comparison against that tool, payroll-software comparison and payroll-specialist review remain outstanding.
+**Validation status:** latest full CI passed on `514cfde219ed1804e71cc3f5a7e8ac2bcd70c0d9`: 102 unit tests across 15 files, zero high-severity audit findings, TypeScript typecheck, production build, and 33 Playwright browser tests passed with 5 expected desktop-project skips. Published HMRC arithmetic benchmarks are covered for student loans and holiday pay. Direct scenario comparison against HMRC's umbrella calculator, payroll-software comparison and payroll-specialist review remain outstanding.
 
 ## Reference scenarios
 
