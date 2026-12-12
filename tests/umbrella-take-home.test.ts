@@ -232,7 +232,9 @@ describe("umbrella take-home pipeline", () => {
         assignmentIncome: poundsToPence(3_592.45),
         umbrellaMargin: poundsToPence(100),
         employerNiThreshold: poundsToPence(417),
-        employerNiRate: 15
+        employerNiRate: 15,
+        apprenticeshipLevyRate: 0.5,
+        employerPensionRate: 3
       },
       payroll: {
         ...base.payroll,
