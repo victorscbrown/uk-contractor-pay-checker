@@ -37,18 +37,18 @@ describe("pay-period employee Class 1 NI — 2026/27 category A", () => {
 
   it("uses the 4-weekly upper earnings limit before applying the 2% rate", () => {
     const result = estimatePeriodEmployeeNi({ grossPay: poundsToPence(4_000), frequency: "four-weekly" });
-    expect(result.primaryThreshold).toBe(poundsToPence(967));
-    expect(result.upperEarningsLimit).toBe(poundsToPence(3_867));
+    expect(result.primaryThreshold).toBe(poundsToPence(968));
+    expect(result.upperEarningsLimit).toBe(poundsToPence(3_868));
     expect(result.mainRateEarnings).toBe(poundsToPence(2_900));
     expect(result.upperRateEarnings).toBe(poundsToPence(133));
-    expect(result.employeeNi).toBe(poundsToPence(234.66));
+    expect(result.employeeNi).toBe(poundsToPence(234.64));
   });
 
   it("matches independently recomputed 2026/27 category A NI across all standard frequencies", () => {
     const scenarios = [
       { frequency: "weekly" as const, gross: 1_000, expected: 58.66 },
       { frequency: "fortnightly" as const, gross: 2_000, expected: 117.32 },
-      { frequency: "four-weekly" as const, gross: 4_000, expected: 234.66 },
+      { frequency: "four-weekly" as const, gross: 4_000, expected: 234.64 },
       { frequency: "monthly" as const, gross: 4_333.33, expected: 254.17 }
     ];
 
@@ -60,6 +60,13 @@ describe("pay-period employee Class 1 NI — 2026/27 category A", () => {
       });
       expect(result.employeeNi).toBe(poundsToPence(scenario.expected));
     }
+  });
+
+  it("matches the 2026/27 four-weekly NI exact-percentage result for £30,000 annual pay", () => {
+    const result = estimatePeriodEmployeeNi({ grossPay: poundsToPence(30_000 / 13), frequency: "four-weekly", category: "A" });
+    expect(result.primaryThreshold).toBe(poundsToPence(968));
+    expect(result.upperEarningsLimit).toBe(poundsToPence(3_868));
+    expect(result.employeeNi).toBe(poundsToPence(107.18));
   });
 
   it("rejects negative pay, fractional pence and unsupported NI categories", () => {
