@@ -1,0 +1,110 @@
+# Accessibility and privacy verification — 12 December 2026
+
+## Scope and evidence boundary
+
+This is a source-level and automated-test review of branch `holiday-pay-review`, commit `a85f3082a96300eea17ff341791197a41532485a`. It is not a manual browser audit, screen-reader certification, penetration test, production network capture or hosting-log inspection.
+
+Latest evidence:
+- Push CI run [49029864116](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49029864116): success.
+- Cloudflare Pages preview for `a85f308`: https://43db171c.uk-contractor-pay-checker.pages.dev
+- Pull request #1 remains draft and unmerged.
+
+## Accessibility findings
+
+### Automated coverage observed in source and CI
+
+The Playwright suite contains:
+- axe-core checks tagged WCAG 2.0/2.1 A/AA and WCAG 2.2 AA on initial, calculated-result, validation-error and holiday-enabled states.
+- Keyboard skip-link check to main content.
+- Keyboard traversal check to the calculate action and focus visibility checks.
+- Mobile viewport reflow/overflow checks at 320px and 375px, 390px and 430px layouts.
+- Mobile result focus/visibility checks after calculation.
+- Specific mobile touch target checks: input height at least 48px and holiday toggle at least 44px.
+- Desktop and mobile Chromium projects.
+
+The latest CI run passed all configured steps, including unit tests, TypeScript, production build, npm audit and desktop/mobile Playwright tests. This establishes automated regression coverage, not manual conformance.
+
+### Source-level positive observations
+
+- Document language is `en-GB`.
+- Form controls are associated with visible labels through the `Field` component.
+- Validation errors use `role="alert"` and receive programmatic focus.
+- A polite live region announces the calculated estimate.
+- The result panel receives focus after calculation.
+- A skip link is tested.
+- Reduced-motion preference is respected before smooth scrolling.
+- Native `details/summary` is used for optional disclosures.
+- Mobile CSS includes narrow-viewport wrapping and reflow adjustments.
+
+### Manual checks still outstanding
+
+No claim is made that these have been completed:
+1. VoiceOver on iOS Safari and/or NVDA with desktop Chrome/Firefox, including all form controls, optional disclosures, errors and result announcements.
+2. Keyboard-only completion on a real browser, including focus visibility and logical order through all optional/holiday controls.
+3. 200% and 400% zoom/reflow, text spacing overrides and browser text enlargement.
+4. Manual contrast verification for all states, borders, focus indicators, disabled controls and hover/focus combinations.
+5. Touch interaction on physical iOS and Android devices, including the large holiday-history text area and date controls.
+6. Screen orientation changes, browser chrome/safe-area behaviour and on-screen keyboard interactions.
+
+**Accessibility conclusion:** automated baseline is green; manual accessibility sign-off remains open. Do not describe the product as WCAG-certified.
+
+## Privacy and data-flow findings
+
+### Source-level checks performed
+
+Reviewed:
+- `package.json`
+- `index.html`
+- `vite.config.ts`
+- `src/main.tsx`
+- `src/App.tsx`
+- `src/styles.css`
+- `public/_headers`
+- Playwright configuration and browser tests.
+
+Findings:
+- Runtime dependencies in `package.json` are React and React DOM only. No analytics, advertising, session-replay, error-reporting or backend SDK is declared.
+- The inspected application entry point and main UI source contain no references to `localStorage`, `sessionStorage`, `indexedDB`, cookies, `fetch`, `XMLHttpRequest`, `sendBeacon`, `WebSocket`, analytics, PostHog, Google Analytics or Sentry.
+- The UI calls local calculation modules directly. The inspected app code contains no explicit outbound request implementation.
+- Vite configuration is a basic React build configuration.
+- The static Pages headers file sets a restrictive Content Security Policy. In particular, `connect-src 'self'` disallows cross-origin fetch/XHR/WebSocket connections from the page unless policy is changed. It also sets `default-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`, `form-action 'self'`, `base-uri 'self'`, `script-src 'self'` and `style-src 'self'`.
+- Additional configured headers include `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, restrictive `Permissions-Policy` and `Cross-Origin-Opener-Policy: same-origin`.
+
+### Important limitations of this review
+
+The above is not proof that the deployed page never transmits or stores data. The following remain unverified:
+- Full dependency/lockfile and built-asset inspection for transitive code and injected scripts.
+- Browser DevTools network capture on the exact preview build while entering synthetic values and calculating.
+- Browser storage inspection before and after calculation, reload and navigation.
+- Cloudflare Pages/edge access logs and any configured analytics/observability settings.
+- Production hostname, HTTPS, redirects, response headers and deployment environment.
+- Whether a future script, tag manager, browser extension or hosting configuration changes the data-flow picture.
+
+The privacy statement currently says: “Your inputs are processed locally in this browser. This page does not send or store your financial inputs.” The source review supports the intended architecture but does not justify treating that statement as independently verified in the deployed environment until runtime checks are complete.
+
+## Recommended next verification procedure
+
+Run this against the exact preview URL, not production, with synthetic values only:
+
+1. Open a clean browser profile with DevTools Network and Application/Storage panels available.
+2. Record requests on initial load, after changing inputs, after calculating, after opening optional and holiday sections, and after reload.
+3. Confirm no request payload, URL, header, beacon or telemetry event contains any entered value or calculation output.
+4. Inspect cookies, local/session storage, IndexedDB, Cache Storage and service workers before and after the flow.
+5. Confirm only expected same-origin static assets and application resources are requested; document any Cloudflare platform requests separately.
+6. Inspect response headers for the HTML document and all relevant assets; confirm CSP is actually delivered and has no unexpected violations.
+7. Repeat on the production hostname only after it exists and before public release.
+8. Retain redacted evidence with all user-entered values removed.
+
+Do not use real contractor pay, tax codes, employer details or payslips during this verification.
+
+## Release decision
+
+- Automated accessibility regression: **PASS**.
+- Manual accessibility review: **OPEN**.
+- Source-level privacy/data-flow review: **PASS WITH LIMITATIONS**.
+- Deployed runtime network/storage inspection: **OPEN**.
+- Production hosting/log/privacy verification: **OPEN**.
+
+A synthetic-data usability pilot may proceed only under the controls in `docs/pre-pilot-acceptance-review.md` and after explicit product-owner confirmation. A live-pay pilot and production launch remain **NO-GO** until the open gates are completed or the relevant functionality is disabled and residual risks are explicitly accepted.
+
+No external outreach, paid review, merge or production deployment is authorised by this review.
