@@ -4,7 +4,7 @@
 
 This document records reference scenarios used to validate the Phase 1 calculation engine. The expected values below are deterministic module-level calculations using the published 2026/27 parameters. They are not a claim that the calculator reproduces every HMRC Basic PAYE Tools result or an umbrella provider's actual payslip.
 
-**Source validation status (12 December 2026; calculation revision `2c88ab9`):** both GitHub Actions workflows passed. Checks included dependency audit (zero vulnerabilities), TypeScript typecheck, production build, 114 unit tests across 15 files, and 33 Playwright browser tests; 5 additional browser-project cases were intentionally skipped. Cloudflare confirmed a successful preview deployment for that revision. Published third-party comparisons now cover a cumulative monthly PAYE case and a £30,000 annual-pay example across weekly, fortnightly, four-weekly and monthly frequencies, including PAYE and employee NI. HMRC's interactive employee PAYE and umbrella calculators still redirect to cookie-blocked session pages, so broader live HMRC/payroll-engine comparisons and payroll-practitioner review remain outstanding.
+**Source validation status (12 December 2026; latest calculation/test revision `6587807`, documentation revision `3543e99`):** the new umbrella end-to-end regression now checks the published £30,000 annual-pay comparison across weekly, fortnightly, four-weekly and monthly frequencies. CI is running against the current review branch; final workflow and preview status will be recorded after completion. Previous completed CI on `a332790` passed dependency audit (zero vulnerabilities), TypeScript typecheck, production build, 114 unit tests across 15 files and 33 Playwright browser tests; 5 additional browser-project cases were intentionally skipped. Published third-party comparisons cover a cumulative monthly PAYE case and a £30,000 annual-pay example across all four regular frequencies, including PAYE and employee NI. Scottish monthly PAYE cases also match HMRC's published manual tables. HMRC's interactive PAYE and umbrella calculators redirected to cookie-blocked session pages. Independent payroll-practitioner review remains outstanding; see `docs/payroll-practitioner-review.md` and `docs/holiday-pay-practitioner-review.md`.
 
 ## Reference scenarios
 
@@ -15,6 +15,7 @@ This document records reference scenarios used to validate the Phase 1 calculati
 | PAYE — Scotland | Monthly £3,000, S1257L, non-cumulative | £392.27 estimated tax | PAYE tests; matches HMRC Scottish Table C2 |
 | PAYE — Scottish advanced/top boundary | Monthly £15,000, S1257L, non-cumulative | £5,666.00 estimated tax | Scottish upper-band regression test; matches HMRC Table C5 |
 | PAYE — external cumulative comparison | Monthly £3,000, 1257L, month 6; £18,000 YTD gross; £1,951.60 prior tax | £390.40 current tax; £2,342.00 cumulative liability | Matches published PayDocs 2026/27 example |
+| Umbrella pipeline — four-frequency comparison | £30,000 annual-pay worked example; no pension or student loan | Weekly £483.13; fortnightly £966.26; four-weekly £1,932.51; monthly £2,093.64 net | End-to-end regression reproduces published AfterTaxSalary PAYE and NI figures |
 | Employee NI | Monthly £3,000, category A | £156.16 employee NI | Period NI tests |
 | Student loan | Monthly £3,000, Plan 2 | £49 deduction after whole-pound rounding | Student-loan tests |
 | Postgraduate loan | Monthly £3,000 | £75 deduction after whole-pound rounding | Student-loan tests |
@@ -178,3 +179,8 @@ The document's printed figures reconcile arithmetically:
 **Validation boundary:** the source combines employer statutory costs into one figure and does not disclose the employer NI threshold/rate, levy allocation, pension basis, tax code, NI category, pension method, holiday-pay eligibility/treatment, or enough year-to-date payroll context to reproduce the calculations independently. The tax year is 2022/23, whereas the current engine is configured for 2026/27. Consequently, no PAYE, NI, pension, holiday entitlement, or umbrella-cost algorithm is marked as validated by this payslip. The automated fixture test checks only the four arithmetic identities above and the source date.
 
 The salary/holiday split is recorded exactly as printed. It is not evidence that the £240.06 holiday line was calculated using the current 12.07% statutory method; that method was not in force for this 2022 payslip.
+
+
+## Independent practitioner review
+
+A structured review brief now exists at `docs/payroll-practitioner-review.md`. It defines the umbrella assignment reconciliation, employer NI and Apprenticeship Levy assumptions, PAYE, employee NI, pension, student-loan and end-to-end payroll checks, together with the separate holiday-pay handoff. No practitioner has been engaged and no external cost is authorised.
