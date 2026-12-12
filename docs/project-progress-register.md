@@ -210,3 +210,11 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - Code/test commits: `63657b3` and `571bfc1`. Accessibility evidence note: [commit 758dc79](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/758dc79a52ed10bd426a5d4021b76ae7a3237597).
 - Latest CI runs for the code/test change: push `49039125363`, PR `49039127417`; status was in progress when checked. Do not claim pass until rechecked.
 - This closes the source-level ambiguity and adds automated coverage. Manual VoiceOver/NVDA testing, real-device keyboard review and speech output confirmation remain open. Launch readiness remains **60/100**; no merge or production deployment.
+
+
+### Accessibility refinement CI result — 12 December 2026
+
+- PR CI [49039127417](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49039127417) completed successfully for the result-announcement refinement and its updated mobile regression test. All configured steps passed: npm install, axe-core setup, high-severity dependency audit, TypeScript, unit tests, production build, Chromium setup and desktop/mobile Playwright suite.
+- Push CI [49039125363](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49039125363) had completed dependency audit, TypeScript, unit tests and production build successfully; desktop/mobile browser tests were still running at the time of this update.
+- Latest branch head is documentation-only commit `cb2c4357c3549e898a8ae6291ffa97d035eef31b`; the code/test change is contained in `571bfc11252ebbdb56b08639dd7ad60c1154dbd6`.
+- PR remains open, draft and unmerged; GitHub currently reports mergeable. No production deployment. Readiness remains **60/100**.
