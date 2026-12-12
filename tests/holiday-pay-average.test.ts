@@ -88,6 +88,24 @@ describe("52-week holiday pay average",()=>{
     expect(r.totalNormalRemunerationPence).toBe(520_000);
     expect(r.totalHoursWorked).toBe(520);
   });
+
+  it("rejects non-finite and negative worked-hour inputs",()=>{
+    const base=fridayWeeks(1)[0];
+    for (const hoursWorked of [-1, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(()=>calculateHolidayPayAverage({holidayStartDate:"2026-12-05",weekEndingDay:5,weeks:[{...base,hoursWorked}]})).toThrow(/Hours worked must be non-negative/);
+    }
+  });
+  it("rejects non-integer or unsafe remuneration amounts",()=>{
+    const base=fridayWeeks(1)[0];
+    for (const normalRemunerationPence of [1.5, Number.MAX_SAFE_INTEGER + 1]) {
+      expect(()=>calculateHolidayPayAverage({holidayStartDate:"2026-12-05",weekEndingDay:5,weeks:[{...base,normalRemunerationPence}]})).toThrow(/integer pence/);
+    }
+  });
+  it("rejects rows without an explicit eligibility classification",()=>{
+    const base=fridayWeeks(1)[0];
+    expect(()=>calculateHolidayPayAverage({holidayStartDate:"2026-12-05",weekEndingDay:5,weeks:[{...base,eligible:undefined as unknown as boolean}]})).toThrow(/eligibility must be specified/);
+  });
+
   it("rejects invalid money and invalid week-ending-day values",()=>{
     expect(()=>calculateHolidayPayAverage({holidayStartDate:"2026-12-05",weekEndingDay:5,weeks:[{...fridayWeeks(1)[0],normalRemunerationPence:-1}]})).toThrow(/integer pence/);
     expect(()=>calculateHolidayPayAverage({holidayStartDate:"2026-12-05",weekEndingDay:7,weeks:[]})).toThrow(/integer from 0/);
