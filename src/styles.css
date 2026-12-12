@@ -260,3 +260,34 @@ main { max-width: 1180px; margin: 0 auto; padding: 48px 28px 64px; }
 
 /* Keep the focused result heading clear of the mobile browser chrome. */
 .result-focus-heading { scroll-margin-top: 16px; }
+
+
+/* Preserve header and empty-result text reflow at enlarged mobile text sizes. */
+@media (max-width: 560px) {
+  .topbar {
+    height: auto;
+    min-height: 64px;
+    gap: 10px;
+    padding: 8px 17px;
+  }
+
+  .brand {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .brand-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .tax-year-pill {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .empty-checks > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
