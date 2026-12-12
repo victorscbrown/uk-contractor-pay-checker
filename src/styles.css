@@ -56,7 +56,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 48px 28px 64px; }
 .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 14px; }
 .field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
 .field-label { color: #35435c; font-size: 11px; font-weight: 750; }
-.field input, .field select, .field textarea { width: 100%; min-height: 43px; padding: 0 12px; outline: none; border: 1px solid #dce3eb; border-radius: 8px; background: #fff; color: var(--ink); font-size: 13px; transition: border-color .15s, box-shadow .15s; }
+.field input, .field select, .field textarea { width: 100%; min-height: 48px; padding: 0 12px; outline: none; border: 1px solid #dce3eb; border-radius: 8px; background: #fff; color: var(--ink); font-size: 13px; transition: border-color .15s, box-shadow .15s; }
 .field textarea { min-height: 140px; padding: 10px 12px; line-height: 1.5; resize: vertical; }
 .field input:focus, .field select:focus, .field textarea:focus { border-color: #31a992; box-shadow: 0 0 0 3px rgba(13,146,125,.11); }
 .field-hint { color: #59677d; font-size: 10px; line-height: 1.45; }
@@ -75,7 +75,8 @@ main { max-width: 1180px; margin: 0 auto; padding: 48px 28px 64px; }
 .toggle-row strong, .toggle-row span { display: block; }
 .toggle-row strong { color: #35435c; font-size: 11px; }
 .toggle-row > div > span { margin-top: 4px; color: #8994a5; font-size: 10px; }
-.switch { position: relative; display: inline-flex; width: 42px; height: 24px; flex: 0 0 42px; }
+.switch { position: relative; display: inline-flex; width: 44px; height: 44px; flex: 0 0 44px; align-items: center; justify-content: center; }
+.switch-track { position: relative; inset: auto; width: 42px; height: 24px; flex: 0 0 42px; }
 .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .switch-track { position: absolute; inset: 0; border-radius: 20px; background: #d9e0e8; cursor: pointer; transition: .2s; }
 .switch-track::after { content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.18); transition: .2s; }
@@ -255,3 +256,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 48px 28px 64px; }
 .result-caption {
   color: #4b5563;
 }
+
+
+/* Keep the focused result heading clear of the mobile browser chrome. */
+.result-focus-heading { scroll-margin-top: 16px; }
