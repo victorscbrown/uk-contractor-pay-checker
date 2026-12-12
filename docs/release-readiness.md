@@ -2,16 +2,16 @@
 
 ## Current decision
 
-**Code validation: passed for commit `b11010b`. Documentation is being consolidated; public payroll release: not yet approved.**
+**Latest branch validation: passed for commit `d7044a6`. Public payroll release: not yet approved.**
 
-The current branch is `holiday-pay-review`; pull request #1 remains open and draft, targeting `phase-1-calculation-foundation`. It is unmerged. The production default branch has not been changed. Cloudflare confirmed a successful preview deployment for code commit `b11010b` at https://da963fe5.uk-contractor-pay-checker.pages.dev. Subsequent commits in this review update documentation only; their CI and preview status must be checked separately.
+The current branch is `holiday-pay-review`; pull request #1 remains open and draft, targeting `phase-1-calculation-foundation`. It is unmerged. The production default branch has not been changed. Cloudflare confirmed a successful preview deployment for latest commit `d7044a6` at https://c233988b.uk-contractor-pay-checker.pages.dev. The application code itself is unchanged from the validated code commit `d2c1816`; the later commits consolidate release and validation documentation.
 
 ## Latest verified CI
 
-Both GitHub Actions runs completed successfully against code commit `b11010b709abc037fd711a87a275d096260ef862`:
+Both GitHub Actions runs completed successfully against latest branch commit `d7044a6d6526e9f6d258d9f8649e1e5e5c62e5df`:
 
-- Push run: [49020166102](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49020166102).
-- Pull-request run: [49020170478](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49020170478).
+- Push run: [49023039525](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49023039525).
+- Pull-request run: [49023045283](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49023045283).
 
 Each run completed:
 - Dependency installation and `npm audit --audit-level=high`: zero vulnerabilities.
@@ -21,7 +21,7 @@ Each run completed:
 - Playwright: 33 passed; 5 intentionally skipped desktop-project duplicates exercised by the mobile project.
 - Automated axe WCAG 2.2 A/AA checks: passed in desktop and mobile initial/result states.
 
-The tests cover the standard umbrella calculation, all four regular pay frequencies, cumulative PAYE, pension treatment, student loans, Scottish PAYE, rolled-up holiday pay integration, mobile layout/reflow, keyboard navigation and automated accessibility checks. The five skips are not failures.
+The tests cover the standard umbrella calculation, all four regular pay frequencies, cumulative PAYE, pension treatment, student loans, Scottish PAYE, rolled-up holiday pay integration, mobile layout/reflow, keyboard navigation and automated accessibility checks. Cloudflare confirmed the latest commit preview deployment succeeded. Security headers were independently observed on the immediately preceding code preview `b11010b`; production-host headers still require verification. The five skips are not failures.
 
 These results establish a green automated engineering build. They do not constitute HMRC approval, payroll certification, a complete visual review, assistive-technology testing or physical-device testing.
 
@@ -31,7 +31,7 @@ These results establish a green automated engineering build. They do not constit
 2. **Payroll specialist review.** Obtain a UK umbrella payroll practitioner's review of assignment reconciliation, PAYE, employee NI, pension, student loans and holiday-pay treatment. The review brief is prepared in `docs/payroll-practitioner-review.md`; the separate holiday-pay brief is `docs/holiday-pay-practitioner-review.md`. No practitioner has been engaged and no fee has been authorised.
 3. **Holiday-pay boundary.** The tool is not a full leave-year ledger. Worker classification, normal-remuneration inputs, protected absence, carry-over, contractual enhancements and termination cases require employer-specific/legal determination and specialist review.
 4. **Manual UX/accessibility.** Complete a targeted desktop/mobile visual inspection, keyboard-only pass and screen-reader check on real devices. Current Chromium automation and axe checks do not replace this.
-5. **Privacy and hosting verification.** The app/package inspection found no analytics SDK, advertising SDK, backend client or application API integration; the form calculations run through local modules in the browser. A successful preview deployment is confirmed, but actual response headers/CSP, browser network requests, hosting logs and production domain/HTTPS behaviour have not been inspected. Verify those before launch and preserve the requirement that financial inputs are not transmitted to analytics or advertising services.
+5. **Privacy and hosting verification.** The app/package inspection found no analytics SDK, advertising SDK, backend client or application API integration; the form calculations run through local modules in the browser. A successful preview deployment is confirmed. The configured CSP and security headers were observed on the deployed code preview `b11010b`; a production-host check, full browser network-request inspection, hosting-log verification and production domain/HTTPS behaviour remain outstanding. Verify those before launch and preserve the requirement that financial inputs are not transmitted to analytics or advertising services.
 6. **Operational readiness.** Confirm production domain/HTTPS, monitoring that does not capture financial inputs, deployment ownership and rollback procedure.
 
 ## Product and calculation boundaries to disclose
