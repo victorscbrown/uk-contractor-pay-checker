@@ -471,3 +471,52 @@ test("Northern Ireland cannot use the Great Britain holiday-pay estimator", asyn
   await expect(page.getByRole("alert")).toContainText(/not available for Northern Ireland/i);
   await expect(page.getByText("Estimated take-home per month", { exact: true })).toHaveCount(0);
 });
+
+
+test("pay inputs remain in the browser and are not persisted or sent to third-party origins", async ({ page, context }) => {
+  const unexpectedRequests: string[] = [];
+  const appOrigin = new URL("http://127.0.0.1:4173");
+
+  page.on("request", request => {
+    const url = new URL(request.url());
+    if (url.hostname !== appOrigin.hostname || url.port !== appOrigin.port) {
+      unexpectedRequests.push(request.url());
+    }
+  });
+
+  await page.goto("/");
+  await page.getByLabel(/Contract day rate/).fill("517.25");
+  await page.getByLabel(/Umbrella margin per week/).fill("23.50");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  await expect(page.getByText("Estimated take-home per month", { exact: true })).toBeVisible();
+
+  const browserState = await page.evaluate(async () => ({
+    localStorageKeys: Object.keys(localStorage),
+    sessionStorageKeys: Object.keys(sessionStorage),
+    cookieString: document.cookie,
+    indexedDbNames: typeof indexedDB.databases === "function"
+      ? (await indexedDB.databases()).map(database => database.name).filter(Boolean)
+      : ["inspection-unavailable"],
+    cacheNames: "caches" in window ? await caches.keys() : ["inspection-unavailable"],
+    serviceWorkerRegistrations: "serviceWorker" in navigator
+      ? (await navigator.serviceWorker.getRegistrations()).length
+      : -1,
+    url: window.location.href
+  }));
+  const cookies = await context.cookies();
+
+  expect(browserState.localStorageKeys).toEqual([]);
+  expect(browserState.sessionStorageKeys).toEqual([]);
+  expect(browserState.cookieString).toBe("");
+  expect(browserState.indexedDbNames).toEqual([]);
+  expect(browserState.cacheNames).toEqual([]);
+  expect(browserState.serviceWorkerRegistrations).toBe(0);
+  expect(cookies).toEqual([]);
+  expect(browserState.url).not.toContain("517.25");
+  expect(browserState.url).not.toContain("23.50");
+  expect(unexpectedRequests).toEqual([]);
+
+  await page.reload();
+  await expect(page.getByLabel(/Contract day rate/)).toHaveValue("500");
+  await expect(page.getByLabel(/Umbrella margin per week/)).toHaveValue("20");
+});
