@@ -94,10 +94,20 @@ function App() {
   const [result, setResult] = useState<UmbrellaTakeHomeResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const errorRef = useRef<HTMLDivElement>(null);
+  const resultHeadingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     if (error) errorRef.current?.focus();
   }, [error]);
+
+  useEffect(() => {
+    if (!result) return;
+    const heading = resultHeadingRef.current;
+    if (!heading) return;
+    heading.focus({ preventScroll: true });
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    heading.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  }, [result]);
 
   function calculate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -452,6 +462,7 @@ function App() {
           </p>
           <aside className="results-column">
             <section className={`result-panel ${result ? "has-result" : ""}`}>
+              <h2 ref={resultHeadingRef} className="sr-only result-focus-heading" tabIndex={-1}>Your take-home estimate</h2>
               <div className="result-topline">
                 <span className="section-kicker">YOUR ESTIMATE</span>
                 <span className="estimate-tag">Illustrative</span>
