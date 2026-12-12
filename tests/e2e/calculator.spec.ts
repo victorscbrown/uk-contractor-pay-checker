@@ -408,6 +408,21 @@ test("mobile calculator remains usable with 200 percent text-size enlargement", 
 
     const viewport = document.documentElement.clientWidth;
     const pageWidth = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
+    const overflowingElements = Array.from(document.querySelectorAll<HTMLElement>("body *")).map((element) => {
+      const rect = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      return {
+        element: element.tagName.toLowerCase(),
+        className: typeof element.className === "string" ? element.className : "",
+        text: (element.innerText || "").slice(0, 60),
+        left: Math.round(rect.left * 100) / 100,
+        right: Math.round(rect.right * 100) / 100,
+        width: Math.round(rect.width * 100) / 100,
+        scrollWidth: element.scrollWidth,
+        clientWidth: element.clientWidth,
+        overflowX: style.overflowX
+      };
+    }).filter((element) => element.right > viewport + 0.5 || element.left < -0.5 || element.scrollWidth > element.clientWidth + 1);
     const labels = Array.from(document.querySelectorAll<HTMLElement>(".field-label"));
     const clippedLabels = labels.filter((label) => label.scrollWidth > label.clientWidth + 1);
     const button = document.querySelector<HTMLElement>(".calculate-button");
@@ -422,6 +437,7 @@ test("mobile calculator remains usable with 200 percent text-size enlargement", 
     return {
       viewport,
       pageWidth,
+      overflowingElements,
       labelCount: labels.length,
       clippedLabelCount: clippedLabels.length,
       buttonHeight: buttonRect?.height ?? 0,
