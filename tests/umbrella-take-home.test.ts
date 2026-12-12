@@ -53,7 +53,7 @@ describe("umbrella take-home pipeline", () => {
     expect(result.employeePensionPayrollDeduction).toBe(poundsToPence(124));
     expect(result.taxableGrossForPaye).toBe(poundsToPence(2_876));
     expect(result.paye.estimatedTaxThisPeriod).toBe(poundsToPence(365.40));
-    expect(result.netTakeHomePay).toBe(poundsToPence(2_354.14));
+    expect(result.netTakeHomePay).toBe(poundsToPence(2_354.44));
   });
 
   it("requires cumulative pension history for a net-pay arrangement", () => {
