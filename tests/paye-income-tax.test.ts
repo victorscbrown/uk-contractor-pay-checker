@@ -49,6 +49,22 @@ describe("pay-period PAYE Income Tax estimator", () => {
     expect(() => estimatePayeIncomeTax({ ...base, frequency: "daily" as never })).toThrow(/pay frequency/);
   });
 
+  it("rejects unsupported tax-code suffixes instead of treating them as an L code", () => {
+    const base = {
+      currentPeriodGrossPay: poundsToPence(3_000),
+      frequency: "monthly" as const,
+      periodNumber: 1,
+      jurisdiction: "england" as const,
+      basis: "non-cumulative" as const
+    };
+    for (const taxCode of ["1257M", "1257N", "1257T", "1257Y", "S1257M"]) {
+      expect(() => estimatePayeIncomeTax({ ...base, taxCode }))
+        .toThrow(/Unsupported tax-code suffix/);
+    }
+    expect(estimatePayeIncomeTax({ ...base, taxCode: "1257L" }).estimatedTaxThisPeriod)
+      .toBe(poundsToPence(390.50));
+  });
+
   it("supports BR and NT codes and rejects K codes", () => {
     const base = { currentPeriodGrossPay: poundsToPence(2_000), frequency: "monthly" as const, periodNumber: 1, jurisdiction: "england" as const, basis: "non-cumulative" as const };
     expect(estimatePayeIncomeTax({ ...base, taxCode: "BR" }).estimatedTaxThisPeriod).toBe(poundsToPence(400));
