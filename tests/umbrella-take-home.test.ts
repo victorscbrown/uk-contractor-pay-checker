@@ -153,6 +153,72 @@ describe("umbrella take-home pipeline", () => {
     }
   });
 
+  it("reconciles employer-side costs and all employee deductions in one combined monthly scenario", () => {
+    // Independently derived assignment funding: £3,000 gross + £387.45 employer NI
+    // + £15 levy allocation + £90 employer pension + £100 margin = £3,592.45.
+    // Employee-side references: PAYE £390.20; NI £156.16; Plan 2 £49;
+    // postgraduate loan £75; qualifying pension earnings £2,480.
+    const combinedAssignment = {
+      assignmentIncome: poundsToPence(3_592.45),
+      umbrellaMargin: poundsToPence(100),
+      employerNiThreshold: poundsToPence(417),
+      employerNiRate: 15,
+      apprenticeshipLevyRate: 0.5,
+      employerPensionRate: 3
+    };
+
+    const reliefAtSource = calculateUmbrellaTakeHome({
+      assignment: combinedAssignment,
+      payroll: {
+        ...base.payroll,
+        studentLoanPlan: "plan-2",
+        postgraduateLoan: true,
+        pension: { employeeRatePercent: 5, taxReliefMethod: "relief-at-source" }
+      }
+    });
+
+    expect(reliefAtSource.grossEmploymentPay).toBe(poundsToPence(3_000));
+    expect(reliefAtSource.assignment.employerNationalInsurance).toBe(poundsToPence(387.45));
+    expect(reliefAtSource.assignment.apprenticeshipLevy).toBe(poundsToPence(15));
+    expect(reliefAtSource.assignment.employerPensionCost).toBe(poundsToPence(90));
+    expect(reliefAtSource.assignment.umbrellaMargin).toBe(poundsToPence(100));
+    expect(reliefAtSource.assignment.unallocatedBalance).toBe(0);
+    expect(reliefAtSource.paye.estimatedTaxThisPeriod).toBe(poundsToPence(390.20));
+    expect(reliefAtSource.employeeNi.employeeNi).toBe(poundsToPence(156.16));
+    expect(reliefAtSource.pension?.qualifyingEarnings).toBe(poundsToPence(2_480));
+    expect(reliefAtSource.pension?.grossEmployeeContribution).toBe(poundsToPence(124));
+    expect(reliefAtSource.employeePensionPayrollDeduction).toBe(poundsToPence(99.20));
+    expect(reliefAtSource.pension?.basicRateTaxRelief).toBe(poundsToPence(24.80));
+    expect(reliefAtSource.studentLoans.studentLoan?.deduction).toBe(poundsToPence(49));
+    expect(reliefAtSource.studentLoans.postgraduateLoan?.deduction).toBe(poundsToPence(75));
+    expect(reliefAtSource.studentLoans.totalDeduction).toBe(poundsToPence(124));
+    expect(reliefAtSource.totalEmployeeDeductions).toBe(poundsToPence(769.56));
+    expect(reliefAtSource.netTakeHomePay).toBe(poundsToPence(2_230.44));
+
+    const netPay = calculateUmbrellaTakeHome({
+      assignment: combinedAssignment,
+      payroll: {
+        ...base.payroll,
+        studentLoanPlan: "plan-2",
+        postgraduateLoan: true,
+        pension: { employeeRatePercent: 5, taxReliefMethod: "net-pay" }
+      }
+    });
+
+    // Net-pay pension reduces PAYE taxable pay by £124; NI and loan
+    // deductions remain based on gross NI-able earnings.
+    expect(netPay.taxableGrossForPaye).toBe(poundsToPence(2_876));
+    expect(netPay.paye.estimatedTaxThisPeriod).toBe(poundsToPence(365.40));
+    expect(netPay.employeeNi.employeeNi).toBe(poundsToPence(156.16));
+    expect(netPay.employeePensionPayrollDeduction).toBe(poundsToPence(124));
+    expect(netPay.studentLoans.totalDeduction).toBe(poundsToPence(124));
+    expect(netPay.totalEmployeeDeductions).toBe(poundsToPence(769.56));
+    expect(netPay.netTakeHomePay).toBe(poundsToPence(2_230.44));
+    expect(netPay.employerCosts.employerNationalInsurance).toBe(poundsToPence(387.45));
+    expect(netPay.employerCosts.apprenticeshipLevy).toBe(poundsToPence(15));
+    expect(netPay.employerCosts.employerPension).toBe(poundsToPence(90));
+  });
+
   it("rejects missing cumulative gross pay", () => {
     expect(() => calculateUmbrellaTakeHome({
       ...base, payroll: { ...base.payroll, payeBasis: "cumulative" as const }
