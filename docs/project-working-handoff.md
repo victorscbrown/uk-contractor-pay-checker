@@ -80,3 +80,14 @@
 - Work in coherent, meaningful batches. Update the progress register after material completion, not after every trivial step.
 - Never report background work or activity that did not happen in the current session.
 - If conversation context becomes full, start a fresh conversation and provide this file as the continuity reference; do not repeat the entire history.
+
+
+## Latest verified product-journey change — 13 December 2026
+
+- Latest application/test head: `2119f2f44c06ce30edfbc6f75630803c6bf38e2b`.
+- Rolled-up holiday pay no longer asks for a current hourly rate that is not used to value an unpaid holiday liability. The current hourly-rate field remains required for accrue-and-pay treatment, where the indicative accrued holiday value uses it.
+- Application commit: `cd62496cab31590b28e7b3229cd91b0f510c1452`. Browser regression: `2119f2f44c06ce30edfbc6f75630803c6bf38e2b`.
+- Both combined-head workflows passed: push [49097726362](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49097726362) and PR [49097728099](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49097728099). Audit, TypeScript, unit tests, production build, Chromium setup and desktop/mobile Playwright all passed.
+- Previous subtotal-label regression correction [1b18735](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/1b18735b95bfd0870cf050dbff85512f142ee0c8) also passed push [49097494670](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49097494670) and PR [49097499320](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49097499320).
+- PR #1 remains open, draft and unmerged. No merge or production deployment is authorised.
+- Continue with the remaining product-journey review and evidence-based release gates. Do not claim full visual inspection, manual keyboard/screen-reader testing or physical-device checks until actually performed.
