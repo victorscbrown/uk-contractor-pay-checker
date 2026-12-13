@@ -89,6 +89,7 @@ test("calculator renders and produces an umbrella PAYE estimate", async ({ page 
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
 
   await expect(page.getByText("Estimated take-home per month", { exact: true })).toBeVisible();
+  await expect(page.locator(".result-line").filter({ hasText: "PAYE calculation basis" })).toContainText("Non-cumulative (Week 1 / Month 1)");
   await expect(page.locator(".result-line").filter({ hasText: "Total employee deductions" })).toBeVisible();
   await expect(page.locator(".gross-callout")).toContainText("Gross employment pay before employee deductions");
   await expect(page.locator(".result-line").filter({ hasText: "Total employer-side costs and umbrella margin" })).toBeVisible();
@@ -268,6 +269,7 @@ test("cumulative PAYE accepts year-to-date figures for a later pay period", asyn
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
 
   await expect(page.getByText("Estimated take-home per month", { exact: true })).toBeVisible();
+  await expect(page.locator(".result-line").filter({ hasText: "PAYE calculation basis" })).toContainText("Cumulative (period 2)");
   await expect(page.locator(".net-figure")).toContainText("£");
 });
 
