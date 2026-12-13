@@ -481,7 +481,19 @@ function App() {
                           <option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday (usual default)</option>
                         </select>
                       </Field>
-                      <Field label="52-week holiday-pay reference history" hint="Enter complete pay weeks only, ending on the day selected above. Use gross pay before employee tax, NI and pension deductions. Include holiday pay for irregular-hours/part-year workers, even if it is the only pay in a week: enter the holiday pay, 0 hours worked and eligible=true. Exclude and mark the whole week eligible=false if any sickness or statutory family leave occurred, or no pay was due; use earlier qualifying paid weeks instead. Do not count SSP, SMP or other statutory-leave payments as normal remuneration. Include qualifying task-linked commission, status-related payments and regularly paid overtime. Bonus and allowance treatment depends on the payment; do not assume reimbursements qualify. Format: week-ending date, total qualifying remuneration in £, hours actually worked, eligible (true/false). Supply up to 104 complete weeks.">
+                      <details className="holiday-history-guidance">
+                        <summary>How to prepare your weekly pay history</summary>
+                        <p>Enter complete payroll weeks from the 104 weeks before your holiday. The estimate selects the latest 52 eligible paid weeks; if fewer are available, it uses those available.</p>
+                        <ul>
+                          <li>Use gross qualifying pay before Income Tax, National Insurance and pension deductions, plus hours actually worked.</li>
+                          <li>Include holiday pay in a paid week. A holiday-only week can have 0 hours worked and still be eligible.</li>
+                          <li>Mark a week ineligible if it includes sickness or statutory family leave, or no pay was due. Do not include statutory sick or family-leave payments as normal remuneration.</li>
+                          <li>Include qualifying regular overtime, commission and status-related payments. Bonus and allowance treatment depends on the payment; exclude expense reimbursements.</li>
+                        </ul>
+                        <p>Enter one row per week: <strong>week-ending date, qualifying gross pay in pounds, hours worked, eligible</strong>. Use true or false for eligibility.</p>
+                        <pre>2026-11-28,1000.00,40,true{"\n"}2026-11-21,950.00,38,true{"\n"}2026-11-14,0,0,false</pre>
+                      </details>
+                      <Field label="Holiday-pay reference history (up to 104 weeks)" hint="Paste one row per complete pay week, ending on the selected day. The calculator uses the latest 52 eligible paid weeks in the 104-week window.">
                         <textarea className="reference-history-input" autoCapitalize="off" autoCorrect="off" spellCheck={false} rows={7} value={holidayReferenceCsv} onChange={e => setHolidayReferenceCsv(e.target.value)} placeholder={"2026-11-28,1000.00,40,true\n2026-11-21,950.00,38,true\n2026-11-14,0,0,false"} />
                       </Field>
                     </> : null}
@@ -537,7 +549,11 @@ function App() {
                     <div className="result-line"><span>Total accrued entitlement</span><strong>{result.holiday.holiday.closingAccruedTotalHolidayHours.toFixed(1)} / {result.holiday.holiday.statutoryCapHours?.toFixed(1)} hrs</strong></div>
                     <div className="result-line"><span>Statutory annual cap</span><strong>{result.holiday.holiday.statutoryCapReached ? "Reached" : "Not reached"}</strong></div>
                     {result.holiday.holiday.rolledUpHolidayPayPence > 0 ? <div className="result-line"><span>Rolled-up holiday pay included in gross</span><strong>{money(result.holiday.holiday.rolledUpHolidayPayPence)}</strong></div> : null}
-                    {result.holiday.referencePeriodAverage ? <div className="result-line"><span>Reference weeks used</span><strong>{result.holiday.referencePeriodAverage.weeksConsidered}</strong></div> : null}
+                    {result.holiday.referencePeriodAverage ? <>
+                      <div className="result-line"><span>Average hourly rate used for holiday pay</span><strong>{result.holiday.referencePeriodAverage.averageHourlyRatePence === null ? "Unavailable" : money(result.holiday.referencePeriodAverage.averageHourlyRatePence)}</strong></div>
+                      <div className="result-line"><span>Eligible paid weeks used</span><strong>{result.holiday.referencePeriodAverage.weeksConsidered} of up to 52</strong></div>
+                      {result.holiday.referencePeriodAverage.oldestWeekEndingDate && result.holiday.referencePeriodAverage.newestWeekEndingDate ? <div className="result-line"><span>Weeks covered</span><strong>{result.holiday.referencePeriodAverage.oldestWeekEndingDate.split("-").reverse().join("/")} – {result.holiday.referencePeriodAverage.newestWeekEndingDate.split("-").reverse().join("/")}</strong></div> : null}
+                    </> : null}
                   </> : null}
                   <div className="result-line"><span>Income Tax</span><strong>{money(result.paye.estimatedTaxThisPeriod)}</strong></div>
                   <div className="result-line"><span>Employee National Insurance</span><strong>{money(result.employeeNi.employeeNi)}</strong></div>
