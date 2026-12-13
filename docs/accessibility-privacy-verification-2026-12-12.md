@@ -12,6 +12,12 @@ Latest evidence:
 
 ## Accessibility findings
 
+### Field label and helper-text correction — 13 December 2026
+
+The reusable `Field` component previously placed helper text inside the wrapping `<label>`. This risked making explanatory guidance part of the control's accessible name. The component now renders a visible `<label htmlFor>` separately from the control and places helper text in a separate element referenced with `aria-describedby`. The control ID and hint ID are generated with React `useId`; nested input wrappers are traversed so the association works for prefixed and suffixed inputs as well as direct controls.
+
+Regression coverage verifies the accessible name and description for the day-rate and umbrella-margin inputs, and the accessible name for pay frequency and the holiday-pay toggle. Commit `b114fc884b959cedb0d39a92a78749208f1f6e09` contains the final implementation and the new Playwright assertions. Push CI run [49041985873](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49041985873) passed all configured checks, including desktop and mobile browser tests.
+
 ### Automated coverage observed in source and CI
 
 The Playwright suite contains:
@@ -29,9 +35,9 @@ The latest pull-request CI run passed all configured steps: dependency installat
 
 - Document language is `en-GB`.
 - Form controls are associated with visible labels through the `Field` component.
-- Validation errors use `role="alert"` and receive programmatic focus.
+- Validation errors are rendered with `role="alert"`; the current source does not explicitly move keyboard focus to the error container.
 - A polite live region announces the calculated estimate.
-- The result panel receives focus after calculation.
+- After calculation, the result panel is scrolled into view (respecting reduced-motion preference); focus remains on the Calculate button and a separate polite live region announces the estimate. The result panel has `tabIndex={-1}` but is not programmatically focused.
 - A skip link is tested.
 - Reduced-motion preference is respected before smooth scrolling.
 - Native `details/summary` is used for optional disclosures.
@@ -325,3 +331,13 @@ A source review also identified that custom calculation errors were both program
 Latest branch-head verification: push CI [49087832527](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49087832527) and PR CI [49087837526](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49087837526) both passed on `5351e895f21f8f94e4c7470c37c26670c37d649d`. All configured CI stages passed, including desktop/mobile Playwright.
 
 Manual VoiceOver/NVDA/TalkBack speech-output verification and physical-device testing remain **not executed**. The manual test plan remains a plan, not a sign-off. No production deployment or PR merge has occurred.
+
+
+### Result announcement and field semantics recheck — 13 December 2026
+
+- Push CI run `49041985873` passed on commit `b114fc8`, including `npm audit`, typecheck, unit tests, production build, and desktop/mobile Playwright.
+- The `Field` component now separates accessible names from helper descriptions. The test asserts both name and description for two wrapped numeric inputs, and name-only for a select and the holiday toggle.
+- The pension and holiday switches use explicit `aria-labelledby` and `aria-describedby` references.
+- Optional deductions and advanced assumptions use native `details`/`summary` disclosure semantics.
+- Validation errors are announced through `role="alert"`; no explicit focus transfer to the error element is implemented. This is recorded as an observation, not a proven defect; keyboard and assistive-technology behaviour still requires manual verification.
+- Result updates use a polite live region; the viewport scrolls to the result while focus remains on the Calculate button. Automated tests cover the announcement and retained focus. Manual screen-reader confirmation remains open.
