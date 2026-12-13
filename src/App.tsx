@@ -410,7 +410,7 @@ function App() {
 
                 {pensionEnabled ? (
                   <div className="field-grid compact-grid">
-                    <Field label="Employee contribution">
+                    <Field label="Employee contribution" hint="Percentage of statutory qualifying earnings, not your full gross employment pay. Your scheme may use a different pensionable-pay basis.">
                       <div className="input-with-suffix"><input inputMode="decimal" type="number" min="0" max="100" step="0.1" value={employeePensionRate} onChange={e => setEmployeePensionRate(e.target.value)} /><span>%</span></div>
                     </Field>
                     <Field label="Pension tax treatment">
