@@ -27,7 +27,7 @@ Record:
 | AT-03 | Windows + NVDA + Firefox or Chrome | Navigate through all visible fields, including optional and advanced sections. | Each input, select and textarea has a meaningful name. Helper text is available separately where present. No unexplained or unnamed control. |
 | AT-04 | Windows + NVDA + Firefox or Chrome | Expand “Student loans and pension”, then “Advanced employer cost assumptions”. | Native disclosure state is announced; nested disclosure can be opened and closed; focus remains predictable. |
 | AT-05 | Windows + NVDA + Firefox or Chrome | Toggle employee pension and holiday-pay treatment. | Each switch is announced using its visible label, with supporting description and checked/unchecked state. Space toggles the focused switch. |
-| AT-06 | Windows + NVDA + Firefox or Chrome | Enter an umbrella margin greater than assignment income and calculate. | The validation alert is announced, focus moves to the error, and the error text explains the problem. Correcting an input clears the stale error. |
+| AT-06 | Windows + NVDA + Firefox or Chrome | Enter an umbrella margin greater than assignment income and calculate. | The validation alert is announced without an additional programmatic focus transfer; focus remains on the Calculate button, and the error text explains the problem. Correcting an input clears the stale error. |
 | AT-07 | Windows + NVDA + Firefox or Chrome | Calculate a valid estimate. | Focus remains on the Calculate button; the result scrolls into view; the polite status region announces the estimate once. No duplicate or competing result announcement. |
 | AT-08 | macOS + VoiceOver + Safari | Repeat AT-01 through AT-07. | Equivalent names, descriptions, disclosure states, error announcement and result announcement. Note actual speech wording and timing. |
 | AT-09 | iOS + VoiceOver + Safari | Navigate the initial calculator and optional disclosures using swipe navigation. | Controls are in a logical reading order; labels/descriptions and switch states are clear; disclosure controls operate; no focus trap. |
@@ -53,7 +53,7 @@ Record:
 - Native disclosure state and expanded/collapsed behaviour are conveyed.
 
 ### Errors and results
-- Custom calculation errors are announced as alerts and receive focus.
+- Custom calculation errors are exposed through an assertive alert. Focus remains on the Calculate button to avoid a second announcement caused by focusing the alert itself.
 - Native required-field validation remains understandable and the invalid field is discoverable.
 - Successful calculation leaves focus on the Calculate button.
 - The result status is announced politely and once; the result content is available through normal reading navigation.
