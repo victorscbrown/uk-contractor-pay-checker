@@ -836,3 +836,22 @@ test("calculated results fit narrow mobile viewports without horizontal page scr
     await expect(page.locator(".result-assumptions")).toBeVisible();
   }
 });
+
+
+test("mobile form controls use at least 16px text to prevent iOS Safari focus zoom", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium-mobile", "Mobile input-focus sizing check runs in the mobile Chromium project.");
+  for (const width of [320, 360, 375, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    const dayRate = page.getByLabel(/Contract day rate/);
+    const before = await page.evaluate(() => document.documentElement.scrollWidth);
+    await dayRate.focus();
+    const focused = await dayRate.evaluate(element => ({
+      fontSize: Number.parseFloat(getComputedStyle(element).fontSize),
+      viewport: document.documentElement.clientWidth,
+      document: document.documentElement.scrollWidth
+    }));
+    expect(focused.fontSize, JSON.stringify({ width, focused })).toBeGreaterThanOrEqual(16);
+    expect(focused.document, JSON.stringify({ width, before, focused })).toBeLessThanOrEqual(focused.viewport);
+  }
+});
