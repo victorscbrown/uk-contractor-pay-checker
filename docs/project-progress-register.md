@@ -352,3 +352,11 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - Product review confirmed that reference-history fields were already conditionally requested only when leave hours are entered. The explanatory copy was nevertheless unclear during an accrual-only estimate. Application commit [4d2757d](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/4d2757dce63a3fa434da0c9f96ea764efce66c3c) now explicitly explains that no historical pay data is needed for accrual-only estimates and describes the additional information needed when estimating pay for leave taken. The result footnote terminology was aligned with the revised assignment-cost label.
 - Browser regression commit [1d75019](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/1d750194935282eaa7afdc3e9e026ec0c4e5b62a) asserts that accrual-only estimates do not expose the 52-week history field, and that the field appears when leave is taken. CI for this latest commit has not yet been reported; no pass is claimed.
 - PR #1 remains open and draft. No merge or production deployment has been performed.
+
+
+## Pension input guidance — 13 December 2026
+
+- End-to-end review found the employee pension percentage field did not explain that its default statutory illustration applies the percentage to qualifying earnings rather than full gross employment pay. This distinction matters because the employer pension cost input is separately expressed as a percentage of gross pay.
+- Application commit [767db52](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/767db52fa055994706c1dd28a6508b36e128f2e3) adds explicit field guidance and notes that an actual scheme may use a different pensionable-pay basis.
+- Browser regression commit [4036215](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/4036215d635b09bda12421d5a2fa690f619ae792) asserts the field's accessible name and description. CI has not yet returned for this latest change; no pass is claimed.
+- The holiday-pay changes immediately preceding this passed both push [49092627616](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49092627616) and PR [49092632514](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49092632514).
