@@ -244,3 +244,11 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - Extended Playwright assertions to require exact accessible names for the brand link and Calculate action.
 - Push CI [49081381889](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49081381889) and PR CI [49081385202](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49081385202) both passed on `26af8e8e5ce127960586fb70d5030dcb6e86e081`.
 - Manual VoiceOver/NVDA and physical-device verification remain open. Formal readiness remains **60/100**; PR #1 remains open, draft and unmerged.
+
+
+### Static security-header/CSP source review — 13 December 2026
+
+- Reviewed `public/_headers`: nosniff, strict-origin referrer policy, frame denial, restrictive Permissions Policy, COOP and restrictive same-origin CSP are configured.
+- Reviewed app and stylesheet source: no inline style props, `dangerouslySetInnerHTML`, direct `innerHTML`, `eval`, `new Function`, `document.write`, external CSS imports or CSS URL resources found. Existing CSP does not need relaxation based on the inspected source.
+- This is source/configuration evidence only. Actual Cloudflare response headers, production TLS/HSTS and subdomain configuration remain unverified; HSTS is not specified in `public/_headers`. No Cloudflare configuration or production deployment was changed.
+- Launch readiness remains **60/100**.
