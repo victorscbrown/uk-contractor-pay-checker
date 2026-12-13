@@ -149,3 +149,12 @@
 - Current manual accessibility matrix remains unexecuted. Product-owner acceptance script is prepared but not run. Do not conflate automated browser tests with manual VoiceOver/NVDA/TalkBack or physical-device testing.
 - Official GOV.UK guidance was checked for the 12.07% accrual rounding example; current implementation's nearest-hour result is consistent with the official 68-hour example (8.2076 rounds to 8). No defect was identified in that specific rule.
 - The next engineering batch is to complete current CI, validate the exact branch preview and conduct a focused source/test review of the remaining high-risk calculation and UX boundaries. Then present the preview and acceptance script for actual human testing. Do not use an arbitrary percentage as the main status measure.
+
+
+## Latest verified branch state — 13 December 2026
+
+- Exact head: `c3dda4993aea2785ad5c6cbb04c9a784d01b4921` (`c3dda49`). Push CI [49102205552](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49102205552) and PR CI [49102210915](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49102210915) both passed all stages, including desktop/mobile Playwright.
+- Added the GOV.UK rolled-up holiday-pay £364.70 worked-example regression (£44.06). This addresses missing regression coverage; no prior formula defect was confirmed.
+- Exact preview deployment: https://98099a72.uk-contractor-pay-checker.pages.dev. Branch alias: https://holiday-pay-review.uk-contractor-pay-checker.pages.dev.
+- Product-owner acceptance script remains unexecuted; manual screen-reader and physical-device checks remain outstanding. Do not label this build RC.
+- PR #1 remains open, draft and unmerged. Production branch/deployment untouched. Continue the substantive calculation/UX review and then obtain actual human test observations; no merge, promotion, domain or hosting work at this stage.
