@@ -32,6 +32,8 @@ test("field labels and helper descriptions remain distinct through nested input 
 
 test("every visible form control has an accessible name across optional and advanced states", async ({ page }) => {
   await page.goto("/");
+  await expect(page.getByRole("link", { name: "UK Contractor Pay Checker", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Calculate my take-home", exact: true })).toBeVisible();
 
   await page.locator("details.optional-deductions").locator(":scope > summary").click();
   await page.locator("details.advanced-options").locator(":scope > summary").click();
