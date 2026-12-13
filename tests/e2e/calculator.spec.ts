@@ -1,11 +1,24 @@
 import axe from "axe-core";
 import { expect, test } from "@playwright/test";
 
-test("field helper text is exposed as a description, not part of the accessible name", async ({ page }) => {
+test("field labels and helper descriptions remain distinct through nested input wrappers", async ({ page }) => {
   await page.goto("/");
+
   const dayRate = page.getByRole("spinbutton", { name: "Contract day rate" });
   await expect(dayRate).toHaveAccessibleName("Contract day rate");
   await expect(dayRate).toHaveAccessibleDescription("Before VAT. Enter the rate paid to the umbrella, not your take-home rate.");
+
+  const margin = page.getByRole("spinbutton", { name: "Umbrella margin per week" });
+  await expect(margin).toHaveAccessibleName("Umbrella margin per week");
+  await expect(margin).toHaveAccessibleDescription("Use the fee quoted by your umbrella company. It is converted to your pay period.");
+
+  const frequency = page.getByRole("combobox", { name: "Pay frequency" });
+  await expect(frequency).toHaveAccessibleName("Pay frequency");
+
+  await page.locator("details.advanced-options").locator(":scope > summary").click();
+  const employerPension = page.getByRole("spinbutton", { name: "Employer pension cost (% of gross)" });
+  await expect(employerPension).toHaveAccessibleName("Employer pension cost (% of gross)");
+  await expect(employerPension).toHaveAccessibleDescription("Only enter this if your umbrella confirms it is funded from the assignment rate.");
 });
 
 test("calculator renders and produces an umbrella PAYE estimate", async ({ page }) => {
