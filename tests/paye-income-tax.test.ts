@@ -12,6 +12,18 @@ describe("pay-period PAYE Income Tax estimator", () => {
     expect(result.estimatedTaxThisPeriod).toBe(poundsToPence(390.2));
   });
 
+  it("discloses the limitations that apply to cumulative PAYE estimates", () => {
+    const result = estimatePayeIncomeTax({
+      currentPeriodGrossPay: poundsToPence(3_000), grossPayToDate: poundsToPence(6_000),
+      taxPaidToDate: poundsToPence(390.2), frequency: "monthly", periodNumber: 2,
+      jurisdiction: "england", taxCode: "1257L", basis: "cumulative"
+    });
+    expect(result.warnings).toContain(
+      "PAYE limitations: K codes, M/N/T and other special suffixes, prior-employer adjustments, special tax-code notices, week 53, extra fortnightly or four-weekly paydays and the statutory PAYE deduction cap are not modelled."
+    );
+    expect(result.warnings.some(warning => warning.includes("Cumulative PAYE assumes the supplied year-to-date gross pay"))).toBe(true);
+  });
+
   it("calculates cumulative liability then subtracts tax already paid", () => {
     const result = estimatePayeIncomeTax({
       currentPeriodGrossPay: poundsToPence(3_000), grossPayToDate: poundsToPence(6_000),
