@@ -328,3 +328,11 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - Browser-test commit [0680518](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/0680518158120727c4568fce9c770ec12b12c065) adds assertions for the revised breakdown.
 - The latest branch/documentation head is [569ca19](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/569ca19ef468603d75a1acfa4c336ca5ffdf2192). Push CI [49091522245](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49091522245) and PR CI [49091525434](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49091525434) are running; no result-panel-change CI pass is claimed yet.
 - Readiness remains 70/100. The genuine open launch tasks remain manual accessibility, provider-side privacy/retention due diligence, production hosting checks and operational controls. PR #1 remains open, draft and unmerged.
+
+
+## Assignment-cost reconciliation clarity — 13 December 2026
+
+- Reviewed the assignment reconciliation formula: assignment income is allocated to umbrella margin, employer National Insurance, any confirmed Apprenticeship Levy allocation, employer pension cost and gross employment pay. The engine solves gross pay in integer pence and may leave a small residual balance due to penny rounding.
+- Application commit [f4f888f](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/f4f888ff05332f6cf19b062dfa8053674cf9193f) now shows total umbrella and employer costs explicitly, conditionally shows any unallocated rounding balance, and explains which costs are included and that they are not deducted a second time from employee take-home.
+- Browser-test commit [5291d55](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/5291d558f99d19fe355038f31d7316bec455cbda) asserts that the total cost reconciliation appears in the result panel.
+- CI for these commits has not yet been verified. PR #1 remains open, draft and unmerged; production deployment remains unauthorised.
