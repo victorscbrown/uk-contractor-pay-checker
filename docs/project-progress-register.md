@@ -1,73 +1,52 @@
 # Project progress register — 13 December 2026
 
-Repository: `victorscbrown/uk-contractor-pay-checker`  
-Working branch: `holiday-pay-review`  
+Repository: victorscbrown/uk-contractor-pay-checker  
+Working branch: holiday-pay-review  
 Pull request: [#1](https://github.com/victorscbrown/uk-contractor-pay-checker/pull/1) — draft, open and unmerged.  
-Latest application-code revision assessed: `9547bafd6ad4fc507415fa442e775950b5f9d3cc` (`9547baf`), including accessible guidance for pension tax treatment. CI push [49093361769](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49093361769) and PR [49093367513](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49093367513) are running; no pass is claimed yet.  
-Latest documentation revisions include `da3d148` (release readiness) and `bac5dce` (payroll validation matrix); this register itself is updated separately.
+Latest branch head: [3a68619](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/3a68619f414594fe700121be1514484f894e0725).  
+Latest application change: [4f48fb7 — move employer cost assumptions into contract section](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/4f48fb764d9784697ee609be8ac2c1a2c9997adb).  
+Latest browser regression: [3a68619 — cover employer cost assumption discoverability](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/3a68619f414594fe700121be1514484f894e0725).  
+Latest push CI [49096117808](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49096117808) and PR CI [49096121243](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49096121243) are in progress; no pass is claimed yet.
 
-## How progress is measured
+## Current score and assurance position
 
-This register uses a fixed 100-point launch-readiness score. Each workstream has a fixed weight; points are awarded only for work supported by a commit, passing CI, an inspected document, or other stated evidence. Partial points mean some acceptance criteria are met but the workstream is not closed. A workstream is not marked complete merely because code exists.
+- Product implementation and automated engineering: 44/55 (80%).
+- Public-launch readiness: 70/100 (70%). The score is unchanged; the latest UX refinement is awaiting CI.
+- The remaining launch gap is driven by manual accessibility, provider-side privacy/hosting due diligence and production operational controls. External payroll practitioner or holiday-pay specialist sign-off is not an agreed MVP deliverable.
 
-This is an internal delivery measure, not a certification or a claim that the product is legally/payroll compliant.
+## Latest product-journey finding — 13 December 2026
 
-## Current score
+The end-to-end form review found employer pension cost and Apprenticeship Levy allocation nested inside the collapsed optional employee-deductions disclosure. Users with no student loan or employee pension could miss these assignment-side costs, which can affect gross employment pay.
 
-- **Product implementation and automated engineering:** 44/55 points (80% of this part).
-- **Public-launch readiness overall:** 70/100 points (70%). The former external practitioner-review gate has been removed from the agreed MVP acceptance scope; workstream 7 has been rescored against the internal evidence that is actually complete.
+- Application commit [4f48fb7](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/4f48fb764d9784697ee609be8ac2c1a2c9997adb) moves both controls into a separate collapsed Advanced assignment cost assumptions disclosure in the contract and umbrella-cost section.
+- Browser regression commit [3a68619](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/3a68619f414594fe700121be1514484f894e0725) verifies the controls are discoverable in that section and are no longer nested within optional deductions.
+- No payroll formula or default changed. Employer pension and levy allocations remain 0 unless the user enters a confirmed assignment-funded cost.
+- Push CI 49096117808 and PR CI 49096121243 are pending.
 
-The launch score remains below implementation readiness because manual accessibility, provider-side privacy/hosting due diligence and production operational controls are not complete. External payroll practitioner or holiday-pay specialist sign-off is not an agreed MVP deliverable or launch gate.
+## Previous verified CI
 
-## Weighted workstream register
+- PAYE limitation application/test head e6acf0e passed push/PR CI 49095487967 and 49095488896.
+- Documentation-only workflows 49095591103, 49095595268, 49095599155 and 49095600831 have all completed successfully.
+- These previous results do not substitute for the pending CI on the latest product change.
 
-| Workstream | Weight | Earned | Status | Evidence / remaining acceptance criteria |
-|---|---:|---:|---|---|
-| 1. Product scope and core calculator | 15 | 12 | In progress | Umbrella PAYE MVP, supported geography/tax year, estimate disclaimers and supply-chain exclusions implemented. Remaining: final product-scope review and edge-case handling against the published supported population. |
-| 2. Payroll calculation engine and internal validation | 20 | 16 | In progress | PAYE (including Scottish and cumulative cases), employee NI, pension, student loans, pay frequencies, assignment reconciliation and combined regression fixtures implemented. CI is green. Remaining: extend controlled comparator coverage where accessible and reconcile any material variance; this is an evidence-strengthening task, not an external practitioner sign-off requirement. |
-| 3. Holiday-pay functionality and boundaries | 10 | 6 | In progress | Accrual, rolled-up pay and reference-period logic plus regression tests and limitation documentation exist. Remaining: keep eligibility, remuneration classification, protected absence, carry-over, leave-year and termination exclusions explicit in the UI/docs; do not imply that the feature is a complete leave-year ledger. No external specialist review is required for MVP. |
-| 4. Automated engineering and CI | 10 | 10 | Complete for current configured suite | Latest push run 49032075111 and PR run 49032078691 both passed, including npm audit, typecheck, unit tests, production build and desktop/mobile Playwright tests. This does not replace manual or specialist assurance. |
-| 5. Privacy and data-flow assurance | 10 | 6 | In progress | Source review plus Playwright regression tests for third-party requests, same-origin request methods/payloads, browser storage, cookies, service workers, URL leakage and reload persistence. Latest CI passed. Remaining: DevTools inspection of exact deployed preview, response headers, hosting/edge logs and production environment. |
-| 6. Accessibility assurance | 10 | 5 | In progress | Automated axe checks and desktop/mobile browser regression tests pass; source-level accessibility review documented. Remaining: manual keyboard, screen-reader, zoom/reflow, contrast and physical-device checks. |
-| 7. Internal payroll validation and scope controls | 15 | 12 | Substantially met | Internal statutory-rule research, independent reference calculations, cross-frequency/jurisdiction fixtures, combined umbrella regression and documented exclusions have been completed across the project. The product owner has explicitly decided not to commission an external practitioner review. The internal evidence now supports 12/15: source-based statutory research, independent rule-derived calculations, published comparator reconciliation, cross-frequency and jurisdiction fixtures, combined umbrella regressions, holiday-pay desk review and explicit exclusions. Remaining points are withheld for the absence of full live HMRC/commercial payroll comparator coverage and the need to maintain clear user-facing scope controls; neither requires external reviewer engagement. |
-| 8. Production and operational readiness | 10 | 3 | Not complete | Preview deployment confirmed; release limitations and NO-GO criteria documented. Remaining: production domain/HTTPS/header checks, monitoring/privacy controls, ownership, incident route, rollback, final release candidate review and explicit product-owner approval. |
-| **Total** | **100** | **70** | **Not launch-ready** | **70/100 public-launch readiness.** |
+## Next tasks
 
-## Evidence references
-
-- Branch-head CI on `8d8260a`: push [49090591473](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49090591473) and PR [49090594983](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49090594983), both successful across audit, typecheck, unit tests, build and desktop/mobile Playwright.
-- Current branch head confirmed from GitHub: `8d8260a2384d4258ea1690377e94b2acddc71c96`.
-- PR #1 remains open, draft and unmerged; no production deployment or merge.
-
-- Latest code commit: [bb00373 — same-origin request method and payload inspection](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/bb003730dff2ea793c9b86c9cd9397997d186d51).
-- Latest push CI for branch head `8d8260a`: [run 49090591473](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49090591473) — success. The subsequent documentation-only head is `83bac98`; its CI runs are recorded in the release-readiness document.
-- Latest pull-request CI for branch head `8d8260a`: [run 49090594983](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49090594983) — success. The subsequent documentation-only head is `83bac98`; its CI runs are recorded in the release-readiness document.
-- Latest preview: https://73cbe04e.uk-contractor-pay-checker.pages.dev — deployment success confirmed by Cloudflare Pages PR comment.
-- Updated privacy/accessibility evidence: [verification report](accessibility-privacy-verification-2026-12-12.md), commit `33e8456`.
-- Refreshed release evidence: [release-readiness report](release-readiness.md), commit `da3d148`.
-- Refreshed calculation evidence: [payroll-validation matrix](payroll-validation-matrix.md), commit `bac5dce`.
-- Pre-pilot decision: [pre-pilot acceptance review](pre-pilot-acceptance-review.md).
-
-## Immediate next tasks — in execution order
-
-1. **Complete product-level review and fixes.** Audit the full user journey against the agreed umbrella PAYE MVP: input clarity, calculation assumptions, result explanation, edge-case handling, responsive behaviour and conversion/comprehension. Fix material defects rather than adding routine tests.
-2. **Complete manual accessibility checks.** Keyboard-only full journey, screen-reader pass, 200%/400% zoom, contrast and physical mobile checks. Record each result and defects.
-3. **Close remaining privacy/hosting checks.** Provider-side retention/metadata due diligence, exact-preview headers and production hostname checks when production is authorised. Do not use real financial data.
-4. **Complete release operations.** Define monitoring that excludes financial inputs, deployment ownership, incident handling, rollback, domain/HTTPS/header verification and final acceptance checklist.
-5. **Complete the calculator journey review.** Fix material input, explanation, result or responsive-use problems found in the actual app; keep the register current.
+1. Await and inspect both CI workflows for the latest branch head; fix any failures before considering this task verified.
+2. Continue the product-journey review, focusing on validation recovery, holiday-pay input comprehension, result explanation and responsive behaviour.
+3. Complete manual accessibility checks and record actual results.
+4. Close remaining privacy/hosting and production operational tasks with evidence.
 
 ## Release controls
 
 - Keep PR #1 draft and unmerged.
-- Do not merge to the base branch or deploy to production without explicit approval.
+- Do not merge or deploy to production without explicit approval.
 - No external outreach, reviewer engagement or expenditure without explicit approval.
 - Use synthetic data for testing; do not request or use personal payslips.
-- Do not represent automated CI as HMRC approval, payroll certification, a manual accessibility audit or complete privacy verification.
+- Do not represent automated CI as HMRC approval, payroll certification, manual accessibility audit or complete privacy verification.
 
 ## Update discipline
 
-Update this register after each material task. Every score change must name the completed acceptance criterion and its evidence. If no task is completed, the score stays unchanged; do not inflate it because time has passed or because work has merely been attempted.
-
+Update this register after each material task. Every score change must name the completed acceptance criterion and its evidence. Do not inflate the score because time has passed or work has merely been attempted.
 
 ## Additional regression coverage — 12 December 2026
 
