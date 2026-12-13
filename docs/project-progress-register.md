@@ -450,3 +450,13 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - Operational ownership, incident contact, availability monitoring and error-reporting decisions remain unconfirmed. Runbook drafting does not close those gates.
 - Cloudflare documentation states preview deployments are not valid Pages rollback targets; only retained successful production deployments can be selected. Deployment retention is 30 days except the 100 most recent and current production deployment.
 - Public production release remains NO-GO.
+
+
+## Preview indexing protection — 13 December 2026
+
+- Added a Cloudflare Pages headers rule at commit [213cff5](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/213cff5106247bc7df4c8f160d1c3fc8fe756390) to apply X-Robots-Tag: noindex to versioned preview hostnames only.
+- Exact commit preview [ad6e4e13](https://ad6e4e13.uk-contractor-pay-checker.pages.dev) deployed successfully. Browser inspection verified HTTP 200, X-Robots-Tag: noindex, HSTS and CSP.
+- Canonical production hostname returned HTTP 200 without X-Robots-Tag: noindex; public indexing is not blocked by the new rule.
+- Cloudflare's current Pages documentation confirms headers supports the :version and :project hostname placeholders for Pages preview URLs. [Documentation](https://developers.cloudflare.com/pages/configuration/headers/).
+- CI for this change: push [49100595702](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49100595702), PR [49100600063](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49100600063), pending at time of this entry.
+- No production deployment or merge. PR #1 remains draft/open/unmerged.
