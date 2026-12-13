@@ -212,7 +212,7 @@ test("cumulative PAYE accepts year-to-date figures for a later pay period", asyn
   await page.getByLabel("Income Tax already paid").fill("100");
 
   await page.locator(".optional-deductions > summary").click();
-  await page.getByLabel("Include an employee pension contribution").check();
+  await page.locator(".optional-deductions .switch-track").click();
   await page.getByLabel("Pension tax treatment").selectOption("net-pay");
   await page.getByLabel("Gross net-pay pension contributions on your previous payslip").fill("200");
 
