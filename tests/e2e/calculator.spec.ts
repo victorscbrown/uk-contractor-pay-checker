@@ -133,6 +133,22 @@ test("standard estimate keeps specialist payroll and holiday fields out of the d
   await expect(page.getByLabel("Statutory annual cap for your working pattern (hours)")).toBeVisible();
 });
 
+test("PAYE basis guidance explains when to use cumulative and Week 1 / Month 1", async ({ page }) => {
+  await page.goto("/");
+
+  const basis = page.getByLabel("PAYE calculation basis");
+  await expect(basis).toHaveValue("non-cumulative");
+  await expect(basis).toHaveAccessibleDescription(
+    "Calculates Income Tax for this payday alone, without earlier pay or tax from this employment. Use only when your umbrella operates Week 1 / Month 1."
+  );
+  await expect(page.getByText(/check your latest payslip or ask its payroll team/i)).toBeVisible();
+
+  await basis.selectOption("cumulative");
+  await expect(basis).toHaveAccessibleDescription(
+    "Uses your taxable pay and Income Tax paid so far since 6 April. For later pay periods, enter the year-to-date figures from your previous payslip."
+  );
+});
+
 test("holiday accrual can be included in the take-home estimate", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel(/Contract day rate/).fill("500");
