@@ -252,3 +252,10 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - Reviewed app and stylesheet source: no inline style props, `dangerouslySetInnerHTML`, direct `innerHTML`, `eval`, `new Function`, `document.write`, external CSS imports or CSS URL resources found. Existing CSP does not need relaxation based on the inspected source.
 - This is source/configuration evidence only. Actual Cloudflare response headers, production TLS/HSTS and subdomain configuration remain unverified; HSTS is not specified in `public/_headers`. No Cloudflare configuration or production deployment was changed.
 - Launch readiness remains **60/100**.
+
+
+### Manual accessibility acceptance plan prepared — 13 December 2026
+
+- Added `docs/manual-accessibility-test-plan-2026-12-13.md` with a reproducible matrix for NVDA, VoiceOver, TalkBack, keyboard-only use, reduced motion and mobile responsive behaviour.
+- The plan distinguishes automated CI evidence from actual assistive-technology sign-off and requires exact build/browser/AT versions plus observed announcements.
+- **Not executed.** No manual screen-reader, physical-device or human tester results are claimed. This is an actionable test plan only; the manual accessibility release gate remains open.
