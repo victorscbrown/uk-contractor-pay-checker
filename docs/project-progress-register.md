@@ -3,7 +3,7 @@
 Repository: victorscbrown/uk-contractor-pay-checker  
 Working branch: holiday-pay-review  
 Pull request: [#1](https://github.com/victorscbrown/uk-contractor-pay-checker/pull/1) — draft, open and unmerged.  
-Latest substantive application/test commit: [0aa42f1](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/0aa42f1dc6fa790391b2ebe9d965683e1005768b). Subsequent commits update project documentation.  
+Latest substantive application/test commit: [2119f2f](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/2119f2f44c06ce30edfbc6f75630803c6bf38e2b). Subsequent commits update project documentation.  
 Holiday-pay UX application change: [287f2e6](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/287f2e697b04c721dcc0a90e46320ff832d72906).  
 Holiday-pay browser regression: [2df36fb](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/2df36fb4ee138cd2a281fd653ccfd80b9127e33e).  
 Holiday guidance styling: [ee20874](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/ee2087454aee39ea7d7af9bb68d61ef1d13b2668).  
@@ -388,3 +388,12 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - Browser tests assert the tax-code accessible description, cumulative input guidance and cumulative-result warnings. Latest E2E commit [e6acf0e](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/e6acf0e805d850f1871e4b3bc90f958c8a0907b4).
 - Application and browser-test CI for head `e6acf0e` passed on push [49095487967](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49095487967) and PR [49095488896](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49095488896). Documentation-only CI for the assumptions, register and handoff commits is still running: [49095591103](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49095591103), [49095595268](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49095595268), [49095599155](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49095599155) and [49095600831](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49095600831).
 - No PAYE calculation formula changed. PR #1 remains open, draft and unmerged; no production deployment is authorised.
+
+
+## Rolled-up holiday-pay form simplification — 13 December 2026
+
+- The current hourly-rate field was required for both holiday-pay treatments even though rolled-up holiday pay does not use the supplied current rate to value an unpaid accrued holiday liability. This created an unnecessary required input in rolled-up mode.
+- Application commit [cd62496](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/cd62496cab31590b28e7b3229cd91b0f510c1452) now shows the current hourly-rate field only for “Accrue and pay when leave is taken”. In rolled-up mode, the UI passes zero as the unused current-rate valuation input; no holiday-pay formula or assignment/payroll calculation was changed.
+- Browser regression commit [2119f2f](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/2119f2f44c06ce30edfbc6f75630803c6bf38e2b) verifies the irrelevant field is absent in rolled-up mode while the rolled-up accrual/pay result remains available.
+- Combined latest application/test head [2119f2f](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/2119f2f44c06ce30edfbc6f75630803c6bf38e2b) passed push CI [49097726362](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49097726362) and PR CI [49097728099](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49097728099), including audit, typecheck, unit tests, production build and desktop/mobile Playwright.
+- PR #1 remains open, draft and unmerged. No production deployment has been made.
