@@ -29,17 +29,14 @@
 
 ## Current working status — 13 December 2026
 
-- The prior 70/100 public-launch readiness score and 44/55 implementation/engineering score remain unchanged; the latest UX refinements do not close manual accessibility, provider-side privacy/retention or production operations.
-- Pension guidance has been clarified in the interface: relief at source and net pay now have a plain-language explanation, with an accessible-description regression test. Application/test commits: `f2fbaff` and `9547baf`.
-- PAYE basis guidance now explains cumulative year-to-date treatment versus non-cumulative Week 1 / Month 1, and directs users to confirm their umbrella's actual payroll basis from a payslip or payroll team. Application/test commits: `90f1f24` and `04ea495`.
-- PAYE limitations are now visible at the tax-code field, in cumulative-basis guidance and in the result assumptions. Supported code families and exclusions are listed; cumulative warnings explain the need for accurate year-to-date gross pay, tax and relevant net-pay pension figures. Application commits: `eb6adef`, `9fd5523`, `15b8f09`; unit/browser test commits: `9499577`, `e6acf0e`.
-- Latest application/test head: `e6acf0e805d850f1871e4b3bc90f958c8a0907b4`. Its push/PR CI `49095487967` / `49095488896` passed, including typecheck, unit tests, production build and desktop/mobile browser tests. Documentation commits: `be70e62`, `ee824ed`, `99a9c0b`; their CI runs `49095591103`, `49095595268`, `49095599155`, `49095600831` are still running.
-- Result details are now ordered as a funding waterfall: assignment income and employer-side costs first, gross employment pay next, then PAYE/employee deductions and take-home. Application/test commits: `ca99062` and `57c20d2`.
-- CI exposed two issues during this batch: the inline guidance text needed a contrast correction (`4b87b2a`, with contrast regression in `5d0c29c`), and the result-panel JSX needed its closing markup restored (`18352eb`). The corrected application head passed push CI `49094562806` and PR CI `49094567107`, including typecheck, unit tests, build and desktop/mobile browser tests.
-- The previous five CI runs for pension guidance and documentation were rechecked and passed: `49093361769`, `49093367513`, `49093404369`, `49093407884`, `49093411444`.
-- Current application/test revisions: `2ba4c2f4b8ca80a93ee1f902da04ae960a115a68` / `b6dc5a7ab3d3bfbc38fcc608f21ffe0554444c35`. The result panel now also identifies the PAYE basis and cumulative pay-period number. The combined branch passed push CI `49094765637`; PR CI `49094759327` is still running.
+- The prior 70/100 public-launch readiness score and 44/55 implementation/engineering score remain unchanged; the latest UX refinement is awaiting CI.
+- Pension guidance has been clarified, including relief-at-source versus net-pay treatment and accessible-description coverage.
+- PAYE basis guidance explains cumulative year-to-date treatment versus non-cumulative Week 1 / Month 1 and directs users to confirm their umbrella's actual payroll basis.
+- PAYE limitations are visible at the tax-code field, in cumulative-basis guidance and in result assumptions. Supported code families and exclusions are listed, with cumulative YTD accuracy warnings.
+- The PAYE limitation application/test head e6acf0e passed push/PR CI 49095487967 / 49095488896. The four documentation-only runs 49095591103, 49095595268, 49095599155 and 49095600831 have since completed successfully.
+- Product-journey review found employer pension and Apprenticeship Levy assumptions hidden inside the optional employee-deductions disclosure. Application commit 4f48fb7 moves them into a separate collapsed Advanced assignment cost assumptions disclosure in section 1. Browser test commit 3a68619 verifies discoverability and separation from optional deductions. Calculation logic and defaults are unchanged.
+- Latest branch head is 3a68619f414594fe700121be1514484f894e0725. Push CI 49096117808 and PR CI 49096121243 are in progress; do not report these as passed until completed.
 - PR #1 remains open, draft and unmerged. No production deployment has been made.
-
 ## Current technical evidence
 
 - Payroll calculation modules cover PAYE, standard category A employee NI, pension tax treatment, student/postgraduate loans and umbrella assignment reconciliation.
