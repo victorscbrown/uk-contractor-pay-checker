@@ -228,3 +228,11 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - Branch-head commit `23d177efa867c7c378a13111a0dafa4e1c85a2d8`; full CI run [49080844949](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49080844949) passed, including desktop/mobile Playwright.
 - An intermediate browser test failure was caused by the test not opening the parent optional-deductions disclosure before the nested advanced disclosure. The test was corrected; the latest branch-head CI passed.
 - Manual VoiceOver/NVDA and physical-device testing remain outstanding. No claim of manual assistive-technology sign-off. Formal launch readiness remains **60/100**. PR #1 remains open, draft and unmerged; no production deployment.
+
+
+### Whole-form accessible-name coverage — 13 December 2026
+
+- Added a Playwright test that opens optional/advanced disclosures, enables employee-pension and holiday-pay options, selects cumulative PAYE and a later pay period, then checks every visible input/select/textarea for a non-empty accessible name.
+- Custom switches are activated through their visible switch tracks, matching the actual user-facing control and avoiding direct Playwright interaction with visually hidden native checkboxes.
+- Full CI [49081212955](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49081212955) passed on `95c5d9702ed895d03eedd21ac30acb4f772023f4`, including desktop and mobile Playwright.
+- This strengthens automated form accessibility coverage. It does not replace manual VoiceOver/NVDA or physical-device checks. Those remain open. Readiness remains **60/100**; PR #1 remains open, draft and unmerged.
