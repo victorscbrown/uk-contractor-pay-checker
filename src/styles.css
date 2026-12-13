@@ -340,3 +340,55 @@ main { max-width: 1180px; margin: 0 auto; padding: 48px 28px 64px; }
 .result-assumptions h3 { margin-bottom: 9px; }
 .result-assumptions ul { gap: 6px; font-size: 11px; line-height: 1.45; }
 .result-assumptions p { font-size: 11px; line-height: 1.45; }
+
+
+/* Mobile viewport containment: allow result content to shrink and reflow instead of widening the page. */
+@media (max-width: 600px) {
+  .site-shell,
+  main,
+  .workspace,
+  .calculator-panel,
+  .results-column,
+  .result-panel,
+  .assumptions-panel {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .workspace,
+  .results-column,
+  .result-panel,
+  .assumptions-panel {
+    width: 100%;
+  }
+
+  .assumptions-panel,
+  .result-panel,
+  .result-assumptions {
+    overflow-wrap: anywhere;
+  }
+
+  .result-line,
+  .result-total,
+  .gross-callout {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  .result-line > *,
+  .result-total > *,
+  .gross-callout > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .result-line strong {
+    white-space: normal;
+    text-align: right;
+  }
+
+  .result-assumptions ul {
+    padding-left: 17px;
+    overflow-wrap: anywhere;
+  }
+}
