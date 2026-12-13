@@ -32,8 +32,10 @@
 - The prior 70/100 public-launch readiness score and 44/55 implementation/engineering score remain unchanged; the latest UX refinements do not close manual accessibility, provider-side privacy/retention or production operations.
 - Pension guidance has been clarified in the interface: relief at source and net pay now have a plain-language explanation, with an accessible-description regression test. Application/test commits: `f2fbaff` and `9547baf`.
 - PAYE basis guidance now explains cumulative year-to-date treatment versus non-cumulative Week 1 / Month 1, and directs users to confirm their umbrella's actual payroll basis from a payslip or payroll team. Application/test commits: `90f1f24` and `04ea495`.
-- All five previously outstanding CI runs for pension guidance and documentation were rechecked and passed: `49093361769`, `49093367513`, `49093404369`, `49093407884`, `49093411444`.
-- Current application/test revisions: `90f1f24208e5bf62c2e6a6b9bb30e448c740c7f1` / `04ea495d32ae13e0de00c4f33cfc64acdf6aaaef`. Their push/PR CI runs `49094313566`, `49094318034`, `49094322972`, `49094327019` are in progress/queued; do not report them as passed until verified.
+- Result details are now ordered as a funding waterfall: assignment income and employer-side costs first, gross employment pay next, then PAYE/employee deductions and take-home. Application/test commits: `ca99062` and `57c20d2`.
+- CI exposed two issues during this batch: the inline guidance text needed a contrast correction (`4b87b2a`, with contrast regression in `5d0c29c`), and the result-panel JSX needed its closing markup restored (`18352eb`). The corrected head's CI run `49094562806` is in progress; do not claim success until verified.
+- The previous five CI runs for pension guidance and documentation were rechecked and passed: `49093361769`, `49093367513`, `49093404369`, `49093407884`, `49093411444`.
+- Current application/test revisions: `18352eb9f833256ce3b053f8ea7ec1804976f6f8` / `5d0c29cdd7ef483c1bd291e90343a2798668d5cd`.
 - PR #1 remains open, draft and unmerged. No production deployment has been made.
 
 ## Current technical evidence
