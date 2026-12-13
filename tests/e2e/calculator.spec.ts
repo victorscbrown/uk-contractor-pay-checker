@@ -95,6 +95,8 @@ test("calculator renders and produces an umbrella PAYE estimate", async ({ page 
   await expect(page.locator(".result-line").filter({ hasText: "Employee National Insurance" })).toContainText("−£");
   await expect(page.locator(".result-line").filter({ hasText: "Employee pension from pay" })).toHaveCount(0);
   await expect(page.locator(".result-line").filter({ hasText: "Student loan" })).toHaveCount(0);
+  await expect(page.locator(".result-subtotal")).toContainText("Subtotal · not an additional deduction");
+  await expect(page.locator(".result-subtotal")).toContainText("Employer-side costs and umbrella margin");
   await expect(page.locator(".gross-callout")).toContainText("Gross employment pay before employee deductions");
   await expect(page.locator(".result-line").filter({ hasText: "Total employer-side costs and umbrella margin" })).toBeVisible();
   await expect(page.locator(".result-panel .mini-heading")).toHaveText([
