@@ -130,3 +130,11 @@
 - New [operational release and rollback runbook](operational-release-runbook.md), commit `546cb11be18a009dd68f6b671a97f0b01914930f`.
 - Covers pre-release checks, production promotion, Cloudflare Pages rollback, incident evidence handling and required operational ownership/monitoring decisions.
 - No operational owner, incident contact, uptime monitoring or alert routing has yet been formally confirmed. Continue to treat these as open launch gates.
+
+
+## Preview indexing control — 13 December 2026
+
+- Commit [213cff5](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/213cff5106247bc7df4c8f160d1c3fc8fe756390) adds a host-specific X-Robots-Tag: noindex rule for versioned Pages preview URLs only.
+- Exact preview deployment [ad6e4e13](https://ad6e4e13.uk-contractor-pay-checker.pages.dev) verified HTTP 200, noindex, HSTS and CSP. Canonical production hostname returned HTTP 200 without noindex.
+- Push CI [49100595702] and PR CI [49100600063] were pending at the time of the update.
+- Production remains unchanged. Do not merge or promote without explicit approval.
