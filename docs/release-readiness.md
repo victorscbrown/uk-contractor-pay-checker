@@ -143,7 +143,7 @@ The result assumptions and limitations now sit directly below the headline take-
 ### Live preview Playwright-driven keyboard interaction and accessible-control checks
 
 - On preview commit `d5140ba`, all inputs/selects/checkboxes were checked with optional disclosures expanded: no unnamed form controls were found. Labelled fields exposed their associated visible label; controls with helper text referenced an existing description element. Pension and holiday toggles exposed their visible names and descriptions.
-- Keyboard-only browser checks confirmed the skip link is first in tab order and moves focus to `#main-content`; the advanced native disclosure opens with Enter and closes with Space; the invalid-assignment calculation exposes one `role=alert` and moves focus to it; a successful calculation leaves focus on Calculate and exposes a polite status announcement with the estimate.
+- Playwright-driven browser keyboard interactions confirmed the skip link is first in tab order and moves focus to `#main-content`; the advanced native disclosure opens with Enter and closes with Space; the invalid-assignment calculation exposes one `role=alert` and moves focus to it; a successful calculation leaves focus on Calculate and exposes a polite status announcement with the estimate.
 - No JavaScript page errors were observed during these checks. This does not substitute for actual NVDA, VoiceOver or TalkBack testing.
 
 ### Remaining release gates
