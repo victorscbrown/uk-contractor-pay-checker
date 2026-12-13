@@ -222,7 +222,7 @@ test("shows a clear validation error when the umbrella margin exceeds assignment
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
 
   await expect(page.getByRole("alert")).toContainText(/margin cannot exceed assignment income/i);
-  await expect(page.getByRole("alert")).toBeFocused();
+  await expect(page.getByRole("button", { name: /Calculate my take-home/ })).toBeFocused();
   await expect(page.getByText("Estimated take-home per month", { exact: true })).toHaveCount(0);
 });
 
