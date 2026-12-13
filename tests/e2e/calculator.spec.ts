@@ -84,7 +84,7 @@ test("calculator renders and produces an umbrella PAYE estimate", async ({ page 
   await expect(page.locator(".result-line").filter({ hasText: "Total umbrella and employer costs" })).toBeVisible();
 
   await expect(page.locator(".net-figure")).toContainText("£");
-  await expect(page.getByText("Gross taxable employment pay")).toBeVisible();
+  await expect(page.getByText("Gross employment pay before employee deductions")).toBeVisible();
   await expect(page.getByRole("status")).toContainText(/Estimate calculated\. Estimated take-home per month:/);
 
   await page.getByLabel(/Contract day rate/).fill("550");
