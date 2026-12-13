@@ -2,28 +2,20 @@
 
 ## Current decision
 
-**Latest application-code validation: passed for `e8027f2`; branch-head documentation CI also passed for `8d8260a`. Public production release: not approved.**
+**Latest application/test validation: passed for `2119f2f` on both push and pull-request CI. Public production release: not approved.**
 
-The current branch is `holiday-pay-review`; pull request #1 remains open and draft, targeting `phase-1-calculation-foundation`. It is unmerged. The production default branch has not been changed. Cloudflare confirmed a successful preview deployment at https://3fcbf15b.uk-contractor-pay-checker.pages.dev (deployment commit `58854cf`, after the application-code revision). Subsequent commits update documentation and the project progress register; they do not change the application code.
+The current branch is `holiday-pay-review`; pull request #1 remains open and draft, targeting `phase-1-calculation-foundation`. It is unmerged. The production default branch has not been changed. The previously inspected Cloudflare preview is at https://3fcbf15b.uk-contractor-pay-checker.pages.dev (deployment commit `58854cf`); it does not include the latest application changes unless a newer preview deployment is separately verified. No production deployment has been made.
 
 ## Latest verified CI
 
-Both GitHub Actions runs completed successfully against code commit `e8027f2188380d89eeed87ae2ad3fbe9a527c960`:
+Both GitHub Actions runs completed successfully against combined application/test head `2119f2f44c06ce30edfbc6f75630803c6bf38e2b`:
 
-- Push run: [49036322283](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49036322283).
-- Pull-request run: [49036324245](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49036324245).
+- Push run: [49097726362](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49097726362).
+- Pull-request run: [49097728099](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49097728099).
 
-Each run completed:
-- Dependency installation and `npm audit --audit-level=high`: zero vulnerabilities.
-- TypeScript typecheck: passed.
-- Unit tests: 127 passed across 15 files.
-- Production build: passed.
-- Playwright: 37 passed; 5 intentionally skipped desktop-project duplicates exercised by the mobile project.
-- Automated axe WCAG 2.2 A/AA checks: passed in desktop and mobile initial/result states.
+Both completed dependency installation, `npm audit --audit-level=high`, TypeScript typecheck, unit tests, production build, Chromium installation and desktop/mobile Playwright browser tests successfully. This includes the employer-cost subtotal wording regression and the rolled-up holiday-pay form regression.
 
-The latest push and pull-request jobs both completed every configured step successfully: dependency installation, npm audit, TypeScript, unit tests, production build, Chromium installation and desktop/mobile browser tests. The passing browser suite includes the custom-switch keyboard focus assertion, axe checks, responsive reflow and synthetic-input privacy regression. Cloudflare Browser Rendering returned HTTP 200 for the current preview and confirmed the configured CSP and security headers. A 900×700 desktop-width screenshot and the initial accessibility tree were also inspected. The five skips are not failures. Live interactive request-body capture, a persistent real-browser profile inspection, Cloudflare edge-log review and production-host checks remain outstanding.
-
-These results establish a green automated engineering build. They do not constitute HMRC approval, payroll certification, a complete visual review, assistive-technology testing or physical-device testing.
+The earlier preview inspection and automated privacy/accessibility evidence remain bounded to the revisions and checks documented below. Green CI does not constitute a complete visual review, assistive-technology testing, physical-device testing, HMRC approval or payroll certification.
 
 ## Material outstanding release conditions
 
