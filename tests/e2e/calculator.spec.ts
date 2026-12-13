@@ -35,8 +35,15 @@ test("every visible form control has an accessible name across optional and adva
 
   await page.locator("details.optional-deductions").locator(":scope > summary").click();
   await page.locator("details.advanced-options").locator(":scope > summary").click();
-  await page.getByRole("checkbox", { name: "Include an employee pension contribution" }).check();
-  await page.getByRole("checkbox", { name: "Include statutory holiday-pay treatment" }).check();
+
+  const pensionToggle = page.getByRole("checkbox", { name: "Include an employee pension contribution" });
+  await page.locator(".toggle-row").filter({ hasText: "Include an employee pension contribution" }).locator(".switch-track").click();
+  await expect(pensionToggle).toBeChecked();
+
+  const holidayToggle = page.getByRole("checkbox", { name: "Include statutory holiday-pay treatment" });
+  await page.locator(".toggle-row").filter({ hasText: "Include statutory holiday-pay treatment" }).locator(".switch-track").click();
+  await expect(holidayToggle).toBeChecked();
+
   await page.getByLabel("PAYE calculation basis").selectOption("cumulative");
   await page.getByLabel("Pay period number").fill("2");
 
