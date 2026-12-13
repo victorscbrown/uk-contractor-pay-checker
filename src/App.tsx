@@ -529,6 +529,8 @@ function App() {
                   <div className="result-line"><span>Employer National Insurance</span><strong>−{money(result.employerCosts.employerNationalInsurance)}</strong></div>
                   <div className="result-line"><span>Apprenticeship Levy allocation</span><strong>−{money(result.employerCosts.apprenticeshipLevy)}</strong></div>
                   <div className="result-line"><span>Employer pension cost</span><strong>−{money(result.employerCosts.employerPension)}</strong></div>
+                  <div className="result-line"><span>Total umbrella and employer costs</span><strong>−{money(result.assignment.assignmentIncome - result.grossEmploymentPay - result.assignment.unallocatedBalance)}</strong></div>
+                  {result.assignment.unallocatedBalance > 0 ? <div className="result-line"><span>Unallocated rounding balance</span><strong>{money(result.assignment.unallocatedBalance)}</strong></div> : null}
                   <div className="gross-callout"><span>Gross employment pay before employee deductions</span><strong>{money(result.grossEmploymentPay)}</strong></div>
                   {result.pension ? (
                     <div className="pension-note">
@@ -536,7 +538,7 @@ function App() {
                       {pensionRelief > 0 ? <span>Basic-rate relief added to pension: <strong>{money(pensionRelief)}</strong></span> : null}
                     </div>
                   ) : null}
-                  <p className="result-footnote">The assignment-rate breakdown is before employee deductions. Employer costs are not deducted again from gross employment pay.</p>
+                  <p className="result-footnote">Total umbrella and employer costs include the margin, employer National Insurance, any confirmed Apprenticeship Levy allocation and any employer pension cost. A small unallocated balance can remain because the reconciliation is calculated to the nearest penny. These costs are deducted before gross employment pay, not again from your take-home pay.</p>
                 </>
               ) : (
                 <div className="empty-result">
