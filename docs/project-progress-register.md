@@ -3,12 +3,12 @@
 Repository: victorscbrown/uk-contractor-pay-checker  
 Working branch: holiday-pay-review  
 Pull request: [#1](https://github.com/victorscbrown/uk-contractor-pay-checker/pull/1) — draft, open and unmerged.  
-Latest branch head: [1802f1d](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/1802f1d051e332ef3a34beba4c73992a1e608153).  
+Latest branch head: [ff6d67c](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/ff6d67c865a8633784f719cb88f4ae4d006954ef).  
 Holiday-pay UX application change: [287f2e6](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/287f2e697b04c721dcc0a90e46320ff832d72906).  
 Holiday-pay browser regression: [2df36fb](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/2df36fb4ee138cd2a281fd653ccfd80b9127e33e).  
 Holiday guidance styling: [ee20874](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/ee2087454aee39ea7d7af9bb68d61ef1d13b2668).  
 Assumptions documentation: [5cdd336](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/5cdd3369d96842ac6d663a8f0aabb9acbc5d9e20).  
-CI for the holiday-pay application/test head and its documentation updates is queued or running: push [49096755555](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49096755555) and PR [49096757068](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49096757068). No pass is claimed for the latest branch head yet.
+Holiday-pay UI/test head push [49096789394](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49096789394) and PR [49096791245](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49096791245) both passed. The latest error-recovery application/test head has push [49096889990](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49096889990) and PR [49096893470](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49096893470) in progress; CSS follow-up push [49096902962](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49096902962) is also in progress.
 
 ## Current score and assurance position
 
@@ -22,6 +22,8 @@ CI for the holiday-pay application/test head and its documentation updates is qu
 2. Holiday-pay history entry required a dense instruction paragraph and did not show users the average hourly rate actually applied. Application commit [287f2e6](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/287f2e697b04c721dcc0a90e46320ff832d72906) adds expandable preparation guidance, a copyable-in-place row example, a clearer label explaining the 104-week input window, and result lines for the calculated average hourly rate, eligible weeks used and date span. CSS commit [ee20874](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/ee2087454aee39ea7d7af9bb68d61ef1d13b2668) styles the guidance. E2E commit [2df36fb](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/2df36fb4ee138cd2a281fd653ccfd80b9127e33e) checks the guidance, sample and result transparency.
 3. The assumptions document now records the 104-week window, latest-52 selection, average-hourly-rate calculation and key data-classification limitations (commit [5cdd336](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/5cdd3369d96842ac6d663a8f0aabb9acbc5d9e20)).
 
+4. Validation recovery had a focus-management gap: custom calculation errors were announced in a live alert, but focus stayed on the Calculate button. Application commit [7421fac](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/7421facd0bd2724c68b6e3e644d0229d79abda54) now focuses the error summary when a custom calculation error occurs, explains that entered values are retained and tells users how to recover. Browser regression commit [c1fa966](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/c1fa96656984b4e6228ca36d0269b1dc40d254c7) checks focus, retained values and successful recalculation after correction. Styling commit [ff6d67c](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/ff6d67c865a8633784f719cb88f4ae4d006954ef) adds clear hierarchy and a visible keyboard-focus outline. No calculation logic changed. The latest error-recovery workflows are still running; see the branch-head CI links above.
+
 **Calculation logic is unchanged.** The estimator still selects up to 52 latest eligible paid weeks from the supplied 104-week window. Holiday-only weeks can contribute remuneration with zero worked hours. The UI changes make those rules more visible; they do not independently verify payroll classifications.
 
 ## Previous verified CI
@@ -32,8 +34,8 @@ CI for the holiday-pay application/test head and its documentation updates is qu
 
 ## Next tasks
 
-1. Await and inspect CI for the holiday-pay UI/test changes; resolve failures before treating the change as verified.
-2. Continue product-journey review of validation recovery, result explanation and desktop/mobile coherence.
+1. Await and inspect CI for the latest validation-recovery changes; resolve failures before treating the change as verified.
+2. Continue product-journey review of result explanation and desktop/mobile coherence.
 3. Complete manual accessibility checks and record actual results.
 4. Close remaining privacy/hosting and production operational tasks with evidence.
 
