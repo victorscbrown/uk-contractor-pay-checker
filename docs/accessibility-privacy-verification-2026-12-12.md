@@ -282,3 +282,14 @@ The custom switch inputs are visually hidden native checkboxes. The test therefo
 **CI verification:** [run 49081212955](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49081212955) completed successfully on `95c5d9702ed895d03eedd21ac30acb4f772023f4`. The full configured pipeline passed: dependency installation, axe-core setup, dependency audit, TypeScript, unit tests, production build, Chromium installation, and desktop/mobile Playwright tests. The immediately preceding attempt `49081039312` failed because it attempted direct interaction with a visually hidden switch input; the test was corrected to click the visible switch track, and the latest full run passed.
 
 This provides automated evidence that all visible form controls in the exercised states expose accessible names. It does not verify screen-reader speech output, timing, focus announcements or physical-device behaviour. VoiceOver/NVDA and device testing remain open. Launch readiness remains **60/100**; PR #1 remains open, draft and unmerged. No production deployment or external engagement occurred.
+
+
+## Decorative symbol naming refinement — 13 December 2026
+
+A final source-level pass identified decorative text glyphs that could be unnecessarily included in link/button names or spoken in page reading order. The brand monogram, trust-point check marks, currency illustration, informational/warning markers and calculate-button arrow are now marked `aria-hidden="true"`. Their visual presentation is unchanged; their meaning is already conveyed by adjacent text or the control label.
+
+The whole-form regression now also asserts exact accessible names for the brand link (`UK Contractor Pay Checker`) and calculate action (`Calculate my take-home`), ensuring decorative symbols do not pollute either name.
+
+**CI verification:** push run [49081381889](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49081381889) and PR run [49081385202](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49081385202) both passed on `26af8e8e5ce127960586fb70d5030dcb6e86e081`. The earlier whole-form accessible-name suite also passed on [run 49081212955](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49081212955) on `95c5d9702ed895d03eedd21ac30acb4f772023f4`.
+
+Automated accessibility checks now cover field labels/helper descriptions, visible switch labels/descriptions, every visible form control in the exercised states, and exact names for the brand and calculate action. Manual VoiceOver/NVDA speech-output and physical-device verification remain outstanding. Launch readiness remains **60/100**. PR #1 remains open, draft and unmerged; no production deployment, practitioner engagement or expenditure occurred.
