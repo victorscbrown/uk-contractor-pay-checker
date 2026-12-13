@@ -32,6 +32,10 @@ The umbrella take-home pipeline composes the existing 2026/27 assignment and pay
 
 Employer NI, any explicitly allocated Apprenticeship Levy, employer pension cost and umbrella margin are deducted from assignment funds before gross employment pay is derived. They are reported separately and are not deducted again from employee gross pay.
 
+## Cumulative PAYE inputs in the application
+
+For a later pay period, the UI asks for the year-to-date gross employment pay and (for a net-pay pension) gross pension contributions shown on the previous payslip, before the current pay period. The application adds the current period's estimated gross employment pay and pension contribution to construct the inclusive year-to-date figures required by the payroll calculation API. Income Tax already paid remains the amount deducted before the current payday. The underlying payroll API continues to receive inclusive year-to-date totals.
+
 ## Important limitations
 
 - Indicative 2026/27 rules only. PAYE does not reproduce every HMRC table, tax-code adjustment, week-53 case or payroll edge case. Numeric tax-code suffixes other than L are rejected rather than interpreted.
