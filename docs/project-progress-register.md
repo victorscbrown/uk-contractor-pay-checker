@@ -280,3 +280,14 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - Push CI [49041985873](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49041985873) passed all configured checks: dependency installation, npm audit, TypeScript, unit tests, production build, Chromium installation, and desktop/mobile Playwright.
 - Accessibility verification report updated in commit `9fef0f5`; it corrects earlier wording about result focus and error focus. Results are scrolled into view while focus remains on Calculate; the live region announces the estimate. Errors use `role=alert`, but explicit focus transfer is not implemented.
 - Accessibility workstream remains 5/10 and total launch readiness remains 60/100. Automated tests do not close manual keyboard, screen-reader, zoom/reflow, contrast or physical-device checks.
+
+
+## Cumulative PAYE periodisation coverage — 13 December 2026
+
+- Added two test-only cumulative PAYE scenarios to `tests/paye-income-tax.test.ts`:
+  - Fortnightly period 2 (HMRC tax week 4): £6,000 year-to-date gross, £967.68 cumulative free pay, £1,432.80 cumulative tax liability, £716.40 prior tax, £716.40 current tax.
+  - Four-weekly period 2 (HMRC tax week 8): £6,000 year-to-date gross, £1,935.36 cumulative free pay, £812.80 cumulative tax liability, £406.40 prior tax, £406.40 current tax.
+- Expected values were derived independently from the 2026/27 1257L free-pay amounts, HMRC cumulative period mapping and rUK rate bands. Taxable pay is rounded down to whole pounds before applying periodised bands, then tax is rounded down to pence. The official 2026/27 employer guide explicitly maps fortnightly cumulative payments to weeks 2, 4, 6... and four-weekly payments to weeks 4, 8, 12...
+- Source: [HMRC 2026/27 Employer Further Guide to PAYE](https://www.gov.uk/government/publications/cwg2-further-guide-to-paye-and-national-insurance-contributions/2026-to-2027-employer-further-guide-to-paye-and-national-insurance-contributions).
+- These are rule-derived regression tests, not live HMRC calculator or commercial payroll outputs. No production payroll algorithm was changed.
+- Verification status: pending CI for the commit containing these additions. Do not count the workstream complete until push and PR workflows finish successfully.
