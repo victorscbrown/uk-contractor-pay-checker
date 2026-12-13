@@ -36,7 +36,9 @@
 - No holiday-pay calculation formula or eligibility logic changed. User-supplied pay and hours still require correct classification; the calculator does not verify source payroll records.
 - Holiday-pay UI/test head push 49096789394 and PR 49096791245 both passed.
 - Custom calculation errors now move focus to the error summary, retain all entered values and explain the recovery action. Application commit 7421fac adds the focus behaviour and clearer alert content; browser regression commit c1fa966 checks focus, preserved inputs and successful recalculation after correction; styling commit ff6d67c adds visual hierarchy and a visible focus outline. No calculation logic changed.
-- Latest branch head: ff6d67c865a8633784f719cb88f4ae4d006954ef. Push CI 49096889990 and PR CI 49096893470 for the application/test change, plus styling push CI 49096902962, are still in progress; do not claim latest validation-recovery changes passed until verified. PR #1 remains open, draft and unmerged. No production deployment has been made.
+- The first validation-recovery CI attempt failed because the existing browser test still expected focus on the Calculate button. The test was updated to assert the intended error-summary focus, retained inputs and successful recalculation.
+- Result breakdown now presents employee tax, NI, pension and loan deductions with explicit minus signs; zero-value optional pension/loan lines are omitted, and the pension method is identified beside the pension deduction. Application commit d8433b6 and E2E commit 8fa0890 cover this. Calculation logic is unchanged.
+- Latest branch head: 8fa0890a9adc2286a67ad3b3ac674acc4d93cf4c. Push runs 49097020470 and 49097003543 and PR run 49097008218 were queued or in progress when last checked; do not claim the latest result-breakdown change passed until verified. PR #1 remains open, draft and unmerged. No production deployment has been made.
 ## Current technical evidence
 
 - Payroll calculation modules cover PAYE, standard category A employee NI, pension tax treatment, student/postgraduate loans and umbrella assignment reconciliation.
