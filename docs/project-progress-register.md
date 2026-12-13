@@ -407,3 +407,16 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - Both complete workflows passed against [d812e46](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/d812e463daefb902babf151ec2862f6482d7a242): push [49098341577](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49098341577) and PR [49098344916](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49098344916). Each completed dependency audit, typecheck, unit tests, production build and desktop/mobile Playwright.
 - No tax, NI, pension, student-loan, holiday-pay or assignment-reconciliation formula was changed. This is a result-layout and information-hierarchy change.
 - The internal scores remain 44/55 engineering implementation and 70/100 public-launch readiness. Manual visual inspection, assistive-technology checks, independent comparator evidence and operational/privacy release gates remain outstanding. PR #1 remains open, draft and unmerged; no production deployment is authorised.
+
+
+## Fresh preview visual and mobile smoke review — 13 December 2026
+
+- Confirmed the current branch head `7ffcebc5d56ed99793260fa462b23e0121a444da` is deployed successfully to Cloudflare Pages preview `1eb51975-81d2-4418-8fa5-5dde428b3d41`: https://1eb51975.uk-contractor-pay-checker.pages.dev.
+- Inspected full-page desktop (1365×1000) and mobile (390×844) screenshots, including a calculated-result state. Desktop uses the expected two-column form/result arrangement; mobile stacks the form above the result.
+- Mobile browser measurement: viewport 390px; document and body scroll width 390px. No horizontal overflow observed.
+- Synthetic browser smoke scenario (£500/day, five days/week, £25/week margin, monthly, England, 1257L, non-cumulative; optional deductions and holiday pay off) displayed £6,320.91 estimated monthly take-home. This verifies the current UI journey renders a result; it is not independent payroll accuracy evidence.
+- Assumptions and limitations are positioned immediately below the take-home headline. On mobile, the panel is dense and relatively long, but it remains visible and does not cause horizontal overflow.
+- Playwright role/name checks found the main contract inputs, pay frequency, tax jurisdiction, tax code, PAYE basis and Calculate button. No page errors or console errors were observed after reload and calculation.
+- This closes the fresh-preview visual-inspection checkpoint. Manual assistive-technology and physical-device checks remain outstanding; no claim of VoiceOver/NVDA/TalkBack testing is made.
+- CI for the branch head documentation update preceding this review passed on push [49098573693](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49098573693) and PR [49098578635](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49098578635).
+- Scores remain 44/55 engineering implementation and 70/100 public-launch readiness. Production privacy/hosting, independent comparator evidence and operational ownership/incident/rollback controls remain open. PR #1 remains open, draft and unmerged; no production deployment is authorised.
