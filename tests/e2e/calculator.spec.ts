@@ -92,6 +92,21 @@ test("calculator renders and produces an umbrella PAYE estimate", async ({ page 
   await expect(page.locator(".result-line").filter({ hasText: "Total employee deductions" })).toBeVisible();
   await expect(page.locator(".gross-callout")).toContainText("Gross employment pay before employee deductions");
   await expect(page.locator(".result-line").filter({ hasText: "Total employer-side costs and umbrella margin" })).toBeVisible();
+  await expect(page.locator(".result-panel .mini-heading")).toHaveText([
+    "How your assignment rate is used",
+    "How gross employment pay becomes take-home"
+  ]);
+  const resultSequence = await page.locator(".result-panel").evaluate(panel => {
+    const labels = Array.from(panel.querySelectorAll(".mini-heading, .gross-callout, .result-total"))
+      .map(element => (element.textContent || "").trim());
+    return labels;
+  });
+  expect(resultSequence.indexOf("How your assignment rate is used")).toBeLessThan(
+    resultSequence.findIndex(label => label.includes("Gross employment pay before employee deductions"))
+  );
+  expect(resultSequence.indexOf("How gross employment pay becomes take-home")).toBeLessThan(
+    resultSequence.findIndex(label => label.includes("Estimated take-home"))
+  );
 
   await expect(page.locator(".net-figure")).toContainText("£");
   await expect(page.getByText("Gross employment pay before employee deductions")).toBeVisible();
