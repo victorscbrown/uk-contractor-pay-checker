@@ -24,6 +24,10 @@ test("field labels and helper descriptions remain distinct through nested input 
   await expect(pensionToggle).toHaveAccessibleName("Include an employee pension contribution");
   await expect(pensionToggle).toHaveAccessibleDescription("Uses the statutory qualifying-earnings band as an illustration.");
 
+  const employeeContribution = page.getByRole("spinbutton", { name: "Employee contribution" });
+  await expect(employeeContribution).toHaveAccessibleName("Employee contribution");
+  await expect(employeeContribution).toHaveAccessibleDescription("Percentage of statutory qualifying earnings, not your full gross employment pay. Your scheme may use a different pensionable-pay basis.");
+
   await page.locator("details.advanced-options").locator(":scope > summary").click();
   const employerPension = page.getByRole("spinbutton", { name: "Employer pension cost (% of gross)" });
   await expect(employerPension).toHaveAccessibleName("Employer pension cost (% of gross)");
