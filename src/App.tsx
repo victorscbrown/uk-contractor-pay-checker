@@ -413,7 +413,7 @@ function App() {
                     <Field label="Employee contribution" hint="Percentage of statutory qualifying earnings, not your full gross employment pay. Your scheme may use a different pensionable-pay basis.">
                       <div className="input-with-suffix"><input inputMode="decimal" type="number" min="0" max="100" step="0.1" value={employeePensionRate} onChange={e => setEmployeePensionRate(e.target.value)} /><span>%</span></div>
                     </Field>
-                    <Field label="Pension tax treatment">
+                    <Field label="Pension tax treatment" hint="Relief at source: 80% is deducted from pay and the pension provider adds 20% basic-rate relief. Net pay: the full contribution reduces Income Tax pay, but not National Insurance pay. Check your scheme or umbrella payslip if you are unsure which method applies.">
                       <select value={pensionMethod} onChange={e => setPensionMethod(e.target.value as PensionTaxReliefMethod)}>
                         <option value="relief-at-source">Relief at source</option>
                         <option value="net-pay">Net pay</option>
