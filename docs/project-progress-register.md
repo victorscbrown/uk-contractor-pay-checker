@@ -40,8 +40,8 @@ The launch score remains below implementation readiness because manual accessibi
 - PR #1 remains open, draft and unmerged; no production deployment or merge.
 
 - Latest code commit: [bb00373 — same-origin request method and payload inspection](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/bb003730dff2ea793c9b86c9cd9397997d186d51).
-- Latest push CI for branch head `8d8260a`: [run 49090591473](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49090591473) — success.
-- Latest pull-request CI for branch head `8d8260a`: [run 49090594983](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49090594983) — success.
+- Latest push CI for branch head `8d8260a`: [run 49090591473](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49090591473) — success. The subsequent documentation-only head is `83bac98`; its CI runs are recorded in the release-readiness document.
+- Latest pull-request CI for branch head `8d8260a`: [run 49090594983](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49090594983) — success. The subsequent documentation-only head is `83bac98`; its CI runs are recorded in the release-readiness document.
 - Latest preview: https://73cbe04e.uk-contractor-pay-checker.pages.dev — deployment success confirmed by Cloudflare Pages PR comment.
 - Updated privacy/accessibility evidence: [verification report](accessibility-privacy-verification-2026-12-12.md), commit `33e8456`.
 - Refreshed release evidence: [release-readiness report](release-readiness.md), commit `da3d148`.
@@ -50,9 +50,9 @@ The launch score remains below implementation readiness because manual accessibi
 
 ## Immediate next tasks — in execution order
 
-1. **Establish live preview evidence.** Obtain an actual browser session against the exact preview and record network requests, storage state, console/CSP behaviour and delivered response headers. Do not claim this is complete until evidence exists. Do not use real financial data.
+1. **Complete product-level review and fixes.** Audit the full user journey against the agreed umbrella PAYE MVP: input clarity, calculation assumptions, result explanation, edge-case handling, responsive behaviour and conversion/comprehension. Fix material defects rather than adding routine tests.
 2. **Complete manual accessibility checks.** Keyboard-only full journey, screen-reader pass, 200%/400% zoom, contrast and physical mobile checks. Record each result and defects.
-3. **Complete product-level review and fixes.** Audit the full user journey against the agreed umbrella PAYE MVP: input clarity, calculation assumptions, result explanation, edge-case handling, responsive behaviour and conversion/comprehension. Fix material defects rather than adding routine tests.
+3. **Close remaining privacy/hosting checks.** Provider-side retention/metadata due diligence, exact-preview headers and production hostname checks when production is authorised. Do not use real financial data.
 4. **Complete release operations.** Define monitoring that excludes financial inputs, deployment ownership, incident handling, rollback, domain/HTTPS/header verification and final acceptance checklist.
 5. **Complete the calculator journey review.** Fix material input, explanation, result or responsive-use problems found in the actual app; keep the register current.
 
