@@ -3,7 +3,7 @@
 Repository: `victorscbrown/uk-contractor-pay-checker`  
 Working branch: `holiday-pay-review`  
 Pull request: [#1](https://github.com/victorscbrown/uk-contractor-pay-checker/pull/1) — draft, open and unmerged.  
-Latest application-code revision assessed: `0173b82e711c6d42fa9e0e008355ffb34595634a` (`0173b82`), including the cumulative PAYE input correction. Latest branch head at this update: `0173b82e711c6d42fa9e0e008355ffb34595634a` (`0173b82`).  
+Latest application-code revision assessed: `9547bafd6ad4fc507415fa442e775950b5f9d3cc` (`9547baf`), including accessible guidance for pension tax treatment. CI push [49093361769](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49093361769) and PR [49093367513](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49093367513) are running; no pass is claimed yet.  
 Latest documentation revisions include `da3d148` (release readiness) and `bac5dce` (payroll validation matrix); this register itself is updated separately.
 
 ## How progress is measured
@@ -360,3 +360,12 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - Application commit [767db52](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/767db52fa055994706c1dd28a6508b36e128f2e3) adds explicit field guidance and notes that an actual scheme may use a different pensionable-pay basis.
 - Browser regression commit [4036215](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/4036215d635b09bda12421d5a2fa690f619ae792) asserts the field's accessible name and description. CI has not yet returned for this latest change; no pass is claimed.
 - The holiday-pay changes immediately preceding this passed both push [49092627616](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49092627616) and PR [49092632514](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49092632514).
+
+## End-to-end UX review and pension guidance — 13 December 2026
+
+- The latest full journey review rechecked contract inputs, cumulative PAYE history, optional deductions, pension settings, holiday-pay conditions, results and assumptions. No new payroll arithmetic defect was identified in the reviewed pension/tax-relief pipeline.
+- The review found that the "Pension tax treatment" selector expected users to know the distinction between relief at source and net pay. App commit [f2fbaff](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/f2fbaffc2d6c94d1f4a5135830c90e97c047a9a4) adds concise guidance explaining the payroll deduction and tax treatment for each method, and directs users to check their scheme or umbrella payslip if unsure.
+- Browser accessibility regression commit [9547baf](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/9547bafd6ad4fc507415fa442e775950b5f9d3cc) verifies that the new helper is exposed as the accessible description of the pension tax treatment selector.
+- Correction to the prior pension-field test setup: [795e385](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/795e385b396bace86761e1310ce09ed2de66efc1) now enables the conditional pension control before asserting its fields. Push CI [49093158250](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49093158250) and PR CI [49093162345](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49093162345) both passed all configured checks, including desktop/mobile Playwright.
+- CI for the new pension-treatment guidance commit is running: push [49093361769](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49093361769) and PR [49093367513](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49093367513). Do not claim these have passed until confirmed.
+- PR #1 remains open, draft and unmerged. No merge or production deployment is authorised.
