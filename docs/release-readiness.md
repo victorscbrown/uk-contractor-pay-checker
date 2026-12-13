@@ -2,20 +2,24 @@
 
 ## Current decision
 
-**Latest application/test change: `213cff5` (preview indexing protection and HSTS). Its push and pull-request CI are still running; no pass is claimed. Public production release: not approved.**
+**Latest application/header change: `213cff5` (preview indexing protection and HSTS). Its push CI [49100595702](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49100595702) and pull-request CI [49100600063](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49100600063) passed. Latest documentation CI [49100695126](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49100695126) also passed all stages, including desktop/mobile browser tests. Public production release: not approved.**
 
-The current branch is `holiday-pay-review` at documentation head `829bcad`; pull request #1 remains open and draft, targeting `phase-1-calculation-foundation`. It is unmerged. The production branch has not been changed. The latest application preview is https://ad6e4e13.uk-contractor-pay-checker.pages.dev at application commit `213cff5`; its preview noindex, HSTS and CSP headers have been verified in a live browser. The canonical production URL remains on the base branch; no production deployment has been made.
+The current branch is `holiday-pay-review` at documentation head `d470222`; pull request #1 remains open and draft, targeting `phase-1-calculation-foundation`. It is unmerged. The production branch has not been changed. The latest application preview is https://ad6e4e13.uk-contractor-pay-checker.pages.dev at application commit `213cff5`; its preview noindex, HSTS and CSP headers have been verified in a live browser. The canonical production URL remains on the base branch; no production deployment has been made.
 
 ## Latest verified CI
 
-Both GitHub Actions runs completed successfully against combined application/test head `2119f2f44c06ce30edfbc6f75630803c6bf38e2b`:
+The latest application/header change passed both push and pull-request workflows:
 
-- Push run: [49097726362](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49097726362).
-- Pull-request run: [49097728099](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49097728099).
+- Push run: [49100595702](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49100595702).
+- Pull-request run: [49100600063](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49100600063).
 
-Both completed dependency installation, `npm audit --audit-level=high`, TypeScript typecheck, unit tests, production build, Chromium installation and desktop/mobile Playwright browser tests successfully. This includes the employer-cost subtotal wording regression and the rolled-up holiday-pay form regression.
+The subsequent documentation workflow also completed successfully:
 
-The earlier preview inspection and automated privacy/accessibility evidence remain bounded to the revisions and checks documented below. Green CI does not constitute a complete visual review, assistive-technology testing, physical-device testing, HMRC approval or payroll certification.
+- Documentation CI: [49100695126](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49100695126).
+
+The verified workflows completed dependency installation, `npm audit --audit-level=high`, TypeScript typecheck, unit tests, production build, Chromium installation and desktop/mobile Playwright browser tests. The documentation workflow's final browser-test stage completed successfully. This is CI evidence for the respective workflow commits; it does not establish manual assistive-technology or physical-device testing.
+
+Green CI does not constitute a complete visual review, assistive-technology testing, physical-device testing, HMRC approval or payroll certification.
 
 ## Material outstanding release conditions
 
