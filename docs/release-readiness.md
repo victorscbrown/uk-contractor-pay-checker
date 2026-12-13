@@ -220,3 +220,13 @@ This strengthens the evidence that the project has no configured Pages Web Analy
 - This is automated Chromium evidence. It does not replace manual iPhone/Safari VoiceOver, Windows/browser NVDA, or product-owner testing on real devices.
 - Latest branch head at this check: `2269bce662c1e7395921023829df9c2915ae590b`. Its preview deployment is `https://4bf40781.uk-contractor-pay-checker.pages.dev` (Cloudflare deployment `4bf40781`, preview environment). The branch alias `https://holiday-pay-review.uk-contractor-pay-checker.pages.dev` is attached to this latest successful deployment.
 - PR #1 remains draft/open/unmerged. Production branch and production deployment remain unchanged.
+
+
+## Latest verified development build — 13 December 2026
+
+- Exact branch head: [c3dda49](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/c3dda4993aea2785ad5c6cbb04c9a784d01b4921).
+- Push CI [49102205552](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49102205552) and PR CI [49102210915](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49102210915) both **passed**. Both completed dependency installation, npm audit, typecheck, unit tests, production build, Chromium installation and desktop/mobile Playwright tests.
+- Added a holiday-pay regression fixture matching GOV.UK's rolled-up holiday pay worked example: £364.70 / 100 rounded to £3.65; × 12.07% = £44.0555, rounded to £44.06. This closes a test-coverage gap; it is not evidence of a previously confirmed calculation defect.
+- Latest preview deployment for this exact commit: [98099a72](https://98099a72.uk-contractor-pay-checker.pages.dev). Development branch alias: https://holiday-pay-review.uk-contractor-pay-checker.pages.dev.
+- PR #1 remains open, draft and unmerged. Production branch and live deployment remain untouched. Current status remains development / pre-RC.
+- Human acceptance script has not yet been executed. Manual VoiceOver/NVDA/TalkBack and physical-device testing remain outstanding; automated Chromium checks do not substitute for these.
