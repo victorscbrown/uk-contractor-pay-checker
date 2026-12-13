@@ -34,8 +34,9 @@
 - Holiday-pay history input was difficult to interpret and the result did not reveal the applied average. Application commit 287f2e6 adds expandable data-preparation guidance, concise field instructions and a worked CSV row example. It labels the history as up to 104 weeks and explains that the calculation selects the latest 52 eligible paid weeks.
 - Result display now shows the average hourly rate used for holiday pay, number of eligible paid weeks used and the oldest/newest selected week-ending dates. Browser regression commit 2df36fb checks the instructions, example and result values. CSS commit ee20874 styles the disclosure. Assumptions documentation commit 5cdd336 records the calculation window and limitations.
 - No holiday-pay calculation formula or eligibility logic changed. User-supplied pay and hours still require correct classification; the calculator does not verify source payroll records.
-- CI for the latest branch head is queued or running: push 49096755555 and PR 49096757068. Do not claim the latest changes passed until verified.
-- Latest branch head: 1802f1d051e332ef3a34beba4c73992a1e608153. PR #1 remains open, draft and unmerged. No production deployment has been made.
+- Holiday-pay UI/test head push 49096789394 and PR 49096791245 both passed.
+- Custom calculation errors now move focus to the error summary, retain all entered values and explain the recovery action. Application commit 7421fac adds the focus behaviour and clearer alert content; browser regression commit c1fa966 checks focus, preserved inputs and successful recalculation after correction; styling commit ff6d67c adds visual hierarchy and a visible focus outline. No calculation logic changed.
+- Latest branch head: ff6d67c865a8633784f719cb88f4ae4d006954ef. Push CI 49096889990 and PR CI 49096893470 for the application/test change, plus styling push CI 49096902962, are still in progress; do not claim latest validation-recovery changes passed until verified. PR #1 remains open, draft and unmerged. No production deployment has been made.
 ## Current technical evidence
 
 - Payroll calculation modules cover PAYE, standard category A employee NI, pension tax treatment, student/postgraduate loans and umbrella assignment reconciliation.
