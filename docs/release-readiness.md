@@ -1,8 +1,8 @@
-# Release readiness — 12 December 2026
+# Release readiness — 13 December 2026
 
 ## Current decision
 
-**Latest code validation: passed for code commit `e8027f2`. Public payroll release: not yet approved.**
+**Latest application-code validation: passed for `e8027f2`; branch-head documentation CI also passed for `8d8260a`. Public production release: not approved.**
 
 The current branch is `holiday-pay-review`; pull request #1 remains open and draft, targeting `phase-1-calculation-foundation`. It is unmerged. The production default branch has not been changed. Cloudflare confirmed a successful preview deployment at https://3fcbf15b.uk-contractor-pay-checker.pages.dev (deployment commit `58854cf`, after the application-code revision). Subsequent commits update documentation and the project progress register; they do not change the application code.
 
@@ -44,7 +44,7 @@ These results establish a green automated engineering build. They do not constit
 - The estimator does not assess umbrella labour-supply-chain compliance or the joint and several PAYE liability rules effective from 6 April 2026.
 - Holiday-pay estimates rely on caller-supplied worker classification and remuneration inputs and do not replace statutory leave/pay records.
 
-## Independent comparison and reviewer procurement update — 12 December 2026
+## Internal validation and comparator evidence — 13 December 2026
 
 ### External calculation comparator
 
@@ -57,17 +57,13 @@ Sources:
 
 The HMRC umbrella and PAYE interactive calculators were attempted again on 12 December 2026. Both redirected to a `session-blocked` page stating that browser cookies must be enabled. No HMRC interactive calculation result was obtained. HMRC's public guidance confirms that the umbrella calculator is intended for a single role and uses category A NI for the most accurate results for workers aged 21+ and below State Pension age; the PAYE tool requests tax code, payment date, pay period and current/prior-period figures.
 
-### Independent reviewer options
+### Agreed assurance scope
 
-**Preferred first enquiry: CIPP Consultancy.** The Chartered Institute of Payroll Professionals (CIPP) advertises payroll compliance audits and a dedicated Holiday Pay Calculation Review. It says its consultant skills matrix can be used to match a consultant to the required skills. Public pricing is not published. Ask CIPP to nominate a reviewer with demonstrable umbrella PAYE gross-to-net experience as well as holiday-pay expertise, and confirm there is no conflict with umbrella providers or payroll software vendors. General contact details published by CIPP are enquiries@cipp.org.uk and +44 (0)121 712 1000; ask for the Consultancy team or use its consultancy enquiry page: https://www.cipp.org.uk/best-practice/consultancy.html.
+The product owner has explicitly decided not to commission an external payroll practitioner or holiday-pay specialist review for the MVP. No reviewer is to be contacted, no engagement is to be prepared for procurement, and no external review fee is an outstanding release task.
 
-**Alternative: Phase 3 payroll audit team.** Phase 3 advertises independent payroll audits, CIPP-accredited payroll specialists, review of tax/NI/pension treatment and accuracy. It may be a suitable alternative if it can confirm experience reviewing umbrella assignment-to-gross-pay models and software calculation engines. Its published information does not establish that specific umbrella-calculator expertise, so verify before appointment.
+The agreed assurance model is internal source-based validation, independent rule-derived calculations, comparison with available published payroll examples, automated regression across pay frequencies and tax jurisdictions, combined umbrella-pay scenarios, holiday-pay statutory desk research, documented limitations and clear non-certification wording. The HRjoy first-period monthly example provides one published third-party comparator; HMRC interactive tools were session-blocked during the recorded attempt, so no live HMRC result is claimed.
 
-**Fee planning only — not a quote:** Payroll World's current published consultancy rate card lists £75 per hour (excluding VAT). A tightly scoped 4–6 hour desktop review would therefore provide a rough market budgeting reference of £300–£450 plus VAT. This is not a quote from CIPP or any proposed reviewer; obtain a fixed fee or capped-hours proposal before authorising work. CIPP does not publish a fee on the service page.
-
-Suggested engagement: desk review of the existing reference fixtures and calculation specification, independent recalculation of 8–10 representative cases, review of Scottish PAYE, PAYE cumulative rounding, NI, pension methods, student loans, umbrella funding reconciliation and holiday-pay boundary assumptions; written discrepancy log and pass/conditional/fail recommendation. No payslip or personal data should be needed. Supply synthetic test cases and source references only.
-
-No reviewer has been contacted, engaged or paid. No external fee has been authorised. A draft enquiry is prepared in `docs/practitioner-review-enquiry.md` for review; it is not sent.
+The remaining comparator gap is recorded as a limitation of the evidence set, not as a requirement to commission a practitioner. No HMRC certification, payroll-software equivalence or payslip guarantee is claimed.
 
 ## Release controls
 
@@ -78,7 +74,7 @@ No reviewer has been contacted, engaged or paid. No external fee has been author
 
 ## Recommended next decision
 
-Do not add more regression tests unless the independent comparator or practitioner review identifies a material discrepancy. The next useful work is to obtain the missing independent payroll evidence and complete the focused manual UX/privacy/hosting checks. If those cannot be obtained immediately, the product may be considered for a clearly labelled limited pilot only after the product owner explicitly accepts the residual payroll-validation risk; it should not be presented as payroll-certified or fully compliant.
+Do not create routine test-only work. The next useful work is the end-to-end product journey review and closure of genuine manual accessibility, privacy/hosting and operational controls. The absence of an external practitioner review is an accepted product-owner decision, not an outstanding gate. The estimator must remain clearly labelled as indicative and must not be presented as payroll-certified or guaranteed to match a provider's payslip.
 
 
 ## Updated preview and accessibility evidence — 12 December 2026
@@ -98,9 +94,9 @@ Do not add more regression tests unless the independent comparator or practition
 - Push CI [49037498854](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49037498854) passed dependency audit, TypeScript, unit tests, production build, Chromium installation and desktop/mobile Playwright tests.
 - Cloudflare Pages preview deployment succeeded for the exact commit: https://bf03fb8f.uk-contractor-pay-checker.pages.dev.
 - PR #1 remains open, draft and unmerged. No production deployment, practitioner contact, external spend or merge has been authorised.
-- Release decision remains **NO-GO for public production launch**. Outstanding gates include independent payroll/legal assurance, manual accessibility, deployed runtime privacy verification, production domain/HTTPS/header checks and operational ownership/rollback controls. The internal readiness score remains 60/100.
+- Release decision remains **NO-GO for public production launch**. Outstanding gates include manual accessibility, provider-side privacy/retention due diligence, production domain/HTTPS/header checks and operational ownership/incident/rollback controls. External practitioner sign-off is not an MVP gate. The internal readiness score remains 60/100.
 
 
 ## Exact latest preview verification — 12 December 2026
 
-The `c14a21c` preview https://bf03fb8f.uk-contractor-pay-checker.pages.dev returned HTTP 200 and served the expected calculator. Browser Rendering confirmed the configured CSP and security headers, plus `X-Robots-Tag: noindex`; no HSTS was observed on preview. The accessibility tree exposed the main landmark, headings and expected labelled form controls. Some input accessible names include helper text, requiring manual assistive-technology review. These checks do not establish request-payload privacy, persistent browser storage behaviour, Cloudflare edge-log settings or production hostname security. The launch decision remains NO-GO pending those checks and the other documented assurance gates.
+The `c14a21c` preview https://bf03fb8f.uk-contractor-pay-checker.pages.dev returned HTTP 200 and served the expected calculator. Browser Rendering confirmed the configured CSP and security headers, plus `X-Robots-Tag: noindex`; no HSTS was observed on preview. The accessibility tree exposed the main landmark, headings and expected labelled form controls. Some input accessible names include helper text, requiring manual assistive-technology review. These checks do not establish request-payload privacy, persistent browser storage behaviour, Cloudflare edge-log settings or production hostname security. The launch decision remains NO-GO pending the genuine manual accessibility, privacy/hosting and operational controls. External practitioner sign-off is not required.
