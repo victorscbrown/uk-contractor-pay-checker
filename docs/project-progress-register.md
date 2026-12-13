@@ -15,9 +15,9 @@ This is an internal delivery measure, not a certification or a claim that the pr
 ## Current score
 
 - **Product implementation and automated engineering:** 44/55 points (80% of this part).
-- **Public-launch readiness overall:** 60/100 points (60%).
+- **Public-launch readiness overall:** 60/100 points (60%); this score is being recalibrated because the former external practitioner-review gate is not part of the agreed MVP acceptance scope.
 
-The launch score is deliberately lower than the implementation score because independent payroll assurance, manual accessibility, live privacy verification and operational release controls are not complete.
+The launch score is deliberately lower than the implementation score because manual accessibility, remaining live privacy/hosting checks and operational release controls are not complete. External practitioner review is not an agreed MVP deliverable.
 
 ## Weighted workstream register
 
@@ -29,7 +29,7 @@ The launch score is deliberately lower than the implementation score because ind
 | 4. Automated engineering and CI | 10 | 10 | Complete for current configured suite | Latest push run 49032075111 and PR run 49032078691 both passed, including npm audit, typecheck, unit tests, production build and desktop/mobile Playwright tests. This does not replace manual or specialist assurance. |
 | 5. Privacy and data-flow assurance | 10 | 6 | In progress | Source review plus Playwright regression tests for third-party requests, same-origin request methods/payloads, browser storage, cookies, service workers, URL leakage and reload persistence. Latest CI passed. Remaining: DevTools inspection of exact deployed preview, response headers, hosting/edge logs and production environment. |
 | 6. Accessibility assurance | 10 | 5 | In progress | Automated axe checks and desktop/mobile browser regression tests pass; source-level accessibility review documented. Remaining: manual keyboard, screen-reader, zoom/reflow, contrast and physical-device checks. |
-| 7. Independent payroll and legal assurance | 15 | 2 | Not complete | HMRC guidance and published comparator research, one baseline third-party comparison and practitioner brief prepared. HMRC interactive calculators were session-blocked. No payroll practitioner has reviewed or signed off the engine. No external contact or engagement authorised. |
+| 7. Internal payroll validation and scope controls | 15 | 2 | Reassessment required | Internal statutory-rule research, independent reference calculations, cross-frequency/jurisdiction fixtures, combined umbrella regression and documented exclusions have been completed across the project. The product owner has explicitly decided not to commission an external practitioner review. External practitioner sign-off is therefore not an MVP task or an assumed release gate. Re-score this workstream against the agreed internal acceptance criteria, not against an unapproved external engagement. |
 | 8. Production and operational readiness | 10 | 3 | Not complete | Preview deployment confirmed; release limitations and NO-GO criteria documented. Remaining: production domain/HTTPS/header checks, monitoring/privacy controls, ownership, incident route, rollback, final release candidate review and explicit product-owner approval. |
 | **Total** | **100** | **60** | **Not launch-ready** | **60/100 public-launch readiness.** |
 
@@ -48,10 +48,9 @@ The launch score is deliberately lower than the implementation score because ind
 
 1. **Establish live preview evidence.** Obtain an actual browser session against the exact preview and record network requests, storage state, console/CSP behaviour and delivered response headers. Do not claim this is complete until evidence exists. Do not use real financial data.
 2. **Complete manual accessibility checks.** Keyboard-only full journey, screen-reader pass, 200%/400% zoom, contrast and physical mobile checks. Record each result and defects.
-3. **Close independent comparator gaps.** Build a controlled scenario matrix against accessible recognised payroll references. Record exact assumptions and every variance; do not treat a published example as full independent validation.
-4. **Decide on specialist review.** Present the prepared scope and fee options to the product owner. Do not contact, engage or pay any reviewer without explicit approval.
-5. **Production operations and release candidate.** Define monitoring that excludes financial inputs, ownership, incident handling, rollback, domain/HTTPS/header verification and final acceptance checklist.
-6. **Recalculate score from evidence.** Increase points only when an acceptance criterion is demonstrably completed. Reopen points if a later test or review finds a defect.
+3. **Complete product-level review and fixes.** Audit the full user journey against the agreed umbrella PAYE MVP: input clarity, calculation assumptions, result explanation, edge-case handling, responsive behaviour and conversion/comprehension. Fix material defects rather than adding routine tests.
+4. **Complete release operations.** Define monitoring that excludes financial inputs, deployment ownership, incident handling, rollback, domain/HTTPS/header verification and final acceptance checklist.
+5. **Recalculate the score.** Replace the obsolete external-review weighting with agreed internal validation criteria and award points only against evidence.
 
 ## Release controls
 
