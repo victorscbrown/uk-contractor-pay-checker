@@ -110,12 +110,7 @@ function App() {
   const [holidayReferenceCsv, setHolidayReferenceCsv] = useState("");
   const [result, setResult] = useState<UmbrellaTakeHomeResult | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const errorRef = useRef<HTMLDivElement>(null);
   const resultPanelRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    if (error) errorRef.current?.focus();
-  }, [error]);
 
   useEffect(() => {
     if (!result) return;
@@ -477,7 +472,7 @@ function App() {
                 ) : null}
               </div>
 
-              {error ? <div ref={errorRef} id="calculation-error" className="error-message" role="alert" tabIndex={-1}>{error}</div> : null}
+              {error ? <div id="calculation-error" className="error-message" role="alert">{error}</div> : null}
               <button className="calculate-button" type="submit">Calculate my take-home <span aria-hidden="true">→</span></button>
               <p className="privacy-note">Your inputs are processed locally in this browser. This page does not send or store your financial inputs.</p>
             </form>
