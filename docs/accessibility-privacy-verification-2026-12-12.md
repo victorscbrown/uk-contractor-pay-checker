@@ -293,3 +293,22 @@ The whole-form regression now also asserts exact accessible names for the brand 
 **CI verification:** push run [49081381889](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49081381889) and PR run [49081385202](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49081385202) both passed on `26af8e8e5ce127960586fb70d5030dcb6e86e081`. The earlier whole-form accessible-name suite also passed on [run 49081212955](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49081212955) on `95c5d9702ed895d03eedd21ac30acb4f772023f4`.
 
 Automated accessibility checks now cover field labels/helper descriptions, visible switch labels/descriptions, every visible form control in the exercised states, and exact names for the brand and calculate action. Manual VoiceOver/NVDA speech-output and physical-device verification remain outstanding. Launch readiness remains **60/100**. PR #1 remains open, draft and unmerged; no production deployment, practitioner engagement or expenditure occurred.
+
+
+## Static security-header and CSP source review — 13 December 2026
+
+Reviewed `public/_headers`, `index.html`, `src/main.tsx`, `src/App.tsx` and `src/styles.css` on the current branch.
+
+Configured in the Pages `_headers` file:
+- `X-Content-Type-Options: nosniff`
+- `Referrer-Policy: strict-origin-when-cross-origin`
+- `X-Frame-Options: DENY`
+- `Permissions-Policy: camera=(), microphone=(), geolocation=()`
+- `Cross-Origin-Opener-Policy: same-origin`
+- A restrictive Content Security Policy: `default-src 'self'`, `base-uri 'self'`, `object-src 'none'`, `frame-ancestors 'none'`, `form-action 'self'`, `script-src 'self'`, `style-src 'self'`, `img-src 'self' data:`, `font-src 'self' data:`, `connect-src 'self'`, and `upgrade-insecure-requests`.
+
+Source compatibility checks found no inline `style` props, no `dangerouslySetInnerHTML`, no direct `innerHTML`, `eval`, `new Function` or `document.write` usage in the application component, and no external CSS `@import` or `url()` resources. The entry document loads the application through a same-origin module script and the stylesheet through the local module import. No CSP relaxation was needed.
+
+**Scope limitation:** this is a source/configuration review, not confirmation of the headers actually returned by Cloudflare at runtime. The deployed preview's response headers and the production hostname's TLS/HSTS/subdomain configuration still require environment-level verification. HSTS is not declared in `public/_headers`; do not assume it is enabled or disabled at the Cloudflare zone layer based on this file. No Cloudflare configuration was changed, no production deployment was made, and no Cloudflare Pages API was used.
+
+Outcome: static response-header configuration is present and materially restrictive; runtime and production-domain security checks remain open. Overall launch readiness remains **60/100**.
