@@ -508,6 +508,18 @@ function App() {
                   <div className="net-figure">{money(result.netTakeHomePay)}</div>
                   <p className="result-subtitle">After estimated employee deductions</p>
                   <div className="result-divider" />
+                  <h3 className="mini-heading">How your assignment rate is used</h3>
+                  <div className="result-line"><span>Assignment income</span><strong>{money(result.assignment.assignmentIncome)}</strong></div>
+                  <div className="result-line"><span>Umbrella margin</span><strong>−{money(result.employerCosts.umbrellaMargin)}</strong></div>
+                  <div className="result-line"><span>Employer National Insurance</span><strong>−{money(result.employerCosts.employerNationalInsurance)}</strong></div>
+                  <div className="result-line"><span>Apprenticeship Levy allocation</span><strong>−{money(result.employerCosts.apprenticeshipLevy)}</strong></div>
+                  <div className="result-line"><span>Employer pension cost</span><strong>−{money(result.employerCosts.employerPension)}</strong></div>
+                  <div className="result-line"><span>Total employer-side costs and umbrella margin</span><strong>−{money(result.employerCosts.employerNationalInsurance + result.employerCosts.apprenticeshipLevy + result.employerCosts.employerPension + result.employerCosts.umbrellaMargin)}</strong></div>
+                  {result.assignment.unallocatedBalance > 0 ? <div className="result-line"><span>Unallocated rounding balance</span><strong>{money(result.assignment.unallocatedBalance)}</strong></div> : null}
+                  <div className="gross-callout"><span>Gross employment pay before employee deductions</span><strong>{money(result.grossEmploymentPay)}</strong></div>
+                  <p className="result-footnote">Employer-side costs and umbrella margin include the umbrella margin, employer National Insurance, any confirmed Apprenticeship Levy allocation and any employer pension cost. A small unallocated balance can remain because the reconciliation is calculated to the nearest penny. These costs are deducted before gross employment pay, not again from your take-home pay.</p>
+                  <div className="result-divider" />
+                  <h3 className="mini-heading">How gross employment pay becomes take-home</h3>
                   <div className="result-line"><span>Gross employment pay</span><strong>{money(result.grossEmploymentPay)}</strong></div>
                   {result.taxableGrossForPaye !== result.grossEmploymentPay ? <div className="result-line"><span>PAYE-taxable pay after net-pay pension</span><strong>{money(result.taxableGrossForPaye)}</strong></div> : null}
                   {result.holiday ? <>
@@ -527,24 +539,13 @@ function App() {
                   <div className="result-line"><span>Student loan</span><strong>{money(studentLoan)}</strong></div>
                   <div className="result-line"><span>Postgraduate loan</span><strong>{money(postgraduate)}</strong></div>
                   <div className="result-line"><span>Total employee deductions</span><strong>{money(result.totalEmployeeDeductions)}</strong></div>
-                  <div className="result-total"><span>Estimated take-home</span><strong>{money(result.netTakeHomePay)}</strong></div>
-                  <div className="result-divider" />
-                  <h3 className="mini-heading">How your assignment rate is used</h3>
-                  <div className="result-line"><span>Assignment income</span><strong>{money(result.assignment.assignmentIncome)}</strong></div>
-                  <div className="result-line"><span>Umbrella margin</span><strong>−{money(result.employerCosts.umbrellaMargin)}</strong></div>
-                  <div className="result-line"><span>Employer National Insurance</span><strong>−{money(result.employerCosts.employerNationalInsurance)}</strong></div>
-                  <div className="result-line"><span>Apprenticeship Levy allocation</span><strong>−{money(result.employerCosts.apprenticeshipLevy)}</strong></div>
-                  <div className="result-line"><span>Employer pension cost</span><strong>−{money(result.employerCosts.employerPension)}</strong></div>
-                  <div className="result-line"><span>Total employer-side costs and umbrella margin</span><strong>−{money(result.employerCosts.employerNationalInsurance + result.employerCosts.apprenticeshipLevy + result.employerCosts.employerPension + result.employerCosts.umbrellaMargin)}</strong></div>
-                  {result.assignment.unallocatedBalance > 0 ? <div className="result-line"><span>Unallocated rounding balance</span><strong>{money(result.assignment.unallocatedBalance)}</strong></div> : null}
-                  <div className="gross-callout"><span>Gross employment pay before employee deductions</span><strong>{money(result.grossEmploymentPay)}</strong></div>
                   {result.pension ? (
                     <div className="pension-note">
                       <span>Gross employee pension contribution: <strong>{money(pensionGross)}</strong></span>
                       {pensionRelief > 0 ? <span>Basic-rate relief added to pension: <strong>{money(pensionRelief)}</strong></span> : null}
                     </div>
                   ) : null}
-                  <p className="result-footnote">Employer-side costs and umbrella margin include the umbrella margin, employer National Insurance, any confirmed Apprenticeship Levy allocation and any employer pension cost. A small unallocated balance can remain because the reconciliation is calculated to the nearest penny. These costs are deducted before gross employment pay, not again from your take-home pay.</p>
+                  <div className="result-total"><span>Estimated take-home</span><strong>{money(result.netTakeHomePay)}</strong></div>
                 </>
               ) : (
                 <div className="empty-result">
@@ -580,9 +581,3 @@ function App() {
       <footer className="footer">
         <span>UK Contractor Pay Checker</span>
         <span>2026/27 umbrella PAYE estimate · Not financial, tax or legal advice</span>
-      </footer>
-    </div>
-  );
-}
-
-export default App;
