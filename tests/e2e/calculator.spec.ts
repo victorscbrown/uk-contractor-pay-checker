@@ -818,3 +818,21 @@ test("pay inputs remain in the browser and are not persisted or sent to third-pa
   await expect(page.getByLabel(/Contract day rate/)).toHaveValue("");
   await expect(page.getByLabel(/Umbrella margin per week/)).toHaveValue("");
 });
+
+
+test("calculated results fit narrow mobile viewports without horizontal page scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByLabel(/Contract day rate/).fill("500");
+  await page.getByLabel(/Umbrella margin per week/).fill("20");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  await expect(page.locator(".result-assumptions")).toBeVisible();
+
+  for (const width of [320, 360, 375, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+      .toBeLessThanOrEqual(width);
+    await expect(page.locator(".result-panel")).toBeVisible();
+    await expect(page.locator(".result-assumptions")).toBeVisible();
+  }
+});
