@@ -113,3 +113,13 @@
 - Latest docs CI on the previous head passed: push [49098573693](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49098573693) and PR [49098578635](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49098578635).
 - Production remains on `phase-1-calculation-foundation` at `a3772d6`; the branch preview is not production. PR #1 remains open, draft and unmerged. No merge or production deployment is authorised.
 - Next: complete manual keyboard/assistive-technology review, production privacy/hosting verification, independent comparator evidence and operational release controls. Maintain NO-GO until those gates are evidenced.
+
+
+## Production privacy and accessibility follow-up — 13 December 2026
+
+- Production deployment remains separate from the release branch: Cloudflare Pages production branch `phase-1-calculation-foundation`, commit `a3772d638afd62c77a49643136b1a6a01bcd810d`. No merge or production deployment was performed.
+- Production browser inspection returned HTTP 200 and verified CSP, nosniff, Referrer-Policy, Permissions-Policy and X-Frame-Options. HSTS was absent on production. Production browser interaction with synthetic values observed same-origin GET document/JS/CSS only; no third-party requests, request bodies, cookies or browser storage before/after calculation. Provider-internal logging/retention is not covered.
+- Added HSTS `max-age=31536000` to `public/_headers` at commit `d5140ba2eea464a423a3d53fb757f767c096852e`. Exact preview https://49878077.uk-contractor-pay-checker.pages.dev returned HTTP 200 and HSTS/CSP/security headers. Production remains unchanged pending approval.
+- Live preview keyboard checks: all form controls have accessible names with optional disclosures expanded; descriptions are referenced where present; skip link works; disclosure toggles with Enter/Space; invalid estimate exposes alert and focuses it; valid estimate leaves focus on Calculate and announces through polite status. This does not equal actual screen-reader testing.
+- Manual NVDA, VoiceOver, TalkBack and physical-device tests remain outstanding. Provider retention due diligence, independent payroll comparator evidence and operational controls also remain outstanding.
+- HSTS commit CI: push [49100019422](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49100019422), PR [49100023852](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49100023852), pending at handoff update.
