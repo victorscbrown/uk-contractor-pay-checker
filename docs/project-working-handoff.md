@@ -35,7 +35,7 @@
 - Result details are now ordered as a funding waterfall: assignment income and employer-side costs first, gross employment pay next, then PAYE/employee deductions and take-home. Application/test commits: `ca99062` and `57c20d2`.
 - CI exposed two issues during this batch: the inline guidance text needed a contrast correction (`4b87b2a`, with contrast regression in `5d0c29c`), and the result-panel JSX needed its closing markup restored (`18352eb`). The corrected application head passed push CI `49094562806` and PR CI `49094567107`, including typecheck, unit tests, build and desktop/mobile browser tests.
 - The previous five CI runs for pension guidance and documentation were rechecked and passed: `49093361769`, `49093367513`, `49093404369`, `49093407884`, `49093411444`.
-- Current application/test revisions: `18352eb9f833256ce3b053f8ea7ec1804976f6f8` / `5d0c29cdd7ef483c1bd291e90343a2798668d5cd`.
+- Current application/test revisions: `2ba4c2f4b8ca80a93ee1f902da04ae960a115a68` / `b6dc5a7ab3d3bfbc38fcc608f21ffe0554444c35`. The result panel now also identifies the PAYE basis and cumulative pay-period number. The combined branch passed push CI `49094765637`; PR CI `49094759327` is still running.
 - PR #1 remains open, draft and unmerged. No production deployment has been made.
 
 ## Current technical evidence
