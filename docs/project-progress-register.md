@@ -470,3 +470,12 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - Documentation CI [49101700684](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49101700684) passed all steps on release-plan commit `5209de1`. A newer acceptance-script documentation commit followed; its CI is to be verified independently.
 - Checked the 12.07% holiday accrual rounding against the GOV.UK worked example: 68 hours × 12.07% = 8.2076, rounded to 8 hours. Existing code uses nearest-hour rounding and is consistent with the guidance.
 - No manual assistive-technology test or product-owner acceptance is claimed. PR #1 remains draft, open and unmerged; production remains unchanged.
+
+
+## Latest verified development build — 13 December 2026
+
+- Exact branch head: [c3dda49](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/c3dda4993aea2785ad5c6cbb04c9a784d01b4921).
+- Push CI [49102205552](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49102205552) and PR CI [49102210915](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49102210915) both passed all steps, including audit, typecheck, unit tests, production build, Chromium install and desktop/mobile Playwright.
+- Added GOV.UK rolled-up holiday-pay example regression: £364.70 / 100 rounds to £3.65; 12.07% gives £44.0555, rounded to £44.06. This is a coverage improvement, not a confirmed calculation fix.
+- Exact preview: https://98099a72.uk-contractor-pay-checker.pages.dev; branch alias: https://holiday-pay-review.uk-contractor-pay-checker.pages.dev.
+- No manual product-owner acceptance or assistive-technology testing has been claimed. PR #1 remains open/draft/unmerged; production is unchanged.
