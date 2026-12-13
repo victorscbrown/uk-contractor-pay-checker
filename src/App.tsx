@@ -255,7 +255,7 @@ function App() {
       <a className="skip-link" href="#main-content">Skip to calculator</a>
       <header className="topbar">
         <a className="brand" href="/">
-          <span className="brand-mark">CP</span>
+          <span className="brand-mark" aria-hidden="true">CP</span>
           <span className="brand-name">UK Contractor <strong>Pay Checker</strong></span>
         </a>
         <span className="tax-year-pill">2026/27 tax year</span>
@@ -268,14 +268,14 @@ function App() {
             <h1>Know your take-home before you accept the contract.</h1>
             <p>See how your day rate translates into estimated take-home pay after umbrella costs, Income Tax, National Insurance and common deductions.</p>
             <div className="trust-points">
-              <span><i>✓</i> No sign-up</span>
-              <span><i>✓</i> Calculated in your browser</span>
-              <span><i>✓</i> Transparent assumptions</span>
+              <span><i aria-hidden="true">✓</i> No sign-up</span>
+              <span><i aria-hidden="true">✓</i> Calculated in your browser</span>
+              <span><i aria-hidden="true">✓</i> Transparent assumptions</span>
             </div>
             <p className="calculation-note">This estimates your pay only. It does not check umbrella-company or agency compliance, identify who is responsible for PAYE in the supply chain, or verify that tax has been paid to HMRC.</p>
           </div>
           <div className="hero-aside">
-            <div className="aside-icon">£</div>
+            <div className="aside-icon" aria-hidden="true">£</div>
             <div>
               <strong>Your rate is not your salary.</strong>
               <p>We separate the umbrella assignment costs from your gross employment pay, then calculate employee deductions.</p>
@@ -317,7 +317,7 @@ function App() {
                   </Field>
                 </div>
                 <div className="calculation-note">
-                  <span className="note-symbol">i</span>
+                  <span className="note-symbol" aria-hidden="true">i</span>
                   <span>For monthly pay, the estimate uses an average 52 ÷ 12 weeks. Actual invoice values can vary with the number of billable days in each period.</span>
                 </div>
               </div>
@@ -441,7 +441,7 @@ function App() {
                 </div>
                 {holidayEnabled && jurisdiction === "northern-ireland" ? (
                   <div className="calculation-note">
-                    <span className="note-symbol">!</span>
+                    <span className="note-symbol" aria-hidden="true">!</span>
                     <span>The holiday-pay estimator currently covers England, Scotland and Wales only. Northern Ireland has separate holiday entitlement and pay rules, so this 12.07% accrual, 52-week reference period and rolled-up holiday-pay treatment must not be used for Northern Ireland.</span>
                   </div>
                 ) : null}
@@ -471,14 +471,14 @@ function App() {
                         <textarea className="reference-history-input" autoCapitalize="off" autoCorrect="off" spellCheck={false} rows={7} value={holidayReferenceCsv} onChange={e => setHolidayReferenceCsv(e.target.value)} placeholder={"2026-11-28,1000.00,40,true\n2026-11-21,950.00,38,true\n2026-11-14,0,0,false"} />
                       </Field>
                     </> : null}
-                    <div className="calculation-note"><span className="note-symbol">i</span><span>{holidayTreatment === "rolled-up" ? "12.07% rolled-up pay is included within gross employment pay and itemised separately. Leave hours still accrue and leave taken reduces the available-hours balance; no second holiday payment is added when leave is taken." : "When leave is taken, the estimate uses the latest eligible paid weeks from the supplied 104-week window. Correctly classify normal remuneration and excluded weeks using payroll records; enhanced contractual leave and special statutory protections are not fully modelled."}</span></div>
-                    <div className="calculation-note"><span className="note-symbol">!</span><span>The statutory annual cap is applied using the cap and opening total-accrued balance you supply. This is a period-level estimate, not a persistent leave-year ledger; inaccurate opening balances or an incorrect cap will make the closing balance inaccurate. It does not calculate additional holiday accrual or average holiday-pay payments during sickness or statutory family leave. It is not a leave-management or statutory recordkeeping system. Since 6 April 2026, employers in Great Britain must keep adequate annual-leave and holiday-pay records for six years; retain your employer's payroll and leave records separately.</span></div>
+                    <div className="calculation-note"><span className="note-symbol" aria-hidden="true">i</span><span>{holidayTreatment === "rolled-up" ? "12.07% rolled-up pay is included within gross employment pay and itemised separately. Leave hours still accrue and leave taken reduces the available-hours balance; no second holiday payment is added when leave is taken." : "When leave is taken, the estimate uses the latest eligible paid weeks from the supplied 104-week window. Correctly classify normal remuneration and excluded weeks using payroll records; enhanced contractual leave and special statutory protections are not fully modelled."}</span></div>
+                    <div className="calculation-note"><span className="note-symbol" aria-hidden="true">!</span><span>The statutory annual cap is applied using the cap and opening total-accrued balance you supply. This is a period-level estimate, not a persistent leave-year ledger; inaccurate opening balances or an incorrect cap will make the closing balance inaccurate. It does not calculate additional holiday accrual or average holiday-pay payments during sickness or statutory family leave. It is not a leave-management or statutory recordkeeping system. Since 6 April 2026, employers in Great Britain must keep adequate annual-leave and holiday-pay records for six years; retain your employer's payroll and leave records separately.</span></div>
                   </>
                 ) : null}
               </div>
 
               {error ? <div ref={errorRef} id="calculation-error" className="error-message" role="alert" tabIndex={-1}>{error}</div> : null}
-              <button className="calculate-button" type="submit">Calculate my take-home <span>→</span></button>
+              <button className="calculate-button" type="submit">Calculate my take-home <span aria-hidden="true">→</span></button>
               <p className="privacy-note">Your inputs are processed locally in this browser. This page does not send or store your financial inputs.</p>
             </form>
           </section>
