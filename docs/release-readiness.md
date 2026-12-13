@@ -166,3 +166,14 @@ Manual screen-reader/device checks remain unexecuted. Provider-side logging/rete
 - It records pre-release checks, production promotion steps, Cloudflare Pages rollback procedure, incident evidence handling and the outstanding ownership/monitoring decisions.
 - Cloudflare's documented rollback target must be a successful production deployment; preview deployments cannot be used as rollback targets. Deployment retention is 30 days except the 100 most recent and current production deployment. [Cloudflare Pages rollback guidance](https://developers.cloudflare.com/pages/configuration/rollbacks/) and [deployment retention notice](https://developers.cloudflare.com/changelog/product/pages/).
 - The runbook is a draft procedure, not evidence that an operational owner, incident contact, uptime monitoring or alert routing has been established. NO-GO remains.
+
+
+## Preview indexing protection — 13 December 2026
+
+- Added a host-specific Cloudflare Pages headers rule at commit [213cff5](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/213cff5106247bc7df4c8f160d1c3fc8fe756390): preview deployment aliases matching https://:version.uk-contractor-pay-checker.pages.dev/* receive X-Robots-Tag: noindex.
+- Cloudflare deployed the exact commit successfully as preview [ad6e4e13](https://ad6e4e13.uk-contractor-pay-checker.pages.dev) (deployment ID ad6e4e13-a77a-4f04-b67f-86305604c36f).
+- Live browser response on the preview returned HTTP 200, X-Robots-Tag: noindex, HSTS max-age=31536000 and the existing CSP.
+- The canonical production hostname returned HTTP 200 with no X-Robots-Tag: noindex. This confirms the host-specific rule does not block indexing on the current production hostname.
+- Cloudflare documents this Pages headers placeholder pattern for excluding preview/version URLs from search results. [Cloudflare Pages headers](https://developers.cloudflare.com/pages/configuration/headers/).
+- Push CI [49100595702](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49100595702) and PR CI [49100600063](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49100600063) were running when this note was written; no pass is claimed yet.
+- Production remains on phase-1-calculation-foundation; no merge or production deployment occurred.
