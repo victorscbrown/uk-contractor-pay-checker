@@ -151,6 +151,15 @@ test("standard estimate keeps specialist payroll and holiday fields out of the d
   await page.locator(".holiday-section .switch-track").click();
   await expect(page.getByLabel("Current hourly rate")).toBeVisible();
   await expect(page.getByLabel("Statutory annual cap for your working pattern (hours)")).toBeVisible();
+
+  const advancedCosts = page.locator(".form-section").filter({ hasText: "Contract and umbrella costs" }).locator("details.advanced-options");
+  await expect(advancedCosts).toBeVisible();
+  await expect(advancedCosts).not.toHaveAttribute("open", "");
+  await expect(advancedCosts.getByText("Advanced assignment cost assumptions")).toBeVisible();
+  await advancedCosts.locator(":scope > summary").click();
+  await expect(advancedCosts.getByLabel("Employer pension cost (% of gross)")).toBeVisible();
+  await expect(advancedCosts.getByLabel("Apprenticeship Levy allocation")).toBeVisible();
+  await expect(page.locator(".optional-deductions details.advanced-options")).toHaveCount(0);
 });
 
 test("PAYE basis guidance explains when to use cumulative and Week 1 / Month 1", async ({ page }) => {
