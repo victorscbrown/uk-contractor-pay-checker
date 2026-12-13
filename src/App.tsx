@@ -521,6 +521,7 @@ function App() {
                   <div className="result-divider" />
                   <h3 className="mini-heading">How gross employment pay becomes take-home</h3>
                   <div className="result-line"><span>Gross employment pay</span><strong>{money(result.grossEmploymentPay)}</strong></div>
+                  <div className="result-line"><span>PAYE calculation basis</span><strong>{result.paye.basis === "cumulative" ? `Cumulative (period ${result.paye.periodNumber})` : "Non-cumulative (Week 1 / Month 1)"}</strong></div>
                   {result.taxableGrossForPaye !== result.grossEmploymentPay ? <div className="result-line"><span>PAYE-taxable pay after net-pay pension</span><strong>{money(result.taxableGrossForPaye)}</strong></div> : null}
                   {result.holiday ? <>
                     <div className="result-line"><span>Statutory holiday accrual this period</span><strong>{result.holiday.holiday.accruedHolidayHoursThisPeriod.toFixed(0)} hrs</strong></div>
