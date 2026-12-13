@@ -81,7 +81,7 @@ test("calculator renders and produces an umbrella PAYE estimate", async ({ page 
   await expect(page.getByText("Estimated take-home per month", { exact: true })).toBeVisible();
   await expect(page.locator(".result-line").filter({ hasText: "Total employee deductions" })).toBeVisible();
   await expect(page.locator(".gross-callout")).toContainText("Gross employment pay before employee deductions");
-  await expect(page.locator(".result-line").filter({ hasText: "Total umbrella and employer costs" })).toBeVisible();
+  await expect(page.locator(".result-line").filter({ hasText: "Total employer-side costs and umbrella margin" })).toBeVisible();
 
   await expect(page.locator(".net-figure")).toContainText("£");
   await expect(page.getByText("Gross employment pay before employee deductions")).toBeVisible();
