@@ -111,6 +111,7 @@ function App() {
   const [result, setResult] = useState<UmbrellaTakeHomeResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const resultPanelRef = useRef<HTMLElement>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!result) return;
@@ -119,6 +120,11 @@ function App() {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     panel.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
   }, [result]);
+
+  useEffect(() => {
+    if (!error) return;
+    errorRef.current?.focus();
+  }, [error]);
 
   function calculate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -503,7 +509,7 @@ function App() {
                 ) : null}
               </div>
 
-              {error ? <div id="calculation-error" className="error-message" role="alert">{error}</div> : null}
+              {error ? <div id="calculation-error" className="error-message" role="alert" tabIndex={-1} ref={errorRef}><strong>We couldn’t calculate your estimate.</strong><span>{error} Your entries have been kept. Correct the issue and calculate again.</span></div> : null}
               <button className="calculate-button" type="submit">Calculate my take-home <span aria-hidden="true">→</span></button>
               <p className="privacy-note">Your inputs are processed locally in this browser. This page does not send or store your financial inputs.</p>
             </form>
