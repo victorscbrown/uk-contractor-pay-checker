@@ -2,7 +2,7 @@
 
 **Purpose:** Compact continuity record for future work sessions. This file is the entry point; consult the progress register and linked evidence only when needed. Do not reconstruct decisions from chat history.
 
-**Last updated:** 13 December 2026  
+**Last updated:** 13 December 2026 (result assumptions review and CI complete)  
 **Repository:** https://github.com/victorscbrown/uk-contractor-pay-checker  
 **Working branch:** `holiday-pay-review`  
 **Base branch:** `phase-1-calculation-foundation`  
@@ -84,10 +84,19 @@
 
 ## Latest verified product-journey change — 13 December 2026
 
-- Latest application/test head: `2119f2f44c06ce30edfbc6f75630803c6bf38e2b`.
+- Latest application/test head: `d812e463daefb902babf151ec2862f6482d7a242`.
 - Rolled-up holiday pay no longer asks for a current hourly rate that is not used to value an unpaid holiday liability. The current hourly-rate field remains required for accrue-and-pay treatment, where the indicative accrued holiday value uses it.
 - Application commit: `cd62496cab31590b28e7b3229cd91b0f510c1452`. Browser regression: `2119f2f44c06ce30edfbc6f75630803c6bf38e2b`.
 - Both combined-head workflows passed: push [49097726362](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49097726362) and PR [49097728099](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49097728099). Audit, TypeScript, unit tests, production build, Chromium setup and desktop/mobile Playwright all passed.
 - Previous subtotal-label regression correction [1b18735](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/1b18735b95bfd0870cf050dbff85512f142ee0c8) also passed push [49097494670](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49097494670) and PR [49097499320](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49097499320).
 - PR #1 remains open, draft and unmerged. No merge or production deployment is authorised.
 - Continue with the remaining product-journey review and evidence-based release gates. Do not claim full visual inspection, manual keyboard/screen-reader testing or physical-device checks until actually performed.
+
+
+## Latest result-panel review — 13 December 2026
+
+- The assumptions and limitations list now appears immediately below the headline take-home figure rather than after the detailed deductions breakdown.
+- Application: `c0a6fd355943a5cb40a8a42d3808d4ee7241ecb5`; styling: `e50eeb2a001e55627bad98d172d9b657a0ddc2ea`; browser regression: `d812e463daefb902babf151ec2862f6482d7a242`.
+- Both push [49098341577](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49098341577) and PR [49098344916](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49098344916) CI passed, including audit, typecheck, unit tests, build and desktop/mobile Playwright.
+- No payroll formulas changed. The branch tip is `d812e463daefb902babf151ec2862f6482d7a242`; PR #1 remains open, draft and unmerged.
+- Next: inspect a fresh preview for full-page desktop/mobile visual quality, then complete remaining evidence-based accessibility, privacy/hosting and operational gates. The previously inspected preview at `58854cf` is stale relative to this head. Do not claim visual or manual assistive-technology checks until actually performed.
