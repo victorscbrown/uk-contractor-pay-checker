@@ -10,7 +10,7 @@ test("field labels and helper descriptions remain distinct through nested input 
 
   const margin = page.getByRole("spinbutton", { name: "Umbrella margin per week" });
   await expect(margin).toHaveAccessibleName("Umbrella margin per week");
-  await expect(margin).toHaveAccessibleDescription("Use the fee quoted by your umbrella company. It is converted to your pay period.");
+  await expect(margin).toHaveAccessibleDescription("Pre-filled from the provider list where published. Check your own Key Information Document or agreement and edit this amount if it differs.");
 
   const frequency = page.getByRole("combobox", { name: "Pay frequency" });
   await expect(frequency).toHaveAccessibleName("Pay frequency");
