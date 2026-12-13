@@ -208,3 +208,15 @@ This strengthens the evidence that the project has no configured Pages Web Analy
 - The 52-week holiday-pay hourly-rate conversion remains an explicitly disclosed modelling boundary for workers with no normal hours. The current desk review cites regulation 16(1A) and records why total qualifying remuneration divided by total hours worked is the intended implementation; this is internal desk research, not practitioner sign-off. See [holiday-pay review](holiday-pay-practitioner-review.md).
 - Current release state remains **development / pre-RC**. No manual VoiceOver/NVDA/TalkBack acceptance, physical-device testing or product-owner acceptance has been completed. Do not mark these as passed based on automation.
 - PR #1 remains draft/open/unmerged. Production branch and live production deployment remain untouched.
+
+
+## Latest development-branch CI — commit 2269bce — 13 December 2026
+
+- Push CI [49101938912](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49101938912): **passed**.
+- Pull-request CI [49101942155](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49101942155): **passed**.
+- Both runs completed dependency installation, `npm audit --audit-level=high`, TypeScript typecheck, unit tests, production build, Chromium installation and Playwright desktop/mobile browser tests.
+- Playwright log: 45 passed, 5 skipped across the two configured projects. The five skips are the mobile-only viewport/form/keyboard checks being intentionally skipped in the desktop project; those same checks ran and passed in the mobile Chromium project. This is not five untested unique scenarios.
+- Coverage includes accessible names/descriptions, keyboard traversal, visible focus, automated WCAG 2.2 A/AA scans, 320px reflow, 200% text enlargement, validation recovery, PAYE/holiday flows and browser storage/network checks.
+- This is automated Chromium evidence. It does not replace manual iPhone/Safari VoiceOver, Windows/browser NVDA, or product-owner testing on real devices.
+- Latest branch head at this check: `2269bce662c1e7395921023829df9c2915ae590b`. Its preview deployment is `https://4bf40781.uk-contractor-pay-checker.pages.dev` (Cloudflare deployment `4bf40781`, preview environment). The stable branch alias currently points to the preceding commit until the newest deployment's alias update is confirmed.
+- PR #1 remains draft/open/unmerged. Production branch and production deployment remain unchanged.
