@@ -25,6 +25,31 @@ const EMPLOYER_NI_THRESHOLDS: Record<PayFrequency, number> = {
   monthly: 417
 };
 
+type UmbrellaProvider = {
+  id: string;
+  name: string;
+  weeklyMargin: number | null;
+  note?: string;
+};
+
+// Published weekly margins shown in Morgan McKinley's umbrella Key Information
+// Document. These are agency-specific examples, not guaranteed quotes for every
+// worker or agency arrangement. Source checked 13 December 2026:
+// https://www.morganmckinley.com/uk/legal/umbrella-key-information-document
+const UMBRELLA_PROVIDERS: UmbrellaProvider[] = [
+  { id: "brookson", name: "Brookson Solutions", weeklyMargin: 18 },
+  { id: "giant", name: "Giant Professional", weeklyMargin: 18, note: "Standard package; optional upgraded packages cost more." },
+  { id: "workwell", name: "Workwell", weeklyMargin: 15 },
+  { id: "nasa", name: "NASA Umbrella", weeklyMargin: 14.5 },
+  { id: "paystream", name: "Paystream", weeklyMargin: 15, note: "Optional add-on services may cost extra." },
+  { id: "ics", name: "ICS Umbrella", weeklyMargin: 15 },
+  { id: "parasol", name: "Parasol", weeklyMargin: 20 },
+  { id: "smartwork", name: "Smartwork", weeklyMargin: 15, note: "Optional SIPP/pension services may cost extra." },
+  { id: "umbrella-co-uk", name: "Umbrella.co.uk", weeklyMargin: 15 },
+  { id: "other", name: "Other / not listed", weeklyMargin: null },
+  { id: "unsure", name: "I don't know — use an illustrative estimate", weeklyMargin: 20, note: "£20 per week is an illustrative assumption, not a provider quote." }
+];
+
 const TAX_PERIODS: Record<PayFrequency, number> = {
   weekly: 52,
   fortnightly: 26,
@@ -80,6 +105,7 @@ function App() {
   const [dayRate, setDayRate] = useState("");
   const [daysPerWeek, setDaysPerWeek] = useState("5");
   const [umbrellaMarginPerWeek, setUmbrellaMarginPerWeek] = useState("");
+  const [umbrellaProvider, setUmbrellaProvider] = useState("");
   const [frequency, setFrequency] = useState<PayFrequency>("monthly");
   const [jurisdiction, setJurisdiction] = useState<TaxJurisdiction>("england");
   const [taxCode, setTaxCode] = useState("1257L");
@@ -321,10 +347,38 @@ function App() {
                       <option value="monthly">Monthly</option>
                     </select>
                   </Field>
-                  <Field label="Umbrella margin per week" hint="Use the fee quoted by your umbrella company. It is converted to your pay period.">
+                  <Field label="Umbrella company" hint="Choose your provider to fill in a published example margin where available.">
+                    <select value={umbrellaProvider} onChange={e => {
+                      const providerId = e.target.value;
+                      setUmbrellaProvider(providerId);
+                      const provider = UMBRELLA_PROVIDERS.find(item => item.id === providerId);
+                      if (provider?.weeklyMargin !== null && provider?.weeklyMargin !== undefined) {
+                        setUmbrellaMarginPerWeek(provider.weeklyMargin.toFixed(2));
+                      }
+                    }}>
+                      <option value="">Select a provider (optional)</option>
+                      {UMBRELLA_PROVIDERS.map(provider => <option key={provider.id} value={provider.id}>{provider.name}</option>)}
+                    </select>
+                  </Field>
+                  <Field label="Umbrella margin per week" hint="Pre-filled from the provider list where published. Check your own Key Information Document or agreement and edit this amount if it differs.">
                     <div className="input-with-prefix"><span>£</span><input inputMode="decimal" type="number" min="0" step="0.01" value={umbrellaMarginPerWeek} onChange={e => setUmbrellaMarginPerWeek(e.target.value)} required /></div>
                   </Field>
                 </div>
+                {umbrellaProvider ? (() => {
+                  const provider = UMBRELLA_PROVIDERS.find(item => item.id === umbrellaProvider);
+                  return provider ? <div className="calculation-note">
+                    <span className="note-symbol" aria-hidden="true">i</span>
+                    <span>
+                      {provider.weeklyMargin === null
+                        ? "No published example margin is available in this list. Enter the weekly fee from your own umbrella agreement."
+                        : provider.id === "unsure"
+                          ? "A £20 weekly margin has been entered as an illustrative estimate only. Replace it with your actual fee when known."
+                          : `£${provider.weeklyMargin.toFixed(2)} per week is the published example shown in Morgan McKinley's umbrella Key Information Document; it may differ from your agency or personal agreement.`}
+                      {provider.note ? ` ${provider.note}` : ""}
+                      {" "} <a href="https://www.morganmckinley.com/uk/legal/umbrella-key-information-document" target="_blank" rel="noreferrer">View source</a>.
+                    </span>
+                  </div> : null;
+                })() : null}
                 <div className="calculation-note">
                   <span className="note-symbol" aria-hidden="true">i</span>
                   <span>For monthly pay, the estimate uses an average 52 ÷ 12 weeks. Actual invoice values can vary with the number of billable days in each period.</span>
