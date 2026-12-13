@@ -135,7 +135,7 @@ test("standard estimate keeps specialist payroll and holiday fields out of the d
 
   await expect(page.getByLabel("PAYE calculation basis")).toHaveValue("non-cumulative");
   await expect(page.getByLabel("Tax code")).toHaveAccessibleDescription(
-    "Supported: standard numeric codes (for example 1257L), BR, D0, D1, 0T and NT. S and C prefixes apply Scottish and Welsh rates. K codes and M, N, T or other special suffixes are not supported."
+    "Supported: standard numeric codes (for example 1257L), BR, D0, D1, 0T and NT. S and C prefixes apply Scottish and Welsh rates; Scottish S-prefixed D0/D1 codes are not supported. K codes and M, N, T or other special suffixes are not supported."
   );
   await expect(page.getByLabel("Gross employment pay on your previous payslip")).toHaveCount(0);
   await expect(page.getByLabel("Income Tax already paid")).toHaveCount(0);
@@ -276,6 +276,8 @@ test("cumulative PAYE accepts year-to-date figures for a later pay period", asyn
 
   await expect(page.getByText("Estimated take-home per month", { exact: true })).toBeVisible();
   await expect(page.locator(".result-line").filter({ hasText: "PAYE calculation basis" })).toContainText("Cumulative (period 2)");
+  await expect(page.locator(".assumptions-panel")).toContainText(/Cumulative PAYE assumes the supplied year-to-date gross pay/);
+  await expect(page.locator(".assumptions-panel")).toContainText(/week 53, extra fortnightly or four-weekly paydays/);
   await expect(page.locator(".net-figure")).toContainText("£");
 });
 
