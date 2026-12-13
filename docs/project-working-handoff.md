@@ -138,3 +138,14 @@
 - Exact preview deployment [ad6e4e13](https://ad6e4e13.uk-contractor-pay-checker.pages.dev) verified HTTP 200, noindex, HSTS and CSP. Canonical production hostname returned HTTP 200 without noindex.
 - Push CI [49100595702] and PR CI [49100600063] were pending at the time of the update.
 - Production remains unchanged. Do not merge or promote without explicit approval.
+
+
+## Release-candidate execution reset — 13 December 2026
+
+- Product owner has explicitly directed that all application development and testing remain in the development branch/preview until the product is genuinely ready for Release Candidate and human acceptance. Domain, hosting, DNS and public production decisions are deferred until after RC acceptance.
+- The production branch `phase-1-calculation-foundation` and live production deployment must remain untouched. PR #1 remains draft/open/unmerged; no merge or promotion without explicit approval.
+- Added `docs/release-candidate-execution-plan.md` and `docs/product-owner-acceptance-test-script.md`. The first defines RC gates; the second is a guided human test script, prepared but not yet executed.
+- CI run [49101700684](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49101700684) passed all stages against release-plan commit `5209de1`, including desktop/mobile Playwright. Latest subsequent documentation push run [49101895185](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49101895185) and PR run [49101874679](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49101874679) were still running at the last check; verify their completion before calling the current branch green.
+- Current manual accessibility matrix remains unexecuted. Product-owner acceptance script is prepared but not run. Do not conflate automated browser tests with manual VoiceOver/NVDA/TalkBack or physical-device testing.
+- Official GOV.UK guidance was checked for the 12.07% accrual rounding example; current implementation's nearest-hour result is consistent with the official 68-hour example (8.2076 rounds to 8). No defect was identified in that specific rule.
+- The next engineering batch is to complete current CI, validate the exact branch preview and conduct a focused source/test review of the remaining high-risk calculation and UX boundaries. Then present the preview and acceptance script for actual human testing. Do not use an arbitrary percentage as the main status measure.
