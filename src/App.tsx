@@ -561,12 +561,12 @@ function App() {
                       {result.holiday.referencePeriodAverage.oldestWeekEndingDate && result.holiday.referencePeriodAverage.newestWeekEndingDate ? <div className="result-line"><span>Weeks covered</span><strong>{result.holiday.referencePeriodAverage.oldestWeekEndingDate.split("-").reverse().join("/")} – {result.holiday.referencePeriodAverage.newestWeekEndingDate.split("-").reverse().join("/")}</strong></div> : null}
                     </> : null}
                   </> : null}
-                  <div className="result-line"><span>Income Tax</span><strong>{money(result.paye.estimatedTaxThisPeriod)}</strong></div>
-                  <div className="result-line"><span>Employee National Insurance</span><strong>{money(result.employeeNi.employeeNi)}</strong></div>
-                  <div className="result-line"><span>Employee pension from pay</span><strong>{money(result.employeePensionPayrollDeduction)}</strong></div>
-                  <div className="result-line"><span>Student loan</span><strong>{money(studentLoan)}</strong></div>
-                  <div className="result-line"><span>Postgraduate loan</span><strong>{money(postgraduate)}</strong></div>
-                  <div className="result-line"><span>Total employee deductions</span><strong>{money(result.totalEmployeeDeductions)}</strong></div>
+                  <div className="result-line"><span>Income Tax</span><strong>−{money(result.paye.estimatedTaxThisPeriod)}</strong></div>
+                  <div className="result-line"><span>Employee National Insurance</span><strong>−{money(result.employeeNi.employeeNi)}</strong></div>
+                  {result.pension ? <div className="result-line"><span>Employee pension from pay ({result.pension.taxReliefMethod === "net-pay" ? "net pay" : "relief at source"})</span><strong>−{money(result.employeePensionPayrollDeduction)}</strong></div> : null}
+                  {studentLoan > 0 ? <div className="result-line"><span>Student loan</span><strong>−{money(studentLoan)}</strong></div> : null}
+                  {postgraduate > 0 ? <div className="result-line"><span>Postgraduate loan</span><strong>−{money(postgraduate)}</strong></div> : null}
+                  <div className="result-line"><span>Total employee deductions</span><strong>−{money(result.totalEmployeeDeductions)}</strong></div>
                   {result.pension ? (
                     <div className="pension-note">
                       <span>Gross employee pension contribution: <strong>{money(pensionGross)}</strong></span>
