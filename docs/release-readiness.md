@@ -2,9 +2,9 @@
 
 ## Current decision
 
-**Latest application/test validation: passed for `d812e46` on both push and pull-request CI. Public production release: not approved.**
+**Latest application/test change: `213cff5` (preview indexing protection and HSTS). Its push and pull-request CI are still running; no pass is claimed. Public production release: not approved.**
 
-The current branch is `holiday-pay-review`; pull request #1 remains open and draft, targeting `phase-1-calculation-foundation`. It is unmerged. The production default branch has not been changed. The previously inspected Cloudflare preview is at https://3fcbf15b.uk-contractor-pay-checker.pages.dev (deployment commit `58854cf`); it does not include the latest application changes unless a newer preview deployment is separately verified. No production deployment has been made.
+The current branch is `holiday-pay-review` at documentation head `829bcad`; pull request #1 remains open and draft, targeting `phase-1-calculation-foundation`. It is unmerged. The production branch has not been changed. The latest application preview is https://ad6e4e13.uk-contractor-pay-checker.pages.dev at application commit `213cff5`; its preview noindex, HSTS and CSP headers have been verified in a live browser. The canonical production URL remains on the base branch; no production deployment has been made.
 
 ## Latest verified CI
 
