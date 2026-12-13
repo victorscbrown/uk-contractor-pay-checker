@@ -43,7 +43,7 @@ const UMBRELLA_PROVIDERS: UmbrellaProvider[] = [
   { id: "nasa", name: "NASA Umbrella", weeklyMargin: 14.5 },
   { id: "paystream", name: "Paystream", weeklyMargin: 15, note: "Optional add-on services may cost extra." },
   { id: "ics", name: "ICS Umbrella", weeklyMargin: 15 },
-  { id: "parasol", name: "Parasol", weeklyMargin: 20 },
+  { id: "parasol", name: "Parasol", weeklyMargin: null, note: "Its published Key Information Document contains conflicting weekly figures (£20 in the terms section and £17.50 in the example), so no amount is pre-filled." },
   { id: "smartwork", name: "Smartwork", weeklyMargin: 15, note: "Optional SIPP/pension services may cost extra." },
   { id: "umbrella-co-uk", name: "Umbrella.co.uk", weeklyMargin: 15 },
   { id: "other", name: "Other / not listed", weeklyMargin: null },
@@ -354,6 +354,8 @@ function App() {
                       const provider = UMBRELLA_PROVIDERS.find(item => item.id === providerId);
                       if (provider?.weeklyMargin !== null && provider?.weeklyMargin !== undefined) {
                         setUmbrellaMarginPerWeek(provider.weeklyMargin.toFixed(2));
+                      } else if (providerId === "parasol") {
+                        setUmbrellaMarginPerWeek("");
                       }
                     }}>
                       <option value="">Select a provider (optional)</option>
@@ -369,9 +371,11 @@ function App() {
                   return provider ? <div className="calculation-note">
                     <span className="note-symbol" aria-hidden="true">i</span>
                     <span>
-                      {provider.weeklyMargin === null
-                        ? "No published example margin is available in this list. Enter the weekly fee from your own umbrella agreement."
-                        : provider.id === "unsure"
+                      {provider.id === "parasol"
+                        ? "The published source contains conflicting Parasol margin figures, so no default has been applied. Check your own Key Information Document."
+                        : provider.weeklyMargin === null
+                          ? "No published example margin is available in this list. Enter the weekly fee from your own umbrella agreement."
+                          : provider.id === "unsure"
                           ? "A £20 weekly margin has been entered as an illustrative estimate only. Replace it with your actual fee when known."
                           : `£${provider.weeklyMargin.toFixed(2)} per week is the published example shown in Morgan McKinley's umbrella Key Information Document; it may differ from your agency or personal agreement.`}
                       {provider.note ? ` ${provider.note}` : ""}
