@@ -581,3 +581,9 @@ function App() {
       <footer className="footer">
         <span>UK Contractor Pay Checker</span>
         <span>2026/27 umbrella PAYE estimate · Not financial, tax or legal advice</span>
+      </footer>
+    </div>
+  );
+}
+
+export default App;
