@@ -34,8 +34,8 @@
 - Holiday-pay history input was difficult to interpret and the result did not reveal the applied average. Application commit 287f2e6 adds expandable data-preparation guidance, concise field instructions and a worked CSV row example. It labels the history as up to 104 weeks and explains that the calculation selects the latest 52 eligible paid weeks.
 - Result display now shows the average hourly rate used for holiday pay, number of eligible paid weeks used and the oldest/newest selected week-ending dates. Browser regression commit 2df36fb checks the instructions, example and result values. CSS commit ee20874 styles the disclosure. Assumptions documentation commit 5cdd336 records the calculation window and limitations.
 - No holiday-pay calculation formula or eligibility logic changed. User-supplied pay and hours still require correct classification; the calculator does not verify source payroll records.
-- CI for the holiday-pay application/test head: push 49096644827 and PR 49096650020 are running. Later styling/documentation workflows 49096673072, 49096680255 and 49096693560 are running or queued. Do not claim the latest changes passed until verified.
-- Latest branch head: 5cdd3369d96842ac6d663a8f0aabb9acbc5d9e20. PR #1 remains open, draft and unmerged. No production deployment has been made.
+- CI for the latest branch head is queued or running: push 49096755555 and PR 49096757068. Do not claim the latest changes passed until verified.
+- Latest branch head: 1802f1d051e332ef3a34beba4c73992a1e608153. PR #1 remains open, draft and unmerged. No production deployment has been made.
 ## Current technical evidence
 
 - Payroll calculation modules cover PAYE, standard category A employee NI, pension tax treatment, student/postgraduate loans and umbrella assignment reconciliation.
