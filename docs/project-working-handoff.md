@@ -100,3 +100,16 @@
 - Both push [49098341577](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49098341577) and PR [49098344916](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49098344916) CI passed, including audit, typecheck, unit tests, build and desktop/mobile Playwright.
 - No payroll formulas changed. The branch tip is `d812e463daefb902babf151ec2862f6482d7a242`; PR #1 remains open, draft and unmerged.
 - Next: inspect a fresh preview for full-page desktop/mobile visual quality, then complete remaining evidence-based accessibility, privacy/hosting and operational gates. The previously inspected preview at `58854cf` is stale relative to this head. Do not claim visual or manual assistive-technology checks until actually performed.
+
+
+## Latest preview inspection — 13 December 2026
+
+- Exact branch head reviewed: `7ffcebc5d56ed99793260fa462b23e0121a444da`.
+- Current successful Cloudflare Pages preview: https://1eb51975.uk-contractor-pay-checker.pages.dev (deployment `1eb51975-81d2-4418-8fa5-5dde428b3d41`).
+- Full-page desktop (1365×1000) and mobile (390×844) screenshots inspected in both empty and calculated-result states. The form/result columns render correctly on desktop; mobile stacks the result below the form.
+- A representative synthetic £500/day calculation rendered £6,320.91/month. The assumptions panel is now directly below the result headline. Its mobile content is dense, but no clipping or horizontal overflow was observed.
+- Mobile viewport and document width both measured 390px. Core input and action roles/names were discoverable in Playwright; no page or console errors occurred during reload-and-calculate smoke testing.
+- This closes the fresh visual-preview checkpoint. Manual screen-reader/physical-device checks remain outstanding and must not be represented as completed.
+- Latest docs CI on the previous head passed: push [49098573693](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49098573693) and PR [49098578635](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49098578635).
+- Production remains on `phase-1-calculation-foundation` at `a3772d6`; the branch preview is not production. PR #1 remains open, draft and unmerged. No merge or production deployment is authorised.
+- Next: complete manual keyboard/assistive-technology review, production privacy/hosting verification, independent comparator evidence and operational release controls. Maintain NO-GO until those gates are evidenced.
