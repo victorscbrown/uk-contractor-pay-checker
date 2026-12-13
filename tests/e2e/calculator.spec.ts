@@ -404,6 +404,18 @@ test("calculator has no automated WCAG 2.2 A/AA violations in its initial and re
   await expect(page.getByLabel("Current hourly rate")).toBeVisible();
   const holidayViolations = await scan();
   expect(holidayViolations, JSON.stringify(holidayViolations, null, 2)).toEqual([]);
+
+  await page.locator("details.optional-deductions").locator(":scope > summary").click();
+  await page.locator(".toggle-row").filter({ hasText: "Include an employee pension contribution" }).locator(".switch-track").click();
+  await page.locator("details.advanced-options").locator(":scope > summary").click();
+  await page.getByLabel("PAYE calculation basis").selectOption("cumulative");
+  await page.getByLabel("Pay period number").fill("2");
+  await page.getByLabel("Holiday hours taken in this pay period").fill("8");
+  await expect(page.getByLabel("First day of holiday")).toBeVisible();
+  await expect(page.getByLabel("52-week holiday-pay reference history")).toBeVisible();
+
+  const expandedViolations = await scan();
+  expect(expandedViolations, JSON.stringify(expandedViolations, null, 2)).toEqual([]);
 });
 
 
