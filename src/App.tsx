@@ -215,7 +215,7 @@ function App() {
       let holiday: Parameters<typeof calculateUmbrellaTakeHome>[0]["holiday"];
       if (holidayEnabled) {
         const workedHours = numberFrom(hoursWorked, "Hours worked in this pay period", 0);
-        const hourlyRate = numberFrom(currentHourlyRate, "Current hourly rate", 0.01);
+        const hourlyRate = holidayTreatment === "rolled-up" ? 0 : numberFrom(currentHourlyRate, "Current hourly rate", 0.01);
         let workPay = assignmentPreview.grossEmploymentPay;
         let referencePeriod: { holidayStartDate: string; weeks: HolidayPayReferenceWeek[]; weekEndingDay: number } | undefined;
         const hoursTaken = numberFrom(holidayHoursTaken, "Holiday hours taken", 0);
@@ -472,7 +472,7 @@ function App() {
                       <Field label="Holiday-pay treatment"><select value={holidayTreatment} onChange={e => setHolidayTreatment(e.target.value as typeof holidayTreatment)}><option value="accrue-and-pay-when-taken">Accrue and pay when leave is taken</option><option value="rolled-up">Rolled-up holiday pay</option></select></Field>
                       <Field label="Leave year start date" hint="Must be 1 April 2024 or later."><input type="date" value={leaveYearStart} onChange={e => setLeaveYearStart(e.target.value)} required /></Field>
                       <Field label="Hours worked this pay period" hint="Enter hours actually worked, excluding any holiday hours taken."><input inputMode="decimal" type="number" min="0" step="0.25" value={hoursWorked} onChange={e => setHoursWorked(e.target.value)} required /></Field>
-                      <Field label="Current hourly rate" hint="Used to value accrued entitlement, not to calculate current take-home."><div className="input-with-prefix"><span>£</span><input inputMode="decimal" type="number" min="0.01" step="0.01" value={currentHourlyRate} onChange={e => setCurrentHourlyRate(e.target.value)} required /></div></Field>
+                      {holidayTreatment === "accrue-and-pay-when-taken" ? <Field label="Current hourly rate" hint="Used to value accrued entitlement at your supplied current rate; it does not change take-home pay."><div className="input-with-prefix"><span>£</span><input inputMode="decimal" type="number" min="0.01" step="0.01" value={currentHourlyRate} onChange={e => setCurrentHourlyRate(e.target.value)} required /></div></Field> : null}
                     </div>
                     <div className="field-grid compact-grid">
                       <Field label="Opening accrued holiday balance (hours)" hint="Available leave balance before this pay period."><input inputMode="decimal" type="number" min="0" step="0.5" value={openingHolidayBalance} onChange={e => setOpeningHolidayBalance(e.target.value)} /></Field>
