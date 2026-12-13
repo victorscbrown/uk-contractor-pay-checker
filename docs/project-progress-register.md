@@ -3,12 +3,12 @@
 Repository: victorscbrown/uk-contractor-pay-checker  
 Working branch: holiday-pay-review  
 Pull request: [#1](https://github.com/victorscbrown/uk-contractor-pay-checker/pull/1) — draft, open and unmerged.  
-Latest branch head: [5cdd336](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/5cdd3369d96842ac6d663a8f0aabb9acbc5d9e20).  
+Latest branch head: [1802f1d](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/1802f1d051e332ef3a34beba4c73992a1e608153).  
 Holiday-pay UX application change: [287f2e6](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/287f2e697b04c721dcc0a90e46320ff832d72906).  
 Holiday-pay browser regression: [2df36fb](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/2df36fb4ee138cd2a281fd653ccfd80b9127e33e).  
 Holiday guidance styling: [ee20874](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/ee2087454aee39ea7d7af9bb68d61ef1d13b2668).  
 Assumptions documentation: [5cdd336](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/5cdd3369d96842ac6d663a8f0aabb9acbc5d9e20).  
-CI for the holiday-pay application/test head is running: push [49096644827](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49096644827) and PR [49096650020](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49096650020). Later style/documentation runs are also queued or running; no pass is claimed for this work yet.
+CI for the holiday-pay application/test head and its documentation updates is queued or running: push [49096755555](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49096755555) and PR [49096757068](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49096757068). No pass is claimed for the latest branch head yet.
 
 ## Current score and assurance position
 
