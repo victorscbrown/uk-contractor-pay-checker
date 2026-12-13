@@ -339,7 +339,12 @@ function App() {
                   <Field label="Tax code" hint="For example 1257L. Select Scotland above for Scottish rates.">
                     <input autoCapitalize="characters" value={taxCode} onChange={e => setTaxCode(e.target.value)} required />
                   </Field>
-                  <Field label="PAYE calculation basis">
+                  <Field
+                    label="PAYE calculation basis"
+                    hint={payeBasis === "cumulative"
+                      ? "Uses your taxable pay and Income Tax paid so far since 6 April. For later pay periods, enter the year-to-date figures from your previous payslip."
+                      : "Calculates Income Tax for this payday alone, without earlier pay or tax from this employment. Use only when your umbrella operates Week 1 / Month 1."}
+                  >
                     <select value={payeBasis} onChange={e => setPayeBasis(e.target.value as PayeBasis)}>
                       <option value="non-cumulative">Non-cumulative (Week 1 / Month 1)</option>
                       <option value="cumulative">Cumulative (year to date)</option>
@@ -351,6 +356,7 @@ function App() {
                     </Field>
                   ) : null}
                 </div>
+                <p className="inline-guidance">If you are unsure which basis your umbrella uses, check your latest payslip or ask its payroll team. Do not choose a basis simply because it gives a higher estimate.</p>
 
                 {payeBasis === "cumulative" && Number(periodNumber) > 1 ? (
                   <div className="subsection">
