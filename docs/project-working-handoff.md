@@ -123,3 +123,10 @@
 - Live preview keyboard checks: all form controls have accessible names with optional disclosures expanded; descriptions are referenced where present; skip link works; disclosure toggles with Enter/Space; invalid estimate exposes alert and focuses it; valid estimate leaves focus on Calculate and announces through polite status. This does not equal actual screen-reader testing.
 - Manual NVDA, VoiceOver, TalkBack and physical-device tests remain outstanding. Provider retention due diligence, independent payroll comparator evidence and operational controls also remain outstanding.
 - HSTS commit CI: push [49100019422](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49100019422), PR [49100023852](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49100023852), pending at handoff update.
+
+
+## Operational runbook added — 13 December 2026
+
+- New [operational release and rollback runbook](operational-release-runbook.md), commit `546cb11be18a009dd68f6b671a97f0b01914930f`.
+- Covers pre-release checks, production promotion, Cloudflare Pages rollback, incident evidence handling and required operational ownership/monitoring decisions.
+- No operational owner, incident contact, uptime monitoring or alert routing has yet been formally confirmed. Continue to treat these as open launch gates.
