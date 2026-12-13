@@ -218,3 +218,13 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - Push CI [49039125363](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49039125363) had completed dependency audit, TypeScript, unit tests and production build successfully; desktop/mobile browser tests were still running at the time of this update.
 - Latest branch head is documentation-only commit `cb2c4357c3549e898a8ae6291ffa97d035eef31b`; the code/test change is contained in `571bfc11252ebbdb56b08639dd7ad60c1154dbd6`.
 - PR remains open, draft and unmerged; GitHub currently reports mergeable. No production deployment. Readiness remains **60/100**.
+
+
+### Form-field and toggle accessibility refinement — 13 December 2026
+
+- Refactored the reusable field wrapper so each control has a distinct visible label and the helper text is a separate `aria-describedby` description. This applies to controls nested inside currency/percentage prefix and suffix wrappers.
+- Connected employee-pension and holiday-pay switches to their visible labels using `aria-labelledby` and their supporting guidance using `aria-describedby`.
+- Expanded Playwright checks for accessible names/descriptions across day rate, umbrella margin, pay frequency, both switches and the advanced employer-pension field.
+- Branch-head commit `23d177efa867c7c378a13111a0dafa4e1c85a2d8`; full CI run [49080844949](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49080844949) passed, including desktop/mobile Playwright.
+- An intermediate browser test failure was caused by the test not opening the parent optional-deductions disclosure before the nested advanced disclosure. The test was corrected; the latest branch-head CI passed.
+- Manual VoiceOver/NVDA and physical-device testing remain outstanding. No claim of manual assistive-technology sign-off. Formal launch readiness remains **60/100**. PR #1 remains open, draft and unmerged; no production deployment.
