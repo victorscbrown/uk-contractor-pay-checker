@@ -90,7 +90,11 @@ test("calculator renders and produces an umbrella PAYE estimate", async ({ page 
 
   await expect(page.getByText("Estimated take-home per month", { exact: true })).toBeVisible();
   await expect(page.locator(".result-line").filter({ hasText: "PAYE calculation basis" })).toContainText("Non-cumulative (Week 1 / Month 1)");
-  await expect(page.locator(".result-line").filter({ hasText: "Total employee deductions" })).toBeVisible();
+  await expect(page.locator(".result-line").filter({ hasText: "Total employee deductions" })).toContainText("−£");
+  await expect(page.locator(".result-line").filter({ hasText: "Income Tax" })).toContainText("−£");
+  await expect(page.locator(".result-line").filter({ hasText: "Employee National Insurance" })).toContainText("−£");
+  await expect(page.locator(".result-line").filter({ hasText: "Employee pension from pay" })).toHaveCount(0);
+  await expect(page.locator(".result-line").filter({ hasText: "Student loan" })).toHaveCount(0);
   await expect(page.locator(".gross-callout")).toContainText("Gross employment pay before employee deductions");
   await expect(page.locator(".result-line").filter({ hasText: "Total employer-side costs and umbrella margin" })).toBeVisible();
   await expect(page.locator(".result-panel .mini-heading")).toHaveText([
@@ -112,6 +116,12 @@ test("calculator renders and produces an umbrella PAYE estimate", async ({ page 
   await expect(page.locator(".net-figure")).toContainText("£");
   await expect(page.getByText("Gross employment pay before employee deductions")).toBeVisible();
   await expect(page.getByRole("status")).toContainText(/Estimate calculated\. Estimated take-home per month:/);
+
+  await page.locator("details.optional-deductions > summary").click();
+  await page.locator(".toggle-row").filter({ hasText: "Include an employee pension contribution" }).locator(".switch-track").click();
+  await page.getByLabel("Pension tax treatment").selectOption("net-pay");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  await expect(page.locator(".result-line").filter({ hasText: "Employee pension from pay (net pay)" })).toContainText("−£");
 
   await page.getByLabel(/Contract day rate/).fill("550");
   await expect(page.getByText("Estimated take-home per month", { exact: true })).toHaveCount(0);
