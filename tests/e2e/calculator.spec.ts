@@ -874,10 +874,11 @@ test("umbrella provider selection pre-fills published example margins and keeps 
   await expect(margin).toHaveValue("19.25");
 
   await provider.selectOption("parasol");
-  await expect(margin).toHaveValue("20.00");
+  await expect(margin).toHaveValue("");
+  await expect(page.getByText(/conflicting Parasol margin figures/i)).toBeVisible();
 
   await provider.selectOption("other");
-  await expect(margin).toHaveValue("20.00");
+  await expect(margin).toHaveValue("");
   await expect(page.getByText(/No published example margin is available in this list/i)).toBeVisible();
 
   await provider.selectOption("unsure");
