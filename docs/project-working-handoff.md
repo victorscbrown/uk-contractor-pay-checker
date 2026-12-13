@@ -27,6 +27,12 @@
 - Do not contact CIPP or any external reviewer.
 - Do not claim manual screen-reader, physical-device, visual, DevTools or other testing unless actually executed and evidenced.
 
+## Current working status — 13 December 2026
+
+- Launch-readiness score recalibrated to **70/100**. External payroll practitioner and holiday-pay specialist reviews are not MVP requirements; the score now reflects completed internal statutory research, independent rule-derived calculations, published comparator reconciliation and regression coverage. Genuine manual accessibility, provider-side privacy/retention, production hosting and operational controls remain open.
+- Product journey review corrected cumulative PAYE year-to-date inputs: users now enter previous-payslip gross pay and net-pay pension contributions, and the calculator adds current-period estimated amounts automatically. Code commit `eb5cbd8`; browser coverage commits `f84fb1a` and `0173b82`.
+- Current branch head at this update: `0173b82e711c6d42fa9e0e008355ffb34595634a`. Current push/PR CI runs `49091155817` / `49091160779` are running; no pass is claimed yet.
+
 ## Current technical evidence
 
 - Payroll calculation modules cover PAYE, standard category A employee NI, pension tax treatment, student/postgraduate loans and umbrella assignment reconciliation.
