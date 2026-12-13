@@ -33,6 +33,22 @@ describe("umbrella take-home pipeline", () => {
     expect(result.employerCosts.umbrellaMargin).toBe(poundsToPence(100));
   });
 
+  it("does not show student-loan warnings when no loan deduction is selected", () => {
+    const result = calculateUmbrellaTakeHome({ ...base });
+    expect(result.studentLoans.totalDeduction).toBe(0);
+    expect(result.warnings.some(warning => warning.includes("student-loan plan"))).toBe(false);
+    expect(result.warnings.some(warning => warning.includes("protected-earnings restrictions"))).toBe(false);
+  });
+
+  it("shows student-loan assumptions when a loan deduction is selected", () => {
+    const result = calculateUmbrellaTakeHome({
+      ...base,
+      payroll: { ...base.payroll, studentLoanPlan: "plan-2" as const }
+    });
+    expect(result.warnings.some(warning => warning.includes("student-loan plan"))).toBe(true);
+    expect(result.warnings.some(warning => warning.includes("protected-earnings restrictions"))).toBe(true);
+  });
+
   it("deducts relief-at-source pension from take-home after tax", () => {
     const result = calculateUmbrellaTakeHome({
       ...base,
