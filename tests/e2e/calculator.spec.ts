@@ -45,11 +45,16 @@ test("every visible form control has an accessible name across optional and adva
   const holidayToggle = page.getByRole("checkbox", { name: "Include statutory holiday-pay treatment" });
   await page.locator(".toggle-row").filter({ hasText: "Include statutory holiday-pay treatment" }).locator(".switch-track").click();
   await expect(holidayToggle).toBeChecked();
+  await page.getByLabel("Holiday hours taken in this pay period").fill("8");
+  await expect(page.getByLabel("First day of holiday")).toBeVisible();
+  await expect(page.getByLabel("52-week holiday-pay reference history")).toBeVisible();
 
   await page.getByLabel("PAYE calculation basis").selectOption("cumulative");
   await page.getByLabel("Pay period number").fill("2");
 
   const controls = page.locator("input:not([type=hidden]), select, textarea");
+  const ids = await controls.evaluateAll(elements => elements.map(element => element.id).filter(Boolean));
+  expect(new Set(ids).size, "Each form control should have a unique id").toBe(ids.length);
   const count = await controls.count();
   let visibleControls = 0;
 
