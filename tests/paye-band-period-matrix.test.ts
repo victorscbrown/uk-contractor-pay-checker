@@ -14,7 +14,7 @@ import { poundsToPence } from "../src/calculator/money";
  * These are arithmetic regression fixtures, not outputs from HMRC's live
  * calculator or a commercial payroll engine.
  */
-const high-bandCases: Array<{
+const highBandCases: Array<{
   frequency: PayFrequency;
   gross: number;
   englandExpected: number;
@@ -27,7 +27,7 @@ const high-bandCases: Array<{
 ];
 
 describe("2026/27 PAYE rate-band periodisation matrix", () => {
-  it.each(high-bandCases)(
+  it.each(highBandCases)(
     "$frequency: applies all England/NI/Wales main-rate bands to a high taxable-pay period",
     ({ frequency, gross, englandExpected }) => {
       const result = estimatePayeIncomeTax({
@@ -43,7 +43,7 @@ describe("2026/27 PAYE rate-band periodisation matrix", () => {
     }
   );
 
-  it.each(high-bandCases)(
+  it.each(highBandCases)(
     "$frequency: applies the Scottish starter-to-top-rate bands to a high taxable-pay period",
     ({ frequency, gross, scotlandExpected }) => {
       const result = estimatePayeIncomeTax({
@@ -59,7 +59,7 @@ describe("2026/27 PAYE rate-band periodisation matrix", () => {
     }
   );
 
-  it.each(high-bandCases)(
+  it.each(highBandCases)(
     "$frequency: C-prefixed Welsh code follows the 2026/27 main rates",
     ({ frequency, gross, englandExpected }) => {
       const result = estimatePayeIncomeTax({
