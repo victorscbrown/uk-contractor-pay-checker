@@ -323,6 +323,18 @@ function App() {
                   <span className="note-symbol" aria-hidden="true">i</span>
                   <span>For monthly pay, the estimate uses an average 52 ÷ 12 weeks. Actual invoice values can vary with the number of billable days in each period.</span>
                 </div>
+                <details className="advanced-options">
+                  <summary>Advanced assignment cost assumptions</summary>
+                  <p className="inline-guidance">Only enter these costs when your umbrella confirms they are funded from the assignment rate. Leave at 0 when no allocation applies.</p>
+                  <div className="field-grid compact-grid">
+                    <Field label="Employer pension cost (% of gross)" hint="Only enter this if your umbrella confirms it is funded from the assignment rate.">
+                      <div className="input-with-suffix"><input inputMode="decimal" type="number" min="0" max="100" step="0.1" value={employerPensionRate} onChange={e => setEmployerPensionRate(e.target.value)} /><span>%</span></div>
+                    </Field>
+                    <Field label="Apprenticeship Levy allocation" hint="Leave at 0 unless your umbrella confirms an allocation. Maximum statutory rate is 0.5%.">
+                      <div className="input-with-suffix"><input inputMode="decimal" type="number" min="0" max="0.5" step="0.01" value={levyRate} onChange={e => setLevyRate(e.target.value)} /><span>%</span></div>
+                    </Field>
+                  </div>
+                </details>
               </div>
 
               <div className="form-section">
@@ -431,17 +443,7 @@ function App() {
                   </div>
                 ) : null}
 
-                <details className="advanced-options">
-                  <summary>Advanced employer cost assumptions</summary>
-                  <div className="field-grid compact-grid">
-                    <Field label="Employer pension cost (% of gross)" hint="Only enter this if your umbrella confirms it is funded from the assignment rate.">
-                      <div className="input-with-suffix"><input inputMode="decimal" type="number" min="0" max="100" step="0.1" value={employerPensionRate} onChange={e => setEmployerPensionRate(e.target.value)} /><span>%</span></div>
-                    </Field>
-                    <Field label="Apprenticeship Levy allocation" hint="Leave at 0 unless your umbrella confirms an allocation. Maximum statutory rate is 0.5%.">
-                      <div className="input-with-suffix"><input inputMode="decimal" type="number" min="0" max="0.5" step="0.01" value={levyRate} onChange={e => setLevyRate(e.target.value)} /><span>%</span></div>
-                    </Field>
-                  </div>
-                </details>
+
                 </details>
               </div>
 
