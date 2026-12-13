@@ -249,3 +249,25 @@ Implementation commits:
 The latest push CI run `49039125363` and PR CI run `49039127417` were in progress when this note was written. Do not treat this change as CI-verified until both complete successfully.
 
 This is an improvement to the announcement design and automated regression coverage. It is not a substitute for testing with VoiceOver and NVDA; actual speech output, announcement timing, verbosity and focus behaviour remain open for manual assistive-technology verification.
+
+
+## Form label, helper-text and toggle semantics — 13 December 2026
+
+A further source-level accessibility review found that the reusable `Field` component wrapped the visible label, input and helper text in one HTML `label`. This risked combining instructional helper text into the control's accessible name. The field structure has been corrected:
+- Each field now uses a separate visible `label` with an explicit `htmlFor` association to the actual nested input, select or textarea.
+- Helper text is rendered outside the label and connected to the control with `aria-describedby`.
+- The association is applied through the existing prefix/suffix wrappers, so currency and percentage decorations do not become part of the accessible name.
+- The pension and holiday-pay switches now take their accessible names from the visible text via `aria-labelledby`, and their explanatory text via `aria-describedby`, instead of relying on a detached `aria-label`.
+
+Regression coverage now checks accessible names/descriptions for the contract day rate, umbrella margin, pay frequency, holiday-pay switch, employee-pension switch and nested employer-pension input. The test explicitly opens the optional-deductions disclosure before interacting with its nested advanced disclosure.
+
+Implementation commits:
+- `503f1dce43cd36e7675dd9d54a8ed271d67c7fff` — separate field label and helper text structure.
+- `b114fc884b959cedb0d39a92a78749208f1f6e09` — explicit React helper imports and final field association implementation.
+- `14f83295a81604b7552c4ef1af4bb03bff8c11bf` — expanded field association regression coverage.
+- `7bd4827391d92798f6f04e5a37b00f555b48ef76` — visible toggle label/description associations.
+- `23d177efa867c7c378a13111a0dafa4e1c85a2d8` — toggle accessible-name/description regression coverage.
+
+**CI verification:** branch-head run [49080844949](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49080844949) completed successfully on `23d177efa867c7c378a13111a0dafa4e1c85a2d8`. Dependency installation, pinned axe-core setup, high-severity dependency audit, TypeScript, unit tests, production build, Chromium installation and desktop/mobile Playwright tests all passed. An earlier test run failed because the test attempted to interact with a nested disclosure before opening its parent; the test setup was corrected, and the branch-head run passed.
+
+This closes the source-level label/helper-text ambiguity and adds automated regression coverage for the representative controls above. It does not constitute manual VoiceOver/NVDA verification or physical-device testing. Those release gates remain open. Launch readiness remains **60/100**; PR #1 remains open, draft and unmerged. No production deployment, practitioner engagement or expenditure occurred.
