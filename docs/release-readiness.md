@@ -140,7 +140,7 @@ The result assumptions and limitations now sit directly below the headline take-
 - Cloudflare Pages deployed the exact commit as preview https://49878077.uk-contractor-pay-checker.pages.dev. Browser response returned HTTP 200 with the HSTS header and existing CSP/security headers.
 - This is preview evidence only. The production header remains unchanged until the release branch is approved and promoted. HSTS is scoped to the current host; no `includeSubDomains` or preload directive was added.
 
-### Live preview keyboard and accessible-control checks
+### Live preview Playwright-driven keyboard interaction and accessible-control checks
 
 - On preview commit `d5140ba`, all inputs/selects/checkboxes were checked with optional disclosures expanded: no unnamed form controls were found. Labelled fields exposed their associated visible label; controls with helper text referenced an existing description element. Pension and holiday toggles exposed their visible names and descriptions.
 - Keyboard-only browser checks confirmed the skip link is first in tab order and moves focus to `#main-content`; the advanced native disclosure opens with Enter and closes with Space; the invalid-assignment calculation exposes one `role=alert` and moves focus to it; a successful calculation leaves focus on Calculate and exposes a polite status announcement with the estimate.
