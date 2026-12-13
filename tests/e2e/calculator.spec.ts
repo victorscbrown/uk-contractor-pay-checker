@@ -207,7 +207,8 @@ test("cumulative PAYE accepts year-to-date figures for a later pay period", asyn
   await page.getByLabel(/Umbrella margin per week/).fill("20");
   await page.getByLabel("PAYE calculation basis").selectOption("cumulative");
   await page.getByLabel("Pay period number").fill("2");
-  await page.getByLabel("Gross employment pay to date").fill("6000");
+  await expect(page.getByText(/calculator adds this period’s estimated gross pay and pension contribution automatically/i)).toBeVisible();
+  await page.getByLabel("Gross employment pay on your previous payslip").fill("6000");
   await page.getByLabel("Income Tax already paid").fill("100");
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
 
