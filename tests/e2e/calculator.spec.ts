@@ -23,6 +23,8 @@ test("field labels and helper descriptions remain distinct through nested input 
   const pensionToggle = page.getByRole("checkbox", { name: "Include an employee pension contribution" });
   await expect(pensionToggle).toHaveAccessibleName("Include an employee pension contribution");
   await expect(pensionToggle).toHaveAccessibleDescription("Uses the statutory qualifying-earnings band as an illustration.");
+  await page.locator(".toggle-row").filter({ hasText: "Include an employee pension contribution" }).locator(".switch-track").click();
+  await expect(pensionToggle).toBeChecked();
 
   const employeeContribution = page.getByRole("spinbutton", { name: "Employee contribution" });
   await expect(employeeContribution).toHaveAccessibleName("Employee contribution");
