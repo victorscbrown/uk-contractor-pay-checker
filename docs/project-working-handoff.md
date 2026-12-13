@@ -29,10 +29,11 @@
 
 ## Current working status — 13 December 2026
 
-- The prior 70/100 public-launch readiness score and 44/55 implementation/engineering score remain unchanged; the latest UX refinement is in CI and does not close manual accessibility, provider-side privacy/retention or production operations.
+- The prior 70/100 public-launch readiness score and 44/55 implementation/engineering score remain unchanged; the latest UX refinements do not close manual accessibility, provider-side privacy/retention or production operations.
 - Pension guidance has been clarified in the interface: relief at source and net pay now have a plain-language explanation, with an accessible-description regression test. Application/test commits: `f2fbaff` and `9547baf`.
-- The pension conditional-field test was corrected to enable the pension option before querying its dependent controls. Both CI workflows for commit `795e385` passed: push `49093158250` and PR `49093162345`.
-- Current application/test revision: `9547bafd6ad4fc507415fa442e775950b5f9d3cc`. Its push/PR CI runs `49093361769` / `49093367513` are running; do not report them as passed yet.
+- PAYE basis guidance now explains cumulative year-to-date treatment versus non-cumulative Week 1 / Month 1, and directs users to confirm their umbrella's actual payroll basis from a payslip or payroll team. Application/test commits: `90f1f24` and `04ea495`.
+- All five previously outstanding CI runs for pension guidance and documentation were rechecked and passed: `49093361769`, `49093367513`, `49093404369`, `49093407884`, `49093411444`.
+- Current application/test revisions: `90f1f24208e5bf62c2e6a6b9bb30e448c740c7f1` / `04ea495d32ae13e0de00c4f33cfc64acdf6aaaef`. Their push/PR CI runs `49094313566`, `49094318034`, `49094322972`, `49094327019` are in progress/queued; do not report them as passed until verified.
 - PR #1 remains open, draft and unmerged. No production deployment has been made.
 
 ## Current technical evidence
