@@ -4,7 +4,7 @@
 
 **Latest application/header change: `213cff5` (preview indexing protection and HSTS). Its push CI [49100595702](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49100595702) and pull-request CI [49100600063](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49100600063) passed. Latest documentation CI [49100695126](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49100695126) also passed all stages, including desktop/mobile browser tests. Public production release: not approved.**
 
-The current branch is `holiday-pay-review` at documentation head `d470222`; pull request #1 remains open and draft, targeting `phase-1-calculation-foundation`. It is unmerged. The production branch has not been changed. The latest application preview is https://ad6e4e13.uk-contractor-pay-checker.pages.dev at application commit `213cff5`; its preview noindex, HSTS and CSP headers have been verified in a live browser. The canonical production URL remains on the base branch; no production deployment has been made.
+The current development branch is `holiday-pay-review`; pull request #1 remains open and draft, targeting `phase-1-calculation-foundation`. It is unmerged. The production branch has not been changed. The latest application preview is https://ad6e4e13.uk-contractor-pay-checker.pages.dev at application commit `213cff5`; its preview noindex, HSTS and CSP headers have been verified in a live browser. The canonical production URL remains on the base branch; no production deployment has been made.
 
 ## Latest verified CI
 
@@ -196,3 +196,15 @@ This strengthens the evidence that the project has no configured Pages Web Analy
 - Cloudflare documents this Pages headers placeholder pattern for excluding preview/version URLs from search results. [Cloudflare Pages headers](https://developers.cloudflare.com/pages/configuration/headers/).
 - Push CI [49100595702](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49100595702) and PR CI [49100600063](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49100600063) were running when this note was written; no pass is claimed yet.
 - Production remains on phase-1-calculation-foundation; no merge or production deployment occurred.
+
+
+## Release-candidate execution update — 13 December 2026
+
+- The release-candidate execution plan is recorded in [docs/release-candidate-execution-plan.md](release-candidate-execution-plan.md). It keeps development and acceptance testing in the branch preview and defers domain, DNS, production hosting decisions and cutover until after RC acceptance.
+- A guided [product-owner acceptance test script](product-owner-acceptance-test-script.md) has been added. It covers first-visit calculation, optional deductions, validation/recovery, holiday-pay treatment, result interpretation, mobile use and keyboard-only desktop use. It is prepared but **not yet executed**.
+- Documentation CI run [49101108217](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49101108217) completed successfully, including audit, typecheck, unit tests, build and desktop/mobile Playwright.
+- Release-plan commit [5209de1](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/5209de183c2accd07996884fc7a8916930c7dc3b) passed push CI [49101700684](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49101700684), including dependency installation, npm audit, TypeScript, unit tests, production build and desktop/mobile Playwright. The subsequent acceptance-script documentation commit is newer and its CI must be checked separately before claiming the branch's latest head is green.
+- Holiday accrual rounding was checked against current GOV.UK guidance: 12.07% of 68 hours is 8.2076 hours and is rounded to the nearest whole hour (8); fractions below 30 minutes round down and 30 minutes or more round up. The existing arithmetic and fixture are consistent with this official worked example. [GOV.UK holiday entitlement reforms](https://www.gov.uk/government/publications/simplifying-holiday-entitlement-and-holiday-pay-calculations/holiday-pay-and-entitlement-reforms-from-1-january-2024).
+- The 52-week holiday-pay hourly-rate conversion remains an explicitly disclosed modelling boundary for workers with no normal hours. The current desk review cites regulation 16(1A) and records why total qualifying remuneration divided by total hours worked is the intended implementation; this is internal desk research, not practitioner sign-off. See [holiday-pay review](holiday-pay-practitioner-review.md).
+- Current release state remains **development / pre-RC**. No manual VoiceOver/NVDA/TalkBack acceptance, physical-device testing or product-owner acceptance has been completed. Do not mark these as passed based on automation.
+- PR #1 remains draft/open/unmerged. Production branch and live production deployment remain untouched.
