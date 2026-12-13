@@ -238,6 +238,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 48px 28px 64px; }
 /* WCAG AA contrast corrections identified by the automated browser audit. */
 :root { --teal: #087665; --teal-dark: #075f53; }
 .step-indicator,
+.subsection > p,
 .calculation-note > span:nth-child(2),
 .form-section .toggle-row > div > span,
 .holiday-section .toggle-row > div > span,
