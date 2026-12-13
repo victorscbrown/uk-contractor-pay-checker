@@ -336,7 +336,7 @@ function App() {
                       <option value="northern-ireland">Northern Ireland</option>
                     </select>
                   </Field>
-                  <Field label="Tax code" hint="For example 1257L. Select Scotland above for Scottish rates.">
+                  <Field label="Tax code" hint="Supported: standard numeric codes (for example 1257L), BR, D0, D1, 0T and NT. S and C prefixes apply Scottish and Welsh rates. K codes and M, N, T or other special suffixes are not supported.">
                     <input autoCapitalize="characters" value={taxCode} onChange={e => setTaxCode(e.target.value)} required />
                   </Field>
                   <Field
@@ -357,6 +357,9 @@ function App() {
                   ) : null}
                 </div>
                 <p className="inline-guidance">If you are unsure which basis your umbrella uses, check your latest payslip or ask its payroll team. Do not choose a basis simply because it gives a higher estimate.</p>
+                {payeBasis === "cumulative" ? (
+                  <p className="inline-guidance">Cumulative estimates cover standard pay periods for one employment only. Week 53, extra fortnightly or four-weekly paydays, prior-employer adjustments, special tax-code notices and the statutory PAYE deduction cap are not modelled. Use year-to-date figures for this umbrella employment.</p>
+                ) : null}
 
                 {payeBasis === "cumulative" && Number(periodNumber) > 1 ? (
                   <div className="subsection">
