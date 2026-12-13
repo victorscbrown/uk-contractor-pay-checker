@@ -99,6 +99,12 @@ test("calculator renders and produces an umbrella PAYE estimate", async ({ page 
   await expect(page.locator(".result-subtotal")).toContainText("Employer-side costs and umbrella margin");
   await expect(page.locator(".gross-callout")).toContainText("Gross employment pay before employee deductions");
   await expect(page.locator(".result-subtotal")).toBeVisible();
+  await expect(page.locator(".result-assumptions")).toBeVisible();
+  await expect(page.locator(".result-assumptions")).toContainText("Important assumptions and limitations");
+  const assumptionsPosition = await page.locator(".result-assumptions").evaluate(element =>
+    element.compareDocumentPosition(element.parentElement!.querySelector(".result-divider")!) & Node.DOCUMENT_POSITION_FOLLOWING
+  );
+  expect(assumptionsPosition).toBeTruthy();
   await expect(page.locator(".result-panel .mini-heading")).toHaveText([
     "How your assignment rate is used",
     "How gross employment pay becomes take-home"
