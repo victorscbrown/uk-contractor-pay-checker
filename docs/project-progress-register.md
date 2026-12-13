@@ -3,7 +3,7 @@
 Repository: victorscbrown/uk-contractor-pay-checker  
 Working branch: holiday-pay-review  
 Pull request: [#1](https://github.com/victorscbrown/uk-contractor-pay-checker/pull/1) — draft, open and unmerged.  
-Latest branch head: [0aa42f1](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/0aa42f1dc6fa790391b2ebe9d965683e1005768b).  
+Latest substantive application/test commit: [0aa42f1](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/0aa42f1dc6fa790391b2ebe9d965683e1005768b). Subsequent commits update project documentation.  
 Holiday-pay UX application change: [287f2e6](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/287f2e697b04c721dcc0a90e46320ff832d72906).  
 Holiday-pay browser regression: [2df36fb](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/2df36fb4ee138cd2a281fd653ccfd80b9127e33e).  
 Holiday guidance styling: [ee20874](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/ee2087454aee39ea7d7af9bb68d61ef1d13b2668).  
