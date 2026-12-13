@@ -296,9 +296,18 @@ test("shows a clear validation error when the umbrella margin exceeds assignment
   await page.getByLabel(/Umbrella margin per week/).fill("600");
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
 
-  await expect(page.getByRole("alert")).toContainText(/margin cannot exceed assignment income/i);
-  await expect(page.getByRole("button", { name: /Calculate my take-home/ })).toBeFocused();
+  const errorSummary = page.getByRole("alert");
+  await expect(errorSummary).toContainText("We couldn’t calculate your estimate.");
+  await expect(errorSummary).toContainText(/margin cannot exceed assignment income/i);
+  await expect(errorSummary).toContainText("Your entries have been kept.");
+  await expect(errorSummary).toBeFocused();
+  await expect(page.getByLabel(/Contract day rate/)).toHaveValue("100");
+  await expect(page.getByLabel(/Umbrella margin per week/)).toHaveValue("600");
   await expect(page.getByText("Estimated take-home per month", { exact: true })).toHaveCount(0);
+
+  await page.getByLabel(/Umbrella margin per week/).fill("20");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  await expect(page.getByText("Estimated take-home per month", { exact: true })).toBeVisible();
 });
 
 
