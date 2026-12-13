@@ -27,6 +27,8 @@ export type PayePeriodResult = {
   warnings: string[];
 };
 
+const PAYE_LIMITATION_WARNING = "PAYE limitations: K codes, M/N/T and other special suffixes, prior-employer adjustments, special tax-code notices, week 53, extra fortnightly or four-weekly paydays and the statutory PAYE deduction cap are not modelled.";
+
 const PERIODS: Record<PayFrequency, number> = {
   weekly: 52,
   fortnightly: 26,
@@ -39,7 +41,7 @@ type ParsedCode = { jurisdiction: TaxJurisdiction; allowanceCode: number | null;
 function parseTaxCode(raw: string, defaultJurisdiction: TaxJurisdiction): ParsedCode {
   const code = raw.toUpperCase().replace(/\s+/g, "");
   if (/^K\d+[A-Z]?$/.test(code) || /^SK\d+[A-Z]?$/.test(code) || /^CK\d+[A-Z]?$/.test(code)) {
-    throw new RangeError("K codes are not supported in this estimator");
+    throw new RangeError("K codes are not supported by this estimator. Check the tax treatment with your umbrella payroll team.");
   }
   const prefix = code.startsWith("S") ? "S" : code.startsWith("C") ? "C" : "";
   const jurisdiction = prefix === "S" ? "scotland" : prefix === "C" ? "wales" : defaultJurisdiction;
@@ -53,9 +55,9 @@ function parseTaxCode(raw: string, defaultJurisdiction: TaxJurisdiction): Parsed
   if (body === "D1") return { jurisdiction, allowanceCode: null, flatRate: 45, noTax: false };
   if (body === "0T") return { jurisdiction, allowanceCode: 0, flatRate: null, noTax: false };
   const match = body.match(/^(\d{1,4})([A-Z])?$/);
-  if (!match) throw new RangeError("Unsupported tax code. Use a standard numeric code ending in L, BR, D0, D1, 0T or NT.");
+  if (!match) throw new RangeError("Unsupported tax code. This estimator supports standard numeric codes (with or without L), BR, D0, D1, 0T and NT, with S or C prefixes for Scottish or Welsh codes.");
   if (match[2] !== undefined && match[2] !== "L") {
-    throw new RangeError("Unsupported tax-code suffix. M, N, T and other suffixes require separate allowance or payroll treatment.");
+    throw new RangeError("Unsupported tax-code suffix. This estimator supports standard numeric codes (with or without L), BR, D0, D1, 0T and NT. M, N, T and other special suffixes require separate payroll treatment.");
   }
   return { jurisdiction, allowanceCode: Number(match[1]), flatRate: null, noTax: false };
 }
@@ -149,11 +151,17 @@ export function estimatePayeIncomeTax(input: PayePeriodInput): PayePeriodResult 
     throw new RangeError("Period number must be within the selected standard tax-year pay periods");
   }
   const parsed = parseTaxCode(input.taxCode, input.jurisdiction);
+  const basisWarnings = [
+    PAYE_LIMITATION_WARNING,
+    ...(input.basis === "cumulative"
+      ? ["Cumulative PAYE assumes the supplied year-to-date gross pay, Income Tax paid and (where applicable) net-pay pension contributions are accurate for this employment. Payroll corrections or adjustments not reflected in those figures will affect the estimate."]
+      : [])
+  ];
   const fraction = input.basis === "cumulative" ? input.periodNumber / periods : 1 / periods;
   const allowance = parsed.allowanceCode === null ? 0 : allowanceToDate(parsed.allowanceCode, input.frequency, input.basis === "cumulative" ? input.periodNumber : 1);
 
   if (parsed.noTax) {
-    return { estimatedTaxThisPeriod: 0, cumulativeTaxLiability: 0, periodAllowance: allowance, basis: input.basis, frequency: input.frequency, periodNumber: input.periodNumber, warnings: ["NT tax code: no PAYE Income Tax estimated."] };
+    return { estimatedTaxThisPeriod: 0, cumulativeTaxLiability: 0, periodAllowance: allowance, basis: input.basis, frequency: input.frequency, periodNumber: input.periodNumber, warnings: ["NT tax code: no PAYE Income Tax estimated.", ...basisWarnings] };
   }
 
   if (parsed.flatRate !== null) {
@@ -163,7 +171,7 @@ export function estimatePayeIncomeTax(input: PayePeriodInput): PayePeriodResult 
     if (input.basis === "cumulative" && input.grossPayToDate === undefined) throw new RangeError("Cumulative basis requires grossPayToDate");
     const liability = flatRateTaxRoundedDown(taxable, parsed.flatRate);
     const paid = input.basis === "cumulative" ? (input.taxPaidToDate ?? 0) : 0;
-    return { estimatedTaxThisPeriod: liability - paid, cumulativeTaxLiability: liability, periodAllowance: 0, basis: input.basis, frequency: input.frequency, periodNumber: input.periodNumber, warnings: ["Flat-rate tax code applied; actual payroll may include adjustments."] };
+    return { estimatedTaxThisPeriod: liability - paid, cumulativeTaxLiability: liability, periodAllowance: 0, basis: input.basis, frequency: input.frequency, periodNumber: input.periodNumber, warnings: ["Flat-rate tax code applied; actual payroll may include adjustments.", ...basisWarnings] };
   }
 
   if (input.basis === "cumulative" && input.grossPayToDate === undefined) {
@@ -184,6 +192,6 @@ export function estimatePayeIncomeTax(input: PayePeriodInput): PayePeriodResult 
     basis: input.basis,
     frequency: input.frequency,
     periodNumber: input.periodNumber,
-    warnings: ["Indicative PAYE estimate using HMRC published free-pay and tax-rounding rules for supported codes; special payroll cases and the regulatory deduction cap are not modelled."]
+    warnings: ["Indicative PAYE estimate using HMRC published free-pay and tax-rounding rules for supported codes.", ...basisWarnings]
   };
 }
