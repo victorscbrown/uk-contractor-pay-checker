@@ -360,7 +360,7 @@ function App() {
                       <Field label="Gross employment pay on your previous payslip" hint="Enter the year-to-date figure from your last payslip before this pay period. The calculator adds this period’s estimated gross employment pay.">
                         <div className="input-with-prefix"><span>£</span><input inputMode="decimal" type="number" min="0" step="0.01" value={grossPayToDate} onChange={e => setGrossPayToDate(e.target.value)} required /></div>
                       </Field>
-                      <Field label="Income Tax already paid">
+                      <Field label="Income Tax paid on your previous payslip" hint="Enter the total Income Tax deducted so far this tax year, before the current pay period.">
                         <div className="input-with-prefix"><span>£</span><input inputMode="decimal" type="number" min="0" step="0.01" value={taxPaidToDate} onChange={e => setTaxPaidToDate(e.target.value)} required /></div>
                       </Field>
                       {pensionEnabled && pensionMethod === "net-pay" ? (
