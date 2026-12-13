@@ -312,3 +312,16 @@ Source compatibility checks found no inline `style` props, no `dangerouslySetInn
 **Scope limitation:** this is a source/configuration review, not confirmation of the headers actually returned by Cloudflare at runtime. The deployed preview's response headers and the production hostname's TLS/HSTS/subdomain configuration still require environment-level verification. HSTS is not declared in `public/_headers`; do not assume it is enabled or disabled at the Cloudflare zone layer based on this file. No Cloudflare configuration was changed, no production deployment was made, and no Cloudflare Pages API was used.
 
 Outcome: static response-header configuration is present and materially restrictive; runtime and production-domain security checks remain open. Overall launch readiness remains **60/100**.
+
+
+## Expanded-state axe audit and error announcement refinement — 13 December 2026
+
+The automated axe-core scan now covers the initial form, successful result, custom error, holiday-enabled state, expanded student-loan/pension settings, employee-pension toggle, advanced employer-cost assumptions, cumulative PAYE fields and conditional holiday date/reference-history controls.
+
+The first expanded-state run found one additional WCAG AA contrast failure: the optional pension subsection's supporting paragraph was rendered in `#748198` on `#fbfcfe`, measured at 3.83:1. The foreground was corrected to `#4b5563`. No axe rule or test state was excluded. Push CI [49087698893](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49087698893) and PR CI [49087703756](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49087703756) passed on the contrast-fix commit, including desktop and mobile browser tests.
+
+A source review also identified that custom calculation errors were both programmatically focused and exposed as `role="alert"`. Because this provides two potential announcement mechanisms, the focus transfer and `tabIndex` were removed; the assertive alert remains and focus stays on the Calculate button. The E2E test and manual acceptance plan were updated to match. This reduces a plausible duplicate-announcement risk; no VoiceOver/NVDA speech defect has been confirmed.
+
+Latest branch-head verification: push CI [49087832527](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49087832527) and PR CI [49087837526](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49087837526) both passed on `5351e895f21f8f94e4c7470c37c26670c37d649d`. All configured CI stages passed, including desktop/mobile Playwright.
+
+Manual VoiceOver/NVDA/TalkBack speech-output verification and physical-device testing remain **not executed**. The manual test plan remains a plan, not a sign-off. No production deployment or PR merge has occurred.
