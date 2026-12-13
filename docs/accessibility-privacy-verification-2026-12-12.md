@@ -271,3 +271,14 @@ Implementation commits:
 **CI verification:** branch-head run [49080844949](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49080844949) completed successfully on `23d177efa867c7c378a13111a0dafa4e1c85a2d8`. Dependency installation, pinned axe-core setup, high-severity dependency audit, TypeScript, unit tests, production build, Chromium installation and desktop/mobile Playwright tests all passed. An earlier test run failed because the test attempted to interact with a nested disclosure before opening its parent; the test setup was corrected, and the branch-head run passed.
 
 This closes the source-level label/helper-text ambiguity and adds automated regression coverage for the representative controls above. It does not constitute manual VoiceOver/NVDA verification or physical-device testing. Those release gates remain open. Launch readiness remains **60/100**; PR #1 remains open, draft and unmerged. No production deployment, practitioner engagement or expenditure occurred.
+
+
+## Whole-form accessible-name regression — 13 December 2026
+
+The accessibility regression suite was extended to open the optional-deductions and advanced-employer-cost disclosures, enable the employee-pension and holiday-pay switches, select cumulative PAYE and a later pay period, then inspect every visible form control. The test requires each visible input, select and textarea to have a non-empty accessible name. It covers the expanded state rather than only the initial calculator view.
+
+The custom switch inputs are visually hidden native checkboxes. The test therefore activates the visible switch track (inside the associated label) rather than attempting a direct Playwright `.check()` on the visually hidden input. This reflects the actual user-facing interaction and avoids a false test timeout.
+
+**CI verification:** [run 49081212955](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49081212955) completed successfully on `95c5d9702ed895d03eedd21ac30acb4f772023f4`. The full configured pipeline passed: dependency installation, axe-core setup, dependency audit, TypeScript, unit tests, production build, Chromium installation, and desktop/mobile Playwright tests. The immediately preceding attempt `49081039312` failed because it attempted direct interaction with a visually hidden switch input; the test was corrected to click the visible switch track, and the latest full run passed.
+
+This provides automated evidence that all visible form controls in the exercised states expose accessible names. It does not verify screen-reader speech output, timing, focus announcements or physical-device behaviour. VoiceOver/NVDA and device testing remain open. Launch readiness remains **60/100**; PR #1 remains open, draft and unmerged. No production deployment or external engagement occurred.
