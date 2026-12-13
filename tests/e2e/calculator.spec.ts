@@ -79,6 +79,9 @@ test("calculator renders and produces an umbrella PAYE estimate", async ({ page 
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
 
   await expect(page.getByText("Estimated take-home per month", { exact: true })).toBeVisible();
+  await expect(page.locator(".result-line").filter({ hasText: "Total employee deductions" })).toBeVisible();
+  await expect(page.locator(".gross-callout")).toContainText("Gross employment pay before employee deductions");
+
   await expect(page.locator(".net-figure")).toContainText("£");
   await expect(page.getByText("Gross taxable employment pay")).toBeVisible();
   await expect(page.getByRole("status")).toContainText(/Estimate calculated\. Estimated take-home per month:/);
