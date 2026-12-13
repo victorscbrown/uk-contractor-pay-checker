@@ -503,6 +503,7 @@ function App() {
                   <p className="result-subtitle">After estimated employee deductions</p>
                   <div className="result-divider" />
                   <div className="result-line"><span>Gross employment pay</span><strong>{money(result.grossEmploymentPay)}</strong></div>
+                  {result.taxableGrossForPaye !== result.grossEmploymentPay ? <div className="result-line"><span>PAYE-taxable pay after net-pay pension</span><strong>{money(result.taxableGrossForPaye)}</strong></div> : null}
                   {result.holiday ? <>
                     <div className="result-line"><span>Statutory holiday accrual this period</span><strong>{result.holiday.holiday.accruedHolidayHoursThisPeriod.toFixed(0)} hrs</strong></div>
                     {holidayTreatment === "accrue-and-pay-when-taken" ? <div className="result-line"><span>Accrued holiday value (not cash pay)</span><strong>{money(result.holiday.holiday.accruedHolidayPayValuePence)}</strong></div> : null}
@@ -519,6 +520,7 @@ function App() {
                   <div className="result-line"><span>Employee pension from pay</span><strong>{money(result.employeePensionPayrollDeduction)}</strong></div>
                   <div className="result-line"><span>Student loan</span><strong>{money(studentLoan)}</strong></div>
                   <div className="result-line"><span>Postgraduate loan</span><strong>{money(postgraduate)}</strong></div>
+                  <div className="result-line"><span>Total employee deductions</span><strong>{money(result.totalEmployeeDeductions)}</strong></div>
                   <div className="result-total"><span>Estimated take-home</span><strong>{money(result.netTakeHomePay)}</strong></div>
                   <div className="result-divider" />
                   <h3 className="mini-heading">How your assignment rate is used</h3>
@@ -527,7 +529,7 @@ function App() {
                   <div className="result-line"><span>Employer National Insurance</span><strong>−{money(result.employerCosts.employerNationalInsurance)}</strong></div>
                   <div className="result-line"><span>Apprenticeship Levy allocation</span><strong>−{money(result.employerCosts.apprenticeshipLevy)}</strong></div>
                   <div className="result-line"><span>Employer pension cost</span><strong>−{money(result.employerCosts.employerPension)}</strong></div>
-                  <div className="gross-callout"><span>Gross taxable employment pay</span><strong>{money(result.grossEmploymentPay)}</strong></div>
+                  <div className="gross-callout"><span>Gross employment pay before employee deductions</span><strong>{money(result.grossEmploymentPay)}</strong></div>
                   {result.pension ? (
                     <div className="pension-note">
                       <span>Gross employee pension contribution: <strong>{money(pensionGross)}</strong></span>
