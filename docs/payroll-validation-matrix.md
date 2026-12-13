@@ -245,3 +245,17 @@ The current branch includes the following focused regression additions:
 The latest complete push CI [49036322283](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49036322283) and PR CI [49036324245](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49036324245) both passed dependency audit, typecheck, unit tests, production build and desktop/mobile Playwright. The latest browser suite also passed the revised keyboard focus indicator assertion and automated axe checks. These are automated regression results, not external HMRC calculator outputs or payroll-practitioner certification.
 
 The current code revision for these tests is [e8027f2](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/e8027f2188380d89eeed87ae2ad3fbe9a527c960). No payroll calculation logic changed in the boundary-test additions.
+
+
+## Cumulative PAYE periodisation — fortnightly and four-weekly
+
+Two additional cumulative fixtures exercise the HMRC period mapping for non-monthly payrolls:
+
+| Frequency and payday | Year-to-date gross | Cumulative free pay | Cumulative tax liability | Prior tax paid | Current-period PAYE |
+|---|---:|---:|---:|---:|---:|
+| Fortnightly, period 2 (tax week 4) | £6,000.00 | £967.68 | £1,432.80 | £716.40 | £716.40 |
+| Four-weekly, period 2 (tax week 8) | £6,000.00 | £1,935.36 | £812.80 | £406.40 | £406.40 |
+
+The expected values are independently derived from the 2026/27 1257L free-pay amounts, HMRC's cumulative period mapping and the published rUK tax bands. Taxable pay is rounded down to whole pounds before applying the periodised rate bands; tax is then rounded down to the penny. The official employer guide specifies week 2/week 4/week 6 etc. for fortnightly cumulative pay and week 4/week 8/week 12 etc. for four-weekly cumulative pay. See [HMRC's 2026/27 Employer Further Guide to PAYE](https://www.gov.uk/government/publications/cwg2-further-guide-to-paye-and-national-insurance-contributions/2026-to-2027-employer-further-guide-to-paye-and-national-insurance-contributions).
+
+These are rule-derived regression fixtures, not outputs from HMRC's live calculator or a commercial payroll engine. They do not validate the extra 27th/14th payday handling, which remains unsupported.
