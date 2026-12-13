@@ -2,7 +2,7 @@
 
 ## Current decision
 
-**Latest application/test validation: passed for `2119f2f` on both push and pull-request CI. Public production release: not approved.**
+**Latest application/test validation: passed for `d812e46` on both push and pull-request CI. Public production release: not approved.**
 
 The current branch is `holiday-pay-review`; pull request #1 remains open and draft, targeting `phase-1-calculation-foundation`. It is unmerged. The production default branch has not been changed. The previously inspected Cloudflare preview is at https://3fcbf15b.uk-contractor-pay-checker.pages.dev (deployment commit `58854cf`); it does not include the latest application changes unless a newer preview deployment is separately verified. No production deployment has been made.
 
@@ -99,3 +99,14 @@ Do not create routine test-only work. The next useful work is the end-to-end pro
 ## Exact latest preview verification — 12 December 2026
 
 The `c14a21c` preview https://bf03fb8f.uk-contractor-pay-checker.pages.dev returned HTTP 200 and served the expected calculator. Browser Rendering confirmed the configured CSP and security headers, plus `X-Robots-Tag: noindex`; no HSTS was observed on preview. The accessibility tree exposed the main landmark, headings and expected labelled form controls. Some input accessible names include helper text, requiring manual assistive-technology review. These checks do not establish request-payload privacy, persistent browser storage behaviour, Cloudflare edge-log settings or production hostname security. The launch decision remains NO-GO pending the genuine manual accessibility, privacy/hosting and operational controls. External practitioner sign-off is not required.
+
+
+## Latest result assumptions visibility change — 13 December 2026
+
+The result assumptions and limitations now sit directly below the headline take-home figure. The prior placement below the detailed deductions breakdown made the caveats too distant from the number users are most likely to rely on. The change is presentation-only; no payroll calculation formulas were changed.
+
+- Application: [c0a6fd3](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/c0a6fd355943a5cb40a8a42d3808d4ee7241ecb5).
+- Styling: [e50eeb2](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/e50eeb2a001e55627bad98d172d9b657a0ddc2ea).
+- Regression test: [d812e46](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/d812e463daefb902babf151ec2862f6482d7a242).
+- Push CI [49098341577](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49098341577) and PR CI [49098344916](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49098344916) both passed all steps, including desktop/mobile Playwright.
+- This does not close manual visual review, screen-reader testing, independent payroll comparator evidence or operational/privacy release gates. Public production release remains NO-GO pending the documented gates. PR #1 remains open, draft and unmerged.
