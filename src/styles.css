@@ -392,3 +392,13 @@ main { max-width: 1180px; margin: 0 auto; padding: 48px 28px 64px; }
     overflow-wrap: anywhere;
   }
 }
+
+
+/* Prevent iOS Safari from auto-zooming the page when a form control receives focus. */
+@media (max-width: 600px) {
+  .field input,
+  .field select,
+  .field textarea {
+    font-size: 16px;
+  }
+}
