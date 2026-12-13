@@ -32,7 +32,7 @@
 - Payroll calculation modules cover PAYE, standard category A employee NI, pension tax treatment, student/postgraduate loans and umbrella assignment reconciliation.
 - Automated regression includes weekly, fortnightly, four-weekly and monthly scenarios; Scottish PAYE; cumulative PAYE; combined payroll; pension and loan deductions.
 - Holiday-pay work includes 12.07% accrual, eligible rolled-up holiday pay, average-pay reference-period logic and documented restrictions. Holiday-pay classification and worker-supplied inputs remain important limitations.
-- CI runs previously checked and passed: `49089323194`, `49089329837`, `49089333795`. Each included install, audit, typecheck, unit tests, production build, Chromium setup and desktop/mobile Playwright tests.
+- Latest completed CI for prior branch head `8d8260a`: push `49090591473` and PR `49090594983`, both passed install, audit, typecheck, unit tests, production build, Chromium setup and desktop/mobile Playwright tests. Documentation follow-up head `83bac98` has push `49090818685` and PR `49090820770` running; do not report these as passed until complete.
 - Privacy preview check: six observed same-origin GET requests; no third-party origin or customer values in URL/body; browser storage empty before reload and form cleared after reload. This does not prove provider-side log retention or production privacy.
 - Accessibility: automated axe/Playwright checks and fixes completed. Manual NVDA, VoiceOver, TalkBack, physical-device and full visual review remain unexecuted. The manual plan is a plan, not test evidence.
 
@@ -54,9 +54,9 @@
 
 ## Next work — execute, do not just plan
 
-1. Reconcile the live branch state and inspect the current progress register. Correct the scoring model so external practitioner sign-off is not penalised as a missing MVP deliverable; retain genuine open launch gates.
-2. Perform a product-level end-to-end review of the actual calculator journey: inputs, guidance, validation, calculations, result breakdown, explanations, unsupported cases and responsive usability.
-3. Fix material product defects and confusing interactions. Avoid low-value test-only commits unless a test protects a real defect or acceptance criterion.
+1. Complete a product-level end-to-end review of the actual calculator journey: inputs, guidance, validation, calculations, result breakdown, explanations, unsupported cases and responsive usability.
+2. Fix material product defects and confusing interactions. Avoid low-value test-only commits unless a test protects a real defect or acceptance criterion.
+3. Complete genuine manual accessibility, privacy/hosting and operational release tasks using evidence.
 4. Close genuine accessibility, privacy and operational release tasks using evidence. Do not claim manual checks that have not been run.
 5. Report completed deliverables with commit hashes, CI run IDs/results and verified preview URLs. Do not merge or deploy without approval.
 
