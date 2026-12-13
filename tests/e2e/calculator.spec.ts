@@ -30,6 +30,30 @@ test("field labels and helper descriptions remain distinct through nested input 
   await expect(employerPension).toHaveAccessibleDescription("Only enter this if your umbrella confirms it is funded from the assignment rate.");
 });
 
+test("every visible form control has an accessible name across optional and advanced states", async ({ page }) => {
+  await page.goto("/");
+
+  await page.locator("details.optional-deductions").locator(":scope > summary").click();
+  await page.locator("details.advanced-options").locator(":scope > summary").click();
+  await page.getByRole("checkbox", { name: "Include an employee pension contribution" }).check();
+  await page.getByRole("checkbox", { name: "Include statutory holiday-pay treatment" }).check();
+  await page.getByLabel("PAYE calculation basis").selectOption("cumulative");
+  await page.getByLabel("Pay period number").fill("2");
+
+  const controls = page.locator("input:not([type=hidden]), select, textarea");
+  const count = await controls.count();
+  let visibleControls = 0;
+
+  for (let index = 0; index < count; index += 1) {
+    const control = controls.nth(index);
+    if (!(await control.isVisible())) continue;
+    visibleControls += 1;
+    await expect(control, `Visible form control at index ${index} should have an accessible name`).toHaveAccessibleName(/.+/);
+  }
+
+  expect(visibleControls).toBeGreaterThan(15);
+});
+
 test("calculator renders and produces an umbrella PAYE estimate", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle(/UK Contractor Pay Checker/);
