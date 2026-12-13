@@ -530,6 +530,13 @@ function App() {
                   <p className="result-caption">Estimated take-home per {periodLabel}</p>
                   <div className="net-figure">{money(result.netTakeHomePay)}</div>
                   <p className="result-subtitle">After estimated employee deductions</p>
+                  <section className="assumptions-panel result-assumptions" aria-labelledby="assumptions-heading">
+                    <h3 id="assumptions-heading">Important assumptions and limitations</h3>
+                    <ul>
+                      {Array.from(new Set(result.warnings)).map(warning => <li key={warning}>{warning}</li>)}
+                    </ul>
+                    {result.pension ? <p>Employee pension: gross contribution {money(pensionGross)}; payroll deduction {money(result.employeePensionPayrollDeduction)}.</p> : null}
+                  </section>
                   <div className="result-divider" />
                   <h3 className="mini-heading">How your assignment rate is used</h3>
                   <div className="result-line"><span>Assignment income</span><strong>{money(result.assignment.assignmentIncome)}</strong></div>
@@ -588,20 +595,12 @@ function App() {
                 </div>
               )}
             </section>
-            {result ? (
-              <section className="assumptions-panel">
-                <h3>Important assumptions</h3>
-                <ul>
-                  {Array.from(new Set(result.warnings)).map(warning => <li key={warning}>{warning}</li>)}
-                </ul>
-                {result.pension ? <p>Employee pension: gross contribution {money(pensionGross)}; payroll deduction {money(result.employeePensionPayrollDeduction)}.</p> : null}
-              </section>
-            ) : (
+            {!result ? (
               <div className="side-note">
                 <span className="side-note-icon">i</span>
                 <div><strong>Estimate, not a payslip</strong><p>Actual take-home depends on your tax code, payroll history, umbrella's scheme and any deductions not included here.</p></div>
               </div>
-            )}
+            ) : null}
           </aside>
         </div>
       </main>
