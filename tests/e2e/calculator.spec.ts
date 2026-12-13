@@ -378,6 +378,7 @@ test("secondary text and essential control boundaries meet contrast thresholds",
     };
     const textSelectors = [
       ".field-hint",
+      ".inline-guidance",
       ".hero-aside p",
       ".pension-note span",
       ".input-with-prefix > span",
