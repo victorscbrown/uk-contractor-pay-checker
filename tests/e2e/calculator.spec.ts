@@ -15,6 +15,15 @@ test("field labels and helper descriptions remain distinct through nested input 
   const frequency = page.getByRole("combobox", { name: "Pay frequency" });
   await expect(frequency).toHaveAccessibleName("Pay frequency");
 
+  const holidayToggle = page.getByRole("checkbox", { name: "Include statutory holiday-pay treatment" });
+  await expect(holidayToggle).toHaveAccessibleName("Include statutory holiday-pay treatment");
+  await expect(holidayToggle).toHaveAccessibleDescription("For eligible irregular-hours and part-year workers only.");
+
+  await page.locator("details.optional-deductions").locator(":scope > summary").click();
+  const pensionToggle = page.getByRole("checkbox", { name: "Include an employee pension contribution" });
+  await expect(pensionToggle).toHaveAccessibleName("Include an employee pension contribution");
+  await expect(pensionToggle).toHaveAccessibleDescription("Uses the statutory qualifying-earnings band as an illustration.");
+
   await page.locator("details.advanced-options").locator(":scope > summary").click();
   const employerPension = page.getByRole("spinbutton", { name: "Employer pension cost (% of gross)" });
   await expect(employerPension).toHaveAccessibleName("Employer pension cost (% of gross)");
