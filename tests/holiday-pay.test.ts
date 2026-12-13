@@ -58,6 +58,15 @@ describe("2026/27 holiday pay estimator", () => {
     expect(result.rolledUpHolidayPayPence).toBe(poundsToPence(120.70));
   });
 
+  it("matches the GOV.UK £364.70 rolled-up pay worked example", () => {
+    const result = estimateHolidayPay({
+      ...base,
+      treatment: "rolled-up",
+      workPay: poundsToPence(364.70)
+    });
+    expect(result.rolledUpHolidayPayPence).toBe(poundsToPence(44.06));
+  });
+
   it("follows the GOV.UK intermediate rounding method for rolled-up pay", () => {
     const result = estimateHolidayPay({
       ...base, treatment: "rolled-up", workPay: poundsToPence(100.05)
