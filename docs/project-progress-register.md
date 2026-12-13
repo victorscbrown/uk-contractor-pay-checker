@@ -269,3 +269,14 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - Reviewed calculation-error announcement handling. The previous implementation combined a programmatically focused error element with `role="alert"`, creating two potential announcement mechanisms. Removed the focus transfer and `tabIndex`; the assertive alert remains, while focus stays on the Calculate button. Updated the E2E assertion and manual acceptance plan. This is a source-level duplicate-announcement risk mitigation, not a confirmed VoiceOver/NVDA defect.
 - Push CI [49087832527](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49087832527) and PR CI [49087837526](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49087837526) passed on branch-head documentation commit `5351e895f21f8f94e4c7470c37c26670c37d649d`. All configured steps passed: dependency install, axe-core setup, high-severity dependency audit, TypeScript, unit tests, production build, Chromium setup and desktop/mobile Playwright.
 - Manual VoiceOver/NVDA, TalkBack and physical-device testing remain outstanding. Automated axe/Playwright results do not constitute manual assistive-technology sign-off. Formal launch readiness remains **60/100**. PR #1 remains open, draft and unmerged; no production deployment or external engagement occurred.
+
+
+## Accessibility field semantics and CI update — 13 December 2026
+
+- The latest source-level review found that helper guidance was nested inside the reusable field `<label>`, risking unnecessarily verbose accessible names.
+- The `Field` component now gives each control an explicit generated ID, associates the visible label through `htmlFor`, and associates helper text through `aria-describedby`. The implementation handles controls nested in prefix/suffix wrappers.
+- Playwright coverage checks accessible names and descriptions for the wrapped day-rate and umbrella-margin inputs, plus the pay-frequency select and holiday toggle names.
+- Implementation and test commits: `503f1dc` (initial label/description separation), `41622a8` (regression assertions), `b114fc8` (React helper imports/implementation finalisation).
+- Push CI [49041985873](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49041985873) passed all configured checks: dependency installation, npm audit, TypeScript, unit tests, production build, Chromium installation, and desktop/mobile Playwright.
+- Accessibility verification report updated in commit `9fef0f5`; it corrects earlier wording about result focus and error focus. Results are scrolled into view while focus remains on Calculate; the live region announces the estimate. Errors use `role=alert`, but explicit focus transfer is not implemented.
+- Accessibility workstream remains 5/10 and total launch readiness remains 60/100. Automated tests do not close manual keyboard, screen-reader, zoom/reflow, contrast or physical-device checks.
