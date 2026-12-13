@@ -441,3 +441,12 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - Cloudflare's Customer Metadata Boundary documentation says that, without a boundary, Customer Logs may be stored in Cloudflare core data centres globally; the boundary can constrain customer traffic metadata to the EU or US when configured. This project has no configured boundary evidenced in the inspected settings. [Customer Metadata Boundary](https://developers.cloudflare.com/data-localization/metadata-boundary/).
 - The DPA's twelve-month access-log statement concerns logs of access to Cloudflare's processing infrastructure. It should not be conflated with end-user HTTP activity-log retention for this Pages site. [Cloudflare DPA](https://www.cloudflare.com/cloudflare-customer-dpa/).
 - Conclusion: no project-level analytics or Logpush export is configured and the calculator inputs were not observed leaving the browser, but Cloudflare still processes network metadata to deliver the site. Before public launch, retain the applicable DPA and service terms for the account, record the account plan/contractual terms, and avoid claiming that no visitor metadata is processed or stored.
+
+
+## Operational release runbook — 13 December 2026
+
+- Drafted [operational release and rollback runbook](operational-release-runbook.md), commit [546cb11](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/546cb11be18a009dd68f6b671a97f0b01914930f).
+- Documents pre-release verification, production smoke checks, rollback to a previous successful production deployment, incident evidence handling and outstanding operational ownership/monitoring requirements.
+- Operational ownership, incident contact, availability monitoring and error-reporting decisions remain unconfirmed. Runbook drafting does not close those gates.
+- Cloudflare documentation states preview deployments are not valid Pages rollback targets; only retained successful production deployments can be selected. Deployment retention is 30 days except the 100 most recent and current production deployment.
+- Public production release remains NO-GO.
