@@ -336,7 +336,7 @@ function App() {
                       <option value="northern-ireland">Northern Ireland</option>
                     </select>
                   </Field>
-                  <Field label="Tax code" hint="Supported: standard numeric codes (for example 1257L), BR, D0, D1, 0T and NT. S and C prefixes apply Scottish and Welsh rates. K codes and M, N, T or other special suffixes are not supported.">
+                  <Field label="Tax code" hint="Supported: standard numeric codes (for example 1257L), BR, D0, D1, 0T and NT. S and C prefixes apply Scottish and Welsh rates; Scottish S-prefixed D0/D1 codes are not supported. K codes and M, N, T or other special suffixes are not supported.">
                     <input autoCapitalize="characters" value={taxCode} onChange={e => setTaxCode(e.target.value)} required />
                   </Field>
                   <Field
