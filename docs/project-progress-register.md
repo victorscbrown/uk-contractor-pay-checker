@@ -3,7 +3,7 @@
 Repository: `victorscbrown/uk-contractor-pay-checker`  
 Working branch: `holiday-pay-review`  
 Pull request: [#1](https://github.com/victorscbrown/uk-contractor-pay-checker/pull/1) — draft, open and unmerged.  
-Latest application-code revision assessed: `e8027f2188380d89eeed87ae2ad3fbe9a527c960` (`e8027f2`). Latest branch/documentation head: `8d8260a2384d4258ea1690377e94b2acddc71c96` (`8d8260a`).  
+Latest application-code revision assessed: `0173b82e711c6d42fa9e0e008355ffb34595634a` (`0173b82`), including the cumulative PAYE input correction. Latest branch head at this update: `0173b82e711c6d42fa9e0e008355ffb34595634a` (`0173b82`).  
 Latest documentation revisions include `da3d148` (release readiness) and `bac5dce` (payroll validation matrix); this register itself is updated separately.
 
 ## How progress is measured
@@ -301,3 +301,13 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - Verified all three latest relevant GitHub Actions runs: push [49089323194](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49089323194), push [49089329837](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49089329837), and PR [49089333795](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49089333795). All jobs completed with conclusion **success**, including desktop and mobile Playwright tests.
 - The register's prior pending-CI note is superseded by these results.
 - Latest repository commit search returned [a5ba2c1](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/a5ba2c1f8d1999615942efde89c4197884678f18). The latest CI runs are green, but this does not change the 60/100 launch-readiness score: the new fixtures strengthen automated payroll regression coverage, while independent payroll assurance and other release gates remain open.
+
+
+## Cumulative PAYE input usability correction — 13 December 2026
+
+- Product-journey review found that later-period cumulative PAYE fields instructed users to use their latest payslip but required gross pay and net-pay pension contributions to include the current period. This could cause a user to enter the previous payslip's year-to-date figures unchanged, understating cumulative gross pay and taxable pay.
+- Application commit [eb5cbd8](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/eb5cbd8a8a7d8732ae1081558f43482484f2a63d) changes the inputs to request the previous payslip's year-to-date gross pay and net-pay pension contributions, then adds the current period's estimated gross pay and pension contribution internally.
+- Browser-test commits [f84fb1a](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/f84fb1a39acf766b59b29ff0f458cc329cc1e20c) and [0173b82](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/0173b82e711c6d42fa9e0e008355ffb34595634a) update the cumulative PAYE regression to assert the new guidance and exercise the cumulative net-pay pension path.
+- CI on f84fb1a: push [49091037600](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49091037600) and PR [49091041017](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49091041017) both passed. The push run completed audit, typecheck, unit tests, build and desktop/mobile browser tests; the PR run completed successfully.
+- CI on current head 0173b82: push [49091155817](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49091155817) and PR [49091160779](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49091160779) are running at the time of this entry; no pass is claimed yet.
+- The correction does not change the underlying PAYE or pension calculation rules. It changes the UI input contract so that the user can safely copy the prior payslip values without manually adding the current period.
