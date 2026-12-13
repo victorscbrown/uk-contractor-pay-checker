@@ -57,7 +57,7 @@ test("every visible form control has an accessible name across optional and adva
   await expect(holidayToggle).toBeChecked();
   await page.getByLabel("Holiday hours taken in this pay period").fill("8");
   await expect(page.getByLabel("First day of holiday")).toBeVisible();
-  await expect(page.getByLabel("52-week holiday-pay reference history")).toBeVisible();
+  await expect(page.getByLabel("Holiday-pay reference history (up to 104 weeks)")).toBeVisible();
 
   await page.getByLabel("PAYE calculation basis").selectOption("cumulative");
   await page.getByLabel("Pay period number").fill("2");
@@ -140,7 +140,7 @@ test("standard estimate keeps specialist payroll and holiday fields out of the d
   await expect(page.getByLabel("Gross employment pay on your previous payslip")).toHaveCount(0);
   await expect(page.getByLabel("Income Tax already paid")).toHaveCount(0);
   await expect(page.getByLabel("Current hourly rate")).toHaveCount(0);
-  await expect(page.getByLabel("52-week holiday-pay reference history")).toHaveCount(0);
+  await expect(page.getByLabel("Holiday-pay reference history (up to 104 weeks)")).toHaveCount(0);
 
   await page.getByLabel("PAYE calculation basis").selectOption("cumulative");
   await expect(page.getByText(/Cumulative estimates cover standard pay periods for one employment only/)).toBeVisible();
@@ -192,7 +192,7 @@ test("holiday accrual can be included in the take-home estimate", async ({ page 
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
 
   await expect(page.getByText("Accrued holiday value (not cash pay)")).toBeVisible();
-  await expect(page.getByLabel("52-week holiday-pay reference history")).toHaveCount(0);
+  await expect(page.getByLabel("Holiday-pay reference history (up to 104 weeks)")).toHaveCount(0);
   await expect(page.getByText(/accrual-only estimate: no historic pay data is needed/i)).toBeVisible();
   await expect(page.getByText("Statutory holiday accrual this period")).toBeVisible();
   await expect(page.getByText("Closing available holiday balance")).toBeVisible();
@@ -313,16 +313,26 @@ test("holiday reference history enforces the selected complete pay-week ending d
   await page.getByLabel("Opening accrued holiday balance (hours)").fill("8");
   await page.getByLabel("Total holiday entitlement accrued so far (hours)").fill("8");
   await page.getByLabel("Holiday hours taken in this pay period").fill("8");
-  await expect(page.getByLabel("52-week holiday-pay reference history")).toBeVisible();
+  const historyGuidance = page.locator("details.holiday-history-guidance");
+  await expect(historyGuidance).toBeVisible();
+  await expect(historyGuidance).not.toHaveAttribute("open", "");
+  await historyGuidance.locator(":scope > summary").click();
+  await expect(historyGuidance).toContainText("latest 52 eligible paid weeks");
+  await expect(historyGuidance).toContainText("A holiday-only week can have 0 hours worked");
+  await expect(historyGuidance.locator("pre")).toContainText("2026-11-28,1000.00,40,true");
+
+  await expect(page.getByLabel("Holiday-pay reference history (up to 104 weeks)")).toBeVisible();
   await page.getByLabel("First day of holiday").fill("2026-12-05");
   await page.getByLabel("Your normal pay-week ending day").selectOption("5");
-  await page.getByLabel("52-week holiday-pay reference history").fill(
+  await page.getByLabel("Holiday-pay reference history (up to 104 weeks)").fill(
     "2026-12-04,1000,40,true\n2026-11-27,950,38,true"
   );
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
   const calculationErrors = await page.locator('[role="alert"]').allTextContents();
   expect(calculationErrors, calculationErrors.join("; ")).toEqual([]);
-  await expect(page.getByText("Reference weeks used")).toBeVisible();
+  await expect(page.locator(".result-line").filter({ hasText: "Average hourly rate used for holiday pay" })).toContainText("£25.00");
+  await expect(page.locator(".result-line").filter({ hasText: "Eligible paid weeks used" })).toContainText("2 of up to 52");
+  await expect(page.locator(".result-line").filter({ hasText: "Weeks covered" })).toContainText("27/11/2026 – 04/12/2026");
 
   await page.getByLabel("Your normal pay-week ending day").selectOption("6");
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
@@ -489,7 +499,7 @@ test("calculator has no automated WCAG 2.2 A/AA violations in its initial and re
   await page.getByLabel("Pay period number").fill("2");
   await page.getByLabel("Holiday hours taken in this pay period").fill("8");
   await expect(page.getByLabel("First day of holiday")).toBeVisible();
-  await expect(page.getByLabel("52-week holiday-pay reference history")).toBeVisible();
+  await expect(page.getByLabel("Holiday-pay reference history (up to 104 weeks)")).toBeVisible();
 
   const expandedViolations = await scan();
   expect(expandedViolations, JSON.stringify(expandedViolations, null, 2)).toEqual([]);
@@ -592,7 +602,7 @@ test("mobile numeric and holiday-history fields provide appropriate keyboard hin
 
   await page.locator(".holiday-section .switch-track").click();
   await page.getByLabel("Holiday hours taken in this pay period").fill("1");
-  const referenceHistory = page.getByLabel("52-week holiday-pay reference history");
+  const referenceHistory = page.getByLabel("Holiday-pay reference history (up to 104 weeks)");
   await expect(referenceHistory).toHaveAttribute("autocapitalize", "off");
   await expect(referenceHistory).toHaveAttribute("autocorrect", "off");
   await expect(referenceHistory).toHaveJSProperty("spellcheck", false);
