@@ -29,9 +29,11 @@
 
 ## Current working status — 13 December 2026
 
-- Launch-readiness score recalibrated to **70/100**. External payroll practitioner and holiday-pay specialist reviews are not MVP requirements; the score now reflects completed internal statutory research, independent rule-derived calculations, published comparator reconciliation and regression coverage. Genuine manual accessibility, provider-side privacy/retention, production hosting and operational controls remain open.
-- Product journey review corrected cumulative PAYE year-to-date inputs: users now enter previous-payslip gross pay and net-pay pension contributions, and the calculator adds current-period estimated amounts automatically. Code commit `eb5cbd8`; browser coverage commits `f84fb1a` and `0173b82`.
-- Current branch head at this update: `0173b82e711c6d42fa9e0e008355ffb34595634a`. Current push/PR CI runs `49091155817` / `49091160779` are running; no pass is claimed yet.
+- The prior 70/100 public-launch readiness score and 44/55 implementation/engineering score remain unchanged; the latest UX refinement is in CI and does not close manual accessibility, provider-side privacy/retention or production operations.
+- Pension guidance has been clarified in the interface: relief at source and net pay now have a plain-language explanation, with an accessible-description regression test. Application/test commits: `f2fbaff` and `9547baf`.
+- The pension conditional-field test was corrected to enable the pension option before querying its dependent controls. Both CI workflows for commit `795e385` passed: push `49093158250` and PR `49093162345`.
+- Current application/test revision: `9547bafd6ad4fc507415fa442e775950b5f9d3cc`. Its push/PR CI runs `49093361769` / `49093367513` are running; do not report them as passed yet.
+- PR #1 remains open, draft and unmerged. No production deployment has been made.
 
 ## Current technical evidence
 
