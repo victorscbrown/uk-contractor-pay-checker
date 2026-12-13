@@ -104,7 +104,7 @@ test("standard estimate keeps specialist payroll and holiday fields out of the d
   await page.goto("/");
 
   await expect(page.getByLabel("PAYE calculation basis")).toHaveValue("non-cumulative");
-  await expect(page.getByLabel("Gross employment pay to date")).toHaveCount(0);
+  await expect(page.getByLabel("Gross employment pay on your previous payslip")).toHaveCount(0);
   await expect(page.getByLabel("Income Tax already paid")).toHaveCount(0);
   await expect(page.getByLabel("Current hourly rate")).toHaveCount(0);
   await expect(page.getByLabel("52-week holiday-pay reference history")).toHaveCount(0);
@@ -112,7 +112,7 @@ test("standard estimate keeps specialist payroll and holiday fields out of the d
   await page.getByLabel("PAYE calculation basis").selectOption("cumulative");
   await expect(page.getByLabel("Pay period number")).toBeVisible();
   await page.getByLabel("Pay period number").fill("2");
-  await expect(page.getByLabel("Gross employment pay to date")).toBeVisible();
+  await expect(page.getByLabel("Gross employment pay on your previous payslip")).toBeVisible();
 
   await page.locator(".holiday-section .switch-track").click();
   await expect(page.getByLabel("Current hourly rate")).toBeVisible();
