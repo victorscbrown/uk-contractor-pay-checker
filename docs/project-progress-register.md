@@ -460,3 +460,13 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - Cloudflare's current Pages documentation confirms headers supports the :version and :project hostname placeholders for Pages preview URLs. [Documentation](https://developers.cloudflare.com/pages/configuration/headers/).
 - CI for this change: push [49100595702](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49100595702), PR [49100600063](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49100600063), pending at time of this entry.
 - No production deployment or merge. PR #1 remains draft/open/unmerged.
+
+
+## Release-candidate execution update — 13 December 2026
+
+- Added [release-candidate execution plan](release-candidate-execution-plan.md) with objective RC gates and explicit sequencing: finish development, freeze and verify RC, complete manual acceptance, resolve defects, then seek product-owner approval for production-branch promotion.
+- Domain, DNS, production-hostname and hosting decisions are deferred until after RC acceptance. The current production branch/deployment remains untouched.
+- Added [product-owner acceptance test script](product-owner-acceptance-test-script.md) for guided desktop/mobile functional and usability checks. Status: prepared, not executed.
+- Documentation CI [49101700684](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49101700684) passed all steps on release-plan commit `5209de1`. A newer acceptance-script documentation commit followed; its CI is to be verified independently.
+- Checked the 12.07% holiday accrual rounding against the GOV.UK worked example: 68 hours × 12.07% = 8.2076, rounded to 8 hours. Existing code uses nearest-hour rounding and is consistent with the guidance.
+- No manual assistive-technology test or product-owner acceptance is claimed. PR #1 remains draft, open and unmerged; production remains unchanged.
