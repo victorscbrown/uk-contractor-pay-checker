@@ -396,11 +396,11 @@ function App() {
 
                 <div className="toggle-row">
                   <div>
-                    <strong>Include an employee pension contribution</strong>
-                    <span>Uses the statutory qualifying-earnings band as an illustration.</span>
+                    <strong id="pension-toggle-label">Include an employee pension contribution</strong>
+                    <span id="pension-toggle-description">Uses the statutory qualifying-earnings band as an illustration.</span>
                   </div>
                   <label className="switch">
-                    <input type="checkbox" aria-label="Include an employee pension contribution" checked={pensionEnabled} onChange={e => setPensionEnabled(e.target.checked)} />
+                    <input type="checkbox" aria-labelledby="pension-toggle-label" aria-describedby="pension-toggle-description" checked={pensionEnabled} onChange={e => setPensionEnabled(e.target.checked)} />
                     <span className="switch-track" />
                   </label>
                 </div>
@@ -436,8 +436,8 @@ function App() {
               <div className="form-section holiday-section">
                 <h3><span className="number-chip">4</span> Holiday pay</h3>
                 <div className="toggle-row">
-                  <div><strong>Include statutory holiday-pay treatment</strong><span>For eligible irregular-hours and part-year workers only.</span></div>
-                  <label className="switch"><input type="checkbox" aria-label="Include statutory holiday-pay treatment" checked={holidayEnabled} onChange={e => setHolidayEnabled(e.target.checked)} /><span className="switch-track" /></label>
+                  <div><strong id="holiday-toggle-label">Include statutory holiday-pay treatment</strong><span id="holiday-toggle-description">For eligible irregular-hours and part-year workers only.</span></div>
+                  <label className="switch"><input type="checkbox" aria-labelledby="holiday-toggle-label" aria-describedby="holiday-toggle-description" checked={holidayEnabled} onChange={e => setHolidayEnabled(e.target.checked)} /><span className="switch-track" /></label>
                 </div>
                 {holidayEnabled && jurisdiction === "northern-ireland" ? (
                   <div className="calculation-note">
