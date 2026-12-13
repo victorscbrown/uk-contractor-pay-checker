@@ -30,6 +30,10 @@ test("field labels and helper descriptions remain distinct through nested input 
   await expect(employeeContribution).toHaveAccessibleName("Employee contribution");
   await expect(employeeContribution).toHaveAccessibleDescription("Percentage of statutory qualifying earnings, not your full gross employment pay. Your scheme may use a different pensionable-pay basis.");
 
+  const pensionTreatment = page.getByRole("combobox", { name: "Pension tax treatment" });
+  await expect(pensionTreatment).toHaveAccessibleName("Pension tax treatment");
+  await expect(pensionTreatment).toHaveAccessibleDescription("Relief at source: 80% is deducted from pay and the pension provider adds 20% basic-rate relief. Net pay: the full contribution reduces Income Tax pay, but not National Insurance pay. Check your scheme or umbrella payslip if you are unsure which method applies.");
+
   await page.locator("details.advanced-options").locator(":scope > summary").click();
   const employerPension = page.getByRole("spinbutton", { name: "Employer pension cost (% of gross)" });
   await expect(employerPension).toHaveAccessibleName("Employer pension cost (% of gross)");
