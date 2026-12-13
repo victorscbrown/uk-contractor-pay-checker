@@ -1,9 +1,9 @@
-# Project progress register — 13 December 2026
+# Project progress register — 13 December 2026 (updated after result-assumptions review)
 
 Repository: victorscbrown/uk-contractor-pay-checker  
 Working branch: holiday-pay-review  
 Pull request: [#1](https://github.com/victorscbrown/uk-contractor-pay-checker/pull/1) — draft, open and unmerged.  
-Latest substantive application/test commit: [2119f2f](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/2119f2f44c06ce30edfbc6f75630803c6bf38e2b). Subsequent commits update project documentation.  
+Latest application/test head: [d812e46](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/d812e463daefb902babf151ec2862f6482d7a242). Both push and PR CI passed, including desktop/mobile Playwright. Earlier entries below are historical checkpoints.  
 Holiday-pay UX application change: [287f2e6](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/287f2e697b04c721dcc0a90e46320ff832d72906).  
 Holiday-pay browser regression: [2df36fb](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/2df36fb4ee138cd2a281fd653ccfd80b9127e33e).  
 Holiday guidance styling: [ee20874](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/ee2087454aee39ea7d7af9bb68d61ef1d13b2668).  
@@ -397,3 +397,13 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - Browser regression commit [2119f2f](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/2119f2f44c06ce30edfbc6f75630803c6bf38e2b) verifies the irrelevant field is absent in rolled-up mode while the rolled-up accrual/pay result remains available.
 - Combined latest application/test head [2119f2f](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/2119f2f44c06ce30edfbc6f75630803c6bf38e2b) passed push CI [49097726362](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49097726362) and PR CI [49097728099](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49097728099), including audit, typecheck, unit tests, production build and desktop/mobile Playwright.
 - PR #1 remains open, draft and unmerged. No production deployment has been made.
+
+
+## Final-result assumptions visibility — 13 December 2026
+
+- Product-journey review found that the assumptions and limitations were displayed below the full deductions breakdown, after the headline take-home amount. This weakened the connection between the estimate and the caveats governing its interpretation.
+- Application commit [c0a6fd3](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/c0a6fd355943a5cb40a8a42d3808d4ee7241ecb5) moves the warning list and pension-method note into the result panel immediately below the headline take-home figure. The pre-calculation “Estimate, not a payslip” note remains visible before a result exists.
+- Styling commit [e50eeb2](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/e50eeb2a001e55627bad98d172d9b657a0ddc2ea) gives the assumptions section a distinct, compact treatment. Browser regression commit [d812e46](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/d812e463daefb902babf151ec2862f6482d7a242) verifies the section is present and precedes the detailed result divider.
+- Both complete workflows passed against [d812e46](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/d812e463daefb902babf151ec2862f6482d7a242): push [49098341577](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49098341577) and PR [49098344916](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49098344916). Each completed dependency audit, typecheck, unit tests, production build and desktop/mobile Playwright.
+- No tax, NI, pension, student-loan, holiday-pay or assignment-reconciliation formula was changed. This is a result-layout and information-hierarchy change.
+- The internal scores remain 44/55 engineering implementation and 70/100 public-launch readiness. Manual visual inspection, assistive-technology checks, independent comparator evidence and operational/privacy release gates remain outstanding. PR #1 remains open, draft and unmerged; no production deployment is authorised.
