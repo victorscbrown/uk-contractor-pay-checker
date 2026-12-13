@@ -209,7 +209,9 @@ test("cumulative PAYE accepts year-to-date figures for a later pay period", asyn
   await page.getByLabel("Pay period number").fill("2");
   await expect(page.getByText(/calculator adds this period’s estimated gross pay and pension contribution automatically/i)).toBeVisible();
   await page.getByLabel("Gross employment pay on your previous payslip").fill("6000");
-  await page.getByLabel("Income Tax already paid").fill("100");
+  const taxPaid = page.getByRole("spinbutton", { name: "Income Tax paid on your previous payslip" });
+  await expect(taxPaid).toHaveAccessibleDescription("Enter the total Income Tax deducted so far this tax year, before the current pay period.");
+  await taxPaid.fill("100");
 
   await page.locator(".optional-deductions > summary").click();
   await page.locator(".optional-deductions .switch-track").click();
