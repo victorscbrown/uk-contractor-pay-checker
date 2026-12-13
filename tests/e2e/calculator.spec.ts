@@ -855,3 +855,32 @@ test("mobile form controls use at least 16px text to prevent iOS Safari focus zo
     expect(focused.document, JSON.stringify({ width, before, focused })).toBeLessThanOrEqual(focused.viewport);
   }
 });
+
+
+test("umbrella provider selection pre-fills published example margins and keeps manual override available", async ({ page }) => {
+  await page.goto("/");
+
+  const provider = page.getByLabel("Umbrella company");
+  const margin = page.getByLabel("Umbrella margin per week");
+
+  await expect(provider).toHaveValue("");
+  await expect(margin).toHaveValue("");
+
+  await provider.selectOption("nasa");
+  await expect(margin).toHaveValue("14.50");
+  await expect(page.getByText(/published example shown in Morgan McKinley's umbrella Key Information Document/i)).toBeVisible();
+
+  await margin.fill("19.25");
+  await expect(margin).toHaveValue("19.25");
+
+  await provider.selectOption("parasol");
+  await expect(margin).toHaveValue("20.00");
+
+  await provider.selectOption("other");
+  await expect(margin).toHaveValue("20.00");
+  await expect(page.getByText(/No published example margin is available in this list/i)).toBeVisible();
+
+  await provider.selectOption("unsure");
+  await expect(margin).toHaveValue("20.00");
+  await expect(page.getByText(/illustrative estimate only/i)).toBeVisible();
+});
