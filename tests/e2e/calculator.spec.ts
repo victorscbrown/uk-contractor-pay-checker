@@ -210,6 +210,12 @@ test("cumulative PAYE accepts year-to-date figures for a later pay period", asyn
   await expect(page.getByText(/calculator adds this period’s estimated gross pay and pension contribution automatically/i)).toBeVisible();
   await page.getByLabel("Gross employment pay on your previous payslip").fill("6000");
   await page.getByLabel("Income Tax already paid").fill("100");
+
+  await page.locator(".optional-deductions > summary").click();
+  await page.getByLabel("Include an employee pension contribution").check();
+  await page.getByLabel("Pension tax treatment").selectOption("net-pay");
+  await page.getByLabel("Gross net-pay pension contributions on your previous payslip").fill("200");
+
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
 
   await expect(page.getByText("Estimated take-home per month", { exact: true })).toBeVisible();
