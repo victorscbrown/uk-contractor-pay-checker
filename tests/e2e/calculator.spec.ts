@@ -134,12 +134,16 @@ test("standard estimate keeps specialist payroll and holiday fields out of the d
   await page.goto("/");
 
   await expect(page.getByLabel("PAYE calculation basis")).toHaveValue("non-cumulative");
+  await expect(page.getByLabel("Tax code")).toHaveAccessibleDescription(
+    "Supported: standard numeric codes (for example 1257L), BR, D0, D1, 0T and NT. S and C prefixes apply Scottish and Welsh rates. K codes and M, N, T or other special suffixes are not supported."
+  );
   await expect(page.getByLabel("Gross employment pay on your previous payslip")).toHaveCount(0);
   await expect(page.getByLabel("Income Tax already paid")).toHaveCount(0);
   await expect(page.getByLabel("Current hourly rate")).toHaveCount(0);
   await expect(page.getByLabel("52-week holiday-pay reference history")).toHaveCount(0);
 
   await page.getByLabel("PAYE calculation basis").selectOption("cumulative");
+  await expect(page.getByText(/Cumulative estimates cover standard pay periods for one employment only/)).toBeVisible();
   await expect(page.getByLabel("Pay period number")).toBeVisible();
   await page.getByLabel("Pay period number").fill("2");
   await expect(page.getByLabel("Gross employment pay on your previous payslip")).toBeVisible();
@@ -154,6 +158,7 @@ test("PAYE basis guidance explains when to use cumulative and Week 1 / Month 1",
 
   const basis = page.getByLabel("PAYE calculation basis");
   await expect(basis).toHaveValue("non-cumulative");
+  await expect(page.getByLabel("Tax code")).toHaveAccessibleDescription(/K codes and M, N, T or other special suffixes are not supported/);
   await expect(basis).toHaveAccessibleDescription(
     "Calculates Income Tax for this payday alone, without earlier pay or tax from this employment. Use only when your umbrella operates Week 1 / Month 1."
   );
@@ -163,6 +168,7 @@ test("PAYE basis guidance explains when to use cumulative and Week 1 / Month 1",
   await expect(basis).toHaveAccessibleDescription(
     "Uses your taxable pay and Income Tax paid so far since 6 April. For later pay periods, enter the year-to-date figures from your previous payslip."
   );
+  await expect(page.getByText(/Cumulative estimates cover standard pay periods for one employment only/)).toBeVisible();
 });
 
 test("holiday accrual can be included in the take-home estimate", async ({ page }) => {
