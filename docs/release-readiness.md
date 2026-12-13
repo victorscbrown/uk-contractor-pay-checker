@@ -123,3 +123,29 @@ The result assumptions and limitations now sit directly below the headline take-
 - Documentation CI for the preceding branch head passed on push [49098573693](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49098573693) and PR [49098578635](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49098578635). PR #1 remains open, draft and unmerged.
 - The production deployment remains on the separate `phase-1-calculation-foundation` branch at commit [a3772d6](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/a3772d638afd62c77a49643136b1a6a01bcd810d). No production release was performed or authorised.
 - Visual review closes the previously outstanding fresh-preview screenshot checkpoint. Remaining NO-GO gates: manual assistive-technology/keyboard review, production privacy/hosting checks, independent comparator evidence and operational ownership/incident/rollback readiness. Internal scores remain 44/55 engineering implementation and 70/100 public-launch readiness.
+
+
+## Production hosting and accessibility follow-up — 13 December 2026
+
+### Current production environment
+
+- Cloudflare Pages production branch remains `phase-1-calculation-foundation`, deployed at commit [a3772d6](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/a3772d638afd62c77a49643136b1a6a01bcd810d). The production URL is https://uk-contractor-pay-checker.pages.dev. The current `holiday-pay-review` branch is a separate preview and has not been promoted.
+- Production project configuration lists only the `pages.dev` domain, no Web Analytics tag/token, no Pages Functions and no environment variables. The earlier account review found no account-level Logpush jobs. These checks do not reveal Cloudflare platform-internal logging or retention.
+- Read-only browser verification of production returned HTTP 200. Observed headers included CSP, X-Content-Type-Options `nosniff`, Referrer-Policy `strict-origin-when-cross-origin`, Permissions-Policy and X-Frame-Options `DENY`. HSTS was absent on the currently deployed production build; `X-Robots-Tag` was also absent, which is appropriate for the public production site.
+- Synthetic production interaction (day rate £517.25, weekly margin £23.50) generated only same-origin GET requests for the document, JavaScript and CSS. No third-party origin, request body or browser storage/cookie use was observed before or after calculation. This is a bounded browser observation, not a provider logging audit or privacy certification.
+
+### HSTS hardening in release branch
+
+- Added `Strict-Transport-Security: max-age=31536000` to `public/_headers` in [d5140ba](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/d5140ba2eea464a423a3d53fb757f767c096852e).
+- Cloudflare Pages deployed the exact commit as preview https://49878077.uk-contractor-pay-checker.pages.dev. Browser response returned HTTP 200 with the HSTS header and existing CSP/security headers.
+- This is preview evidence only. The production header remains unchanged until the release branch is approved and promoted. HSTS is scoped to the current host; no `includeSubDomains` or preload directive was added.
+
+### Live preview keyboard and accessible-control checks
+
+- On preview commit `d5140ba`, all inputs/selects/checkboxes were checked with optional disclosures expanded: no unnamed form controls were found. Labelled fields exposed their associated visible label; controls with helper text referenced an existing description element. Pension and holiday toggles exposed their visible names and descriptions.
+- Keyboard-only browser checks confirmed the skip link is first in tab order and moves focus to `#main-content`; the advanced native disclosure opens with Enter and closes with Space; the invalid-assignment calculation exposes one `role=alert` and moves focus to it; a successful calculation leaves focus on Calculate and exposes a polite status announcement with the estimate.
+- No JavaScript page errors were observed during these checks. This does not substitute for actual NVDA, VoiceOver or TalkBack testing.
+
+### Remaining release gates
+
+Manual screen-reader/device checks remain unexecuted. Provider-side logging/retention due diligence, independent payroll comparator evidence and operational ownership/incident/rollback readiness remain open. Production remains on the older base branch; no merge or production deployment was made. Internal scores remain 44/55 engineering implementation and 70/100 public-launch readiness.
