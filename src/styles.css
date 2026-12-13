@@ -333,3 +333,10 @@ main { max-width: 1180px; margin: 0 auto; padding: 48px 28px 64px; }
   outline-offset: 2px;
   border-radius: 6px;
 }
+
+
+/* Keep the calculation caveats immediately beside the headline take-home figure. */
+.result-assumptions { margin: 16px 0 18px; padding: 13px 14px; background: #f8fafc; }
+.result-assumptions h3 { margin-bottom: 9px; }
+.result-assumptions ul { gap: 6px; font-size: 11px; line-height: 1.45; }
+.result-assumptions p { font-size: 11px; line-height: 1.45; }
