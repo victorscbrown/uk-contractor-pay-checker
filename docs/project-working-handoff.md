@@ -29,14 +29,13 @@
 
 ## Current working status — 13 December 2026
 
-- The prior 70/100 public-launch readiness score and 44/55 implementation/engineering score remain unchanged; the latest UX refinement is awaiting CI.
-- Pension guidance has been clarified, including relief-at-source versus net-pay treatment and accessible-description coverage.
-- PAYE basis guidance explains cumulative year-to-date treatment versus non-cumulative Week 1 / Month 1 and directs users to confirm their umbrella's actual payroll basis.
-- PAYE limitations are visible at the tax-code field, in cumulative-basis guidance and in result assumptions. Supported code families and exclusions are listed, with cumulative YTD accuracy warnings.
-- The PAYE limitation application/test head e6acf0e passed push/PR CI 49095487967 / 49095488896. The four documentation-only runs 49095591103, 49095595268, 49095599155 and 49095600831 have since completed successfully.
-- Product-journey review found employer pension and Apprenticeship Levy assumptions hidden inside the optional employee-deductions disclosure. Application commit 4f48fb7 moves them into a separate collapsed Advanced assignment cost assumptions disclosure in section 1. Browser test commit 3a68619 verifies discoverability and separation from optional deductions. Calculation logic and defaults are unchanged.
-- Latest branch head is 3a68619f414594fe700121be1514484f894e0725. Push CI 49096117808 and PR CI 49096121243 are in progress; do not report these as passed until completed.
-- PR #1 remains open, draft and unmerged. No production deployment has been made.
+- Public-launch readiness remains 70/100 and implementation/engineering remains 44/55. No score increase is claimed for UX refinement.
+- Employer pension and Apprenticeship Levy assumptions were moved from optional employee deductions to a separate collapsed Advanced assignment cost assumptions disclosure in section 1. Application and browser test commits 4f48fb7 / 3a68619 passed both push and PR CI (49096117808 / 49096121243).
+- Holiday-pay history input was difficult to interpret and the result did not reveal the applied average. Application commit 287f2e6 adds expandable data-preparation guidance, concise field instructions and a worked CSV row example. It labels the history as up to 104 weeks and explains that the calculation selects the latest 52 eligible paid weeks.
+- Result display now shows the average hourly rate used for holiday pay, number of eligible paid weeks used and the oldest/newest selected week-ending dates. Browser regression commit 2df36fb checks the instructions, example and result values. CSS commit ee20874 styles the disclosure. Assumptions documentation commit 5cdd336 records the calculation window and limitations.
+- No holiday-pay calculation formula or eligibility logic changed. User-supplied pay and hours still require correct classification; the calculator does not verify source payroll records.
+- CI for the holiday-pay application/test head: push 49096644827 and PR 49096650020 are running. Later styling/documentation workflows 49096673072, 49096680255 and 49096693560 are running or queued. Do not claim the latest changes passed until verified.
+- Latest branch head: 5cdd3369d96842ac6d663a8f0aabb9acbc5d9e20. PR #1 remains open, draft and unmerged. No production deployment has been made.
 ## Current technical evidence
 
 - Payroll calculation modules cover PAYE, standard category A employee NI, pension tax treatment, student/postgraduate loans and umbrella assignment reconciliation.
