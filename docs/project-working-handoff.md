@@ -1,0 +1,70 @@
+# Project working handoff
+
+**Purpose:** Compact continuity record for future work sessions. This file is the entry point; consult the progress register and linked evidence only when needed. Do not reconstruct decisions from chat history.
+
+**Last updated:** 13 December 2026  
+**Repository:** https://github.com/victorscbrown/uk-contractor-pay-checker  
+**Working branch:** `holiday-pay-review`  
+**Base branch:** `phase-1-calculation-foundation`  
+**Pull request:** [#1](https://github.com/victorscbrown/uk-contractor-pay-checker/pull/1) — open, draft, unmerged.
+
+## Product and agreed scope
+
+- UK umbrella PAYE-only MVP for tax year 2026/27.
+- Product promise: “Before you accept a contract, know what you will actually take home.”
+- Include contractors across specialisms; do not position the product as infrastructure/IT-only.
+- Client-side calculations; no accounts or database; no mandatory sign-up.
+- Limited-company / outside-IR35 calculations are later scope.
+- This is an indicative estimator, not a certified payroll engine or a payslip guarantee.
+
+## Decisions that must not be reopened
+
+- **No external payroll practitioner review is planned or required for MVP completion.** The product owner explicitly decided not to commission one. Do not ask the user to arrange, pay for, or approve an external reviewer.
+- Internal source-based validation, scenario reconciliation, automated regression coverage and explicit limitations are the agreed assurance approach.
+- No personal payslip is required.
+- Do not merge PR #1, deploy to production, contact external reviewers, or spend money without explicit approval.
+- Do not use the Cloudflare Pages API.
+- Do not contact CIPP or any external reviewer.
+- Do not claim manual screen-reader, physical-device, visual, DevTools or other testing unless actually executed and evidenced.
+
+## Current technical evidence
+
+- Payroll calculation modules cover PAYE, standard category A employee NI, pension tax treatment, student/postgraduate loans and umbrella assignment reconciliation.
+- Automated regression includes weekly, fortnightly, four-weekly and monthly scenarios; Scottish PAYE; cumulative PAYE; combined payroll; pension and loan deductions.
+- Holiday-pay work includes 12.07% accrual, eligible rolled-up holiday pay, average-pay reference-period logic and documented restrictions. Holiday-pay classification and worker-supplied inputs remain important limitations.
+- CI runs previously checked and passed: `49089323194`, `49089329837`, `49089333795`. Each included install, audit, typecheck, unit tests, production build, Chromium setup and desktop/mobile Playwright tests.
+- Privacy preview check: six observed same-origin GET requests; no third-party origin or customer values in URL/body; browser storage empty before reload and form cleared after reload. This does not prove provider-side log retention or production privacy.
+- Accessibility: automated axe/Playwright checks and fixes completed. Manual NVDA, VoiceOver, TalkBack, physical-device and full visual review remain unexecuted. The manual plan is a plan, not test evidence.
+
+## Important evidence and project documents
+
+- [Progress register](docs/project-progress-register.md) — authoritative task status and score.
+- [Release readiness](docs/release-readiness.md) — release gates and outstanding risks.
+- [Pre-pilot acceptance review](docs/pre-pilot-acceptance-review.md) — acceptance scope.
+- [Calculation pipeline](docs/umbrella-take-home-pipeline.md) — calculation flow and assumptions.
+- [Assumptions and limitations](docs/assumptions-and-limitations.md) — supported cases and exclusions.
+- [Manual accessibility plan](docs/manual-accessibility-test-plan-2026-12-13.md) — unexecuted manual test matrix.
+
+## Recent documentation commits
+
+- Progress register aligned to agreed MVP assurance scope: `94b6d0715700e1499c986347edc02abd9fb08013`.
+- README aligned: `e82baecd08aaf98a9a25d2785b3cac7173717d83`.
+- Assumptions and limitations aligned: `6cba9823967c3fcd97b8fdba7d4259777f17a11`.
+- These commits were made sequentially on `holiday-pay-review`. Confirm the live branch tip and CI before relying on these as the latest state.
+
+## Next work — execute, do not just plan
+
+1. Reconcile the live branch state and inspect the current progress register. Correct the scoring model so external practitioner sign-off is not penalised as a missing MVP deliverable; retain genuine open launch gates.
+2. Perform a product-level end-to-end review of the actual calculator journey: inputs, guidance, validation, calculations, result breakdown, explanations, unsupported cases and responsive usability.
+3. Fix material product defects and confusing interactions. Avoid low-value test-only commits unless a test protects a real defect or acceptance criterion.
+4. Close genuine accessibility, privacy and operational release tasks using evidence. Do not claim manual checks that have not been run.
+5. Report completed deliverables with commit hashes, CI run IDs/results and verified preview URLs. Do not merge or deploy without approval.
+
+## Working protocol
+
+- Treat this handoff plus the progress register as the source of truth, not the full conversation transcript.
+- At the start of a fresh session, read this file and the progress register, then inspect the live GitHub branch/PR state before making changes.
+- Update this handoff only when decisions, branch state or next priorities materially change. Keep detailed test evidence in its dedicated documents.
+- Work in coherent, meaningful batches. Update the progress register after material completion, not after every trivial step.
+- Never report background work or activity that did not happen in the current session.
+- If conversation context becomes full, start a fresh conversation and provide this file as the continuity reference; do not repeat the entire history.
