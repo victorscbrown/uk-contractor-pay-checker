@@ -311,3 +311,12 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - CI on f84fb1a: push [49091037600](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49091037600) and PR [49091041017](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49091041017) both passed. The push run completed audit, typecheck, unit tests, build and desktop/mobile browser tests; the PR run completed successfully.
 - CI on current head 0173b82: push [49091155817](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49091155817) and PR [49091160779](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49091160779) are running at the time of this entry; no pass is claimed yet.
 - The correction does not change the underlying PAYE or pension calculation rules. It changes the UI input contract so that the user can safely copy the prior payslip values without manually adding the current period.
+
+
+## Result-panel clarity correction — 13 December 2026
+
+- End-to-end result review found the assignment breakdown labelled gross employment pay as “Gross taxable employment pay”. This was inaccurate when a net-pay pension contribution reduces PAYE-taxable pay below gross employment pay.
+- Application commit [05dadc3](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/05dadc37031f2b8cf0dc0db5b9a5af33952a492e) corrects the gross-pay label, conditionally displays PAYE-taxable pay after net-pay pension, and shows total employee deductions before estimated take-home.
+- Browser-test commit [0680518](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/0680518158120727c4568fce9c770ec12b12c065) adds assertions for the deduction total and corrected gross-pay label.
+- Verification at time of update: push [49091487489](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49091487489) and PR [49091489007](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49091489007) were still running. No CI pass is claimed for these changes.
+- PR #1 remains open, draft and unmerged. No production deployment has been performed.
