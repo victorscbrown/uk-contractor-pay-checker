@@ -336,3 +336,10 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - Application commit [f4f888f](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/f4f888ff05332f6cf19b062dfa8053674cf9193f) now shows total umbrella and employer costs explicitly, conditionally shows any unallocated rounding balance, and explains which costs are included and that they are not deducted a second time from employee take-home.
 - Browser-test commit [5291d55](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/5291d558f99d19fe355038f31d7316bec455cbda) asserts that the total cost reconciliation appears in the result panel.
 - CI for these commits has not yet been verified. PR #1 remains open, draft and unmerged; production deployment remains unauthorised.
+
+
+### CI follow-up — assignment-cost breakdown and stale assertion
+
+- The first push run for the result-panel terminology update, [49091592978](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49091592978), passed dependency installation, audit, typecheck, unit tests and production build, but failed two browser assertions because an older test still expected the removed label “Gross taxable employment pay”.
+- This was a stale test expectation, not a calculation or build failure. Browser-test commit [3159ac8](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/3159ac81433b225bd8c24dc1e30f31951e380e6e) updates the assertion to the corrected label. CI for this correction is running; no pass is claimed.
+- Assignment-cost breakdown commits [f4f888f](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/f4f888ff05332f6cf19b062dfa8053674cf9193f) and [5291d55](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/5291d558f99d19fe355038f31d7316bec455cbda) expose the total umbrella/employer costs and any penny-rounding residual. These changes also await CI verification.
