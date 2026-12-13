@@ -172,6 +172,21 @@ Manual screen-reader/device checks remain unexecuted. Provider-side logging/rete
 - The runbook is a draft procedure, not evidence that an operational owner, incident contact, uptime monitoring or alert routing has been established. NO-GO remains.
 
 
+
+
+## Fresh Cloudflare account and deployment configuration check — 13 December 2026
+
+A read-only Cloudflare API inspection was completed after the latest CI run:
+
+- The Pages project remains connected to GitHub and its production branch is still `phase-1-calculation-foundation`. Production deployments remain enabled; preview deployments are enabled for all branches.
+- The project has only the `uk-contractor-pay-checker.pages.dev` hostname configured. No custom production domain is currently attached.
+- The Pages project API returned `web_analytics_tag: null` and `web_analytics_token: null`; preview and production environment-variable collections were null.
+- The account-level Logpush jobs endpoint returned an empty list.
+- The account-level Web Analytics site list returned an empty list.
+- The latest branch preview deployment at this check was `0b711f1f`, created from documentation commit `c4b3b13`; its build and deploy stages succeeded. The canonical production deployment remains `09249cdc` from base-branch commit `a3772d6`.
+
+This strengthens the evidence that the project has no configured Pages Web Analytics integration, account-level Logpush export or project environment variables at the time of inspection. It does **not** establish that Cloudflare does not process request metadata for network delivery, nor does it reveal all provider-internal retention behaviour or the account's full contractual terms. The contractual/privacy review therefore remains open. The absence of a custom domain also means custom-domain HTTPS, DNS and production header checks cannot yet be signed off.
+
 ## Preview indexing protection — 13 December 2026
 
 - Added a host-specific Cloudflare Pages headers rule at commit [213cff5](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/213cff5106247bc7df4c8f160d1c3fc8fe756390): preview deployment aliases matching https://:version.uk-contractor-pay-checker.pages.dev/* receive X-Robots-Tag: noindex.
