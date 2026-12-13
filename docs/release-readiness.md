@@ -158,3 +158,11 @@ Manual screen-reader/device checks remain unexecuted. Provider-side logging/rete
 - Cloudflare's Customer Metadata Boundary documentation says that, without a boundary, Customer Logs may be stored in Cloudflare core data centres globally; the boundary can constrain customer traffic metadata to the EU or US when configured. This project has no configured boundary evidenced in the inspected settings. [Customer Metadata Boundary](https://developers.cloudflare.com/data-localization/metadata-boundary/).
 - The DPA's twelve-month access-log statement concerns logs of access to Cloudflare's processing infrastructure. It should not be conflated with end-user HTTP activity-log retention for this Pages site. [Cloudflare DPA](https://www.cloudflare.com/cloudflare-customer-dpa/).
 - Conclusion: no project-level analytics or Logpush export is configured and the calculator inputs were not observed leaving the browser, but Cloudflare still processes network metadata to deliver the site. Before public launch, retain the applicable DPA and service terms for the account, record the account plan/contractual terms, and avoid claiming that no visitor metadata is processed or stored.
+
+
+## Operational runbook drafted — 13 December 2026
+
+- Added [operational release and rollback runbook](operational-release-runbook.md) at commit [546cb11](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/546cb11be18a009dd68f6b671a97f0b01914930f).
+- It records pre-release checks, production promotion steps, Cloudflare Pages rollback procedure, incident evidence handling and the outstanding ownership/monitoring decisions.
+- Cloudflare's documented rollback target must be a successful production deployment; preview deployments cannot be used as rollback targets. Deployment retention is 30 days except the 100 most recent and current production deployment. [Cloudflare Pages rollback guidance](https://developers.cloudflare.com/pages/configuration/rollbacks/) and [deployment retention notice](https://developers.cloudflare.com/changelog/product/pages/).
+- The runbook is a draft procedure, not evidence that an operational owner, incident contact, uptime monitoring or alert routing has been established. NO-GO remains.
