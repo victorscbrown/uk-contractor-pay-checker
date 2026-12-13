@@ -234,4 +234,37 @@ describe("pay-period PAYE Income Tax estimator", () => {
     expect(result.estimatedTaxThisPeriod).toBe(poundsToPence(392.48));
   });
 
+
+  it("calculates cumulative fortnightly PAYE using the second payday's week-4 tax position", () => {
+    const result = estimatePayeIncomeTax({
+      currentPeriodGrossPay: poundsToPence(3_000),
+      grossPayToDate: poundsToPence(6_000),
+      taxPaidToDate: poundsToPence(716.4),
+      frequency: "fortnightly",
+      periodNumber: 2,
+      jurisdiction: "england",
+      taxCode: "1257L",
+      basis: "cumulative"
+    });
+    expect(result.periodAllowance).toBe(poundsToPence(967.68));
+    expect(result.cumulativeTaxLiability).toBe(poundsToPence(1_432.8));
+    expect(result.estimatedTaxThisPeriod).toBe(poundsToPence(716.4));
+  });
+
+  it("calculates cumulative four-weekly PAYE using the second payday's week-8 tax position", () => {
+    const result = estimatePayeIncomeTax({
+      currentPeriodGrossPay: poundsToPence(3_000),
+      grossPayToDate: poundsToPence(6_000),
+      taxPaidToDate: poundsToPence(406.4),
+      frequency: "four-weekly",
+      periodNumber: 2,
+      jurisdiction: "england",
+      taxCode: "1257L",
+      basis: "cumulative"
+    });
+    expect(result.periodAllowance).toBe(poundsToPence(1_935.36));
+    expect(result.cumulativeTaxLiability).toBe(poundsToPence(812.8));
+    expect(result.estimatedTaxThisPeriod).toBe(poundsToPence(406.4));
+  });
+
 });
