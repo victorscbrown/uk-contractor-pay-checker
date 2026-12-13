@@ -3,36 +3,37 @@
 Repository: victorscbrown/uk-contractor-pay-checker  
 Working branch: holiday-pay-review  
 Pull request: [#1](https://github.com/victorscbrown/uk-contractor-pay-checker/pull/1) — draft, open and unmerged.  
-Latest branch head: [3a68619](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/3a68619f414594fe700121be1514484f894e0725).  
-Latest application change: [4f48fb7 — move employer cost assumptions into contract section](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/4f48fb764d9784697ee609be8ac2c1a2c9997adb).  
-Latest browser regression: [3a68619 — cover employer cost assumption discoverability](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/3a68619f414594fe700121be1514484f894e0725).  
-Latest push CI [49096117808](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49096117808) and PR CI [49096121243](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49096121243) are in progress; no pass is claimed yet.
+Latest branch head: [5cdd336](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/5cdd3369d96842ac6d663a8f0aabb9acbc5d9e20).  
+Holiday-pay UX application change: [287f2e6](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/287f2e697b04c721dcc0a90e46320ff832d72906).  
+Holiday-pay browser regression: [2df36fb](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/2df36fb4ee138cd2a281fd653ccfd80b9127e33e).  
+Holiday guidance styling: [ee20874](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/ee2087454aee39ea7d7af9bb68d61ef1d13b2668).  
+Assumptions documentation: [5cdd336](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/5cdd3369d96842ac6d663a8f0aabb9acbc5d9e20).  
+CI for the holiday-pay application/test head is running: push [49096644827](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49096644827) and PR [49096650020](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49096650020). Later style/documentation runs are also queued or running; no pass is claimed for this work yet.
 
 ## Current score and assurance position
 
 - Product implementation and automated engineering: 44/55 (80%).
-- Public-launch readiness: 70/100 (70%). The score is unchanged; the latest UX refinement is awaiting CI.
-- The remaining launch gap is driven by manual accessibility, provider-side privacy/hosting due diligence and production operational controls. External payroll practitioner or holiday-pay specialist sign-off is not an agreed MVP deliverable.
+- Public-launch readiness: 70/100 (70%). Score unchanged; this UX work does not close manual accessibility, privacy/hosting or production operations gates.
+- External payroll practitioner or holiday-pay specialist sign-off is not an agreed MVP deliverable.
 
-## Latest product-journey finding — 13 December 2026
+## Latest product-journey findings — 13 December 2026
 
-The end-to-end form review found employer pension cost and Apprenticeship Levy allocation nested inside the collapsed optional employee-deductions disclosure. Users with no student loan or employee pension could miss these assignment-side costs, which can affect gross employment pay.
+1. Employer pension cost and Apprenticeship Levy allocation were hidden inside optional employee deductions. Application commit [4f48fb7](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/4f48fb764d9784697ee609be8ac2c1a2c9997adb) moved them into a separate collapsed Advanced assignment cost assumptions disclosure in section 1. Browser regression [3a68619](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/3a68619f414594fe700121be1514484f894e0725) verifies discoverability. Both push and PR CI completed successfully: [49096117808](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49096117808) and [49096121243](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49096121243).
+2. Holiday-pay history entry required a dense instruction paragraph and did not show users the average hourly rate actually applied. Application commit [287f2e6](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/287f2e697b04c721dcc0a90e46320ff832d72906) adds expandable preparation guidance, a copyable-in-place row example, a clearer label explaining the 104-week input window, and result lines for the calculated average hourly rate, eligible weeks used and date span. CSS commit [ee20874](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/ee2087454aee39ea7d7af9bb68d61ef1d13b2668) styles the guidance. E2E commit [2df36fb](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/2df36fb4ee138cd2a281fd653ccfd80b9127e33e) checks the guidance, sample and result transparency.
+3. The assumptions document now records the 104-week window, latest-52 selection, average-hourly-rate calculation and key data-classification limitations (commit [5cdd336](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/5cdd3369d96842ac6d663a8f0aabb9acbc5d9e20)).
 
-- Application commit [4f48fb7](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/4f48fb764d9784697ee609be8ac2c1a2c9997adb) moves both controls into a separate collapsed Advanced assignment cost assumptions disclosure in the contract and umbrella-cost section.
-- Browser regression commit [3a68619](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/3a68619f414594fe700121be1514484f894e0725) verifies the controls are discoverable in that section and are no longer nested within optional deductions.
-- No payroll formula or default changed. Employer pension and levy allocations remain 0 unless the user enters a confirmed assignment-funded cost.
-- Push CI 49096117808 and PR CI 49096121243 are pending.
+**Calculation logic is unchanged.** The estimator still selects up to 52 latest eligible paid weeks from the supplied 104-week window. Holiday-only weeks can contribute remuneration with zero worked hours. The UI changes make those rules more visible; they do not independently verify payroll classifications.
 
 ## Previous verified CI
 
+- Employer-cost discoverability change: push [49096117808](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49096117808) and PR [49096121243](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49096121243) both passed.
 - PAYE limitation application/test head e6acf0e passed push/PR CI 49095487967 and 49095488896.
-- Documentation-only workflows 49095591103, 49095595268, 49095599155 and 49095600831 have all completed successfully.
-- These previous results do not substitute for the pending CI on the latest product change.
+- Four documentation-only workflows 49095591103, 49095595268, 49095599155 and 49095600831 completed successfully.
 
 ## Next tasks
 
-1. Await and inspect both CI workflows for the latest branch head; fix any failures before considering this task verified.
-2. Continue the product-journey review, focusing on validation recovery, holiday-pay input comprehension, result explanation and responsive behaviour.
+1. Await and inspect CI for the holiday-pay UI/test changes; resolve failures before treating the change as verified.
+2. Continue product-journey review of validation recovery, result explanation and desktop/mobile coherence.
 3. Complete manual accessibility checks and record actual results.
 4. Close remaining privacy/hosting and production operational tasks with evidence.
 
