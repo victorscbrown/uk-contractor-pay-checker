@@ -190,10 +190,18 @@ function App() {
             payroll.pensionGrossContributionToDate = previewPension.grossEmployeeContribution;
           }
         } else {
-          payroll.grossPayToDate = poundsToPence(numberFrom(grossPayToDate, "Gross employment pay to date", 0.01));
+          payroll.grossPayToDate = poundsToPence(numberFrom(grossPayToDate, "Gross employment pay on your previous payslip", 0)) + assignmentPreview.grossEmploymentPay;
           payroll.taxPaidToDate = poundsToPence(numberFrom(taxPaidToDate, "Income Tax already paid", 0));
           if (pensionEnabled && pensionMethod === "net-pay") {
-            payroll.pensionGrossContributionToDate = poundsToPence(numberFrom(pensionGrossToDate, "Gross pension contributions to date", 0));
+            const previousPensionGrossToDate = poundsToPence(numberFrom(pensionGrossToDate, "Gross net-pay pension contributions on your previous payslip", 0));
+            const currentPeriodPension = estimateEmployeePension({
+              pensionablePay: assignmentPreview.grossEmploymentPay,
+              frequency,
+              employeeRatePercent: employeeRate,
+              employerRatePercent: 0,
+              taxReliefMethod: pensionMethod
+            });
+            payroll.pensionGrossContributionToDate = previousPensionGrossToDate + currentPeriodPension.grossEmployeeContribution;
           }
         }
       }
@@ -347,16 +355,16 @@ function App() {
                 {payeBasis === "cumulative" && Number(periodNumber) > 1 ? (
                   <div className="subsection">
                     <h4>Year-to-date payroll figures</h4>
-                    <p>Use your latest payslip. Gross pay includes this pay period; tax paid is the amount deducted before this payday.</p>
+                    <p>Use your latest payslip. Enter gross employment pay to date and any net-pay pension contributions shown there, before this pay period. The calculator adds this period’s estimated gross pay and pension contribution automatically. Enter Income Tax already deducted before this payday.</p>
                     <div className="field-grid">
-                      <Field label="Gross employment pay to date">
-                        <div className="input-with-prefix"><span>£</span><input inputMode="decimal" type="number" min="0.01" step="0.01" value={grossPayToDate} onChange={e => setGrossPayToDate(e.target.value)} required /></div>
+                      <Field label="Gross employment pay on your previous payslip" hint="Enter the year-to-date figure from your last payslip before this pay period. The calculator adds this period’s estimated gross employment pay.">
+                        <div className="input-with-prefix"><span>£</span><input inputMode="decimal" type="number" min="0" step="0.01" value={grossPayToDate} onChange={e => setGrossPayToDate(e.target.value)} required /></div>
                       </Field>
                       <Field label="Income Tax already paid">
                         <div className="input-with-prefix"><span>£</span><input inputMode="decimal" type="number" min="0" step="0.01" value={taxPaidToDate} onChange={e => setTaxPaidToDate(e.target.value)} required /></div>
                       </Field>
                       {pensionEnabled && pensionMethod === "net-pay" ? (
-                        <Field label="Gross net-pay pension contributions to date" hint="Include this pay period's gross contribution.">
+                        <Field label="Gross net-pay pension contributions on your previous payslip" hint="Enter the year-to-date gross contribution from your last payslip before this pay period. The calculator adds this period’s estimated contribution.">
                           <div className="input-with-prefix"><span>£</span><input inputMode="decimal" type="number" min="0" step="0.01" value={pensionGrossToDate} onChange={e => setPensionGrossToDate(e.target.value)} required /></div>
                         </Field>
                       ) : null}
