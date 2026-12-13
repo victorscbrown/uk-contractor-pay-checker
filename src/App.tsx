@@ -529,7 +529,7 @@ function App() {
                   <div className="result-line"><span>Employer National Insurance</span><strong>−{money(result.employerCosts.employerNationalInsurance)}</strong></div>
                   <div className="result-line"><span>Apprenticeship Levy allocation</span><strong>−{money(result.employerCosts.apprenticeshipLevy)}</strong></div>
                   <div className="result-line"><span>Employer pension cost</span><strong>−{money(result.employerCosts.employerPension)}</strong></div>
-                  <div className="result-line"><span>Total umbrella and employer costs</span><strong>−{money(result.assignment.assignmentIncome - result.grossEmploymentPay - result.assignment.unallocatedBalance)}</strong></div>
+                  <div className="result-line"><span>Total employer-side costs and umbrella margin</span><strong>−{money(result.employerCosts.employerNationalInsurance + result.employerCosts.apprenticeshipLevy + result.employerCosts.employerPension + result.employerCosts.umbrellaMargin)}</strong></div>
                   {result.assignment.unallocatedBalance > 0 ? <div className="result-line"><span>Unallocated rounding balance</span><strong>{money(result.assignment.unallocatedBalance)}</strong></div> : null}
                   <div className="gross-callout"><span>Gross employment pay before employee deductions</span><strong>{money(result.grossEmploymentPay)}</strong></div>
                   {result.pension ? (
