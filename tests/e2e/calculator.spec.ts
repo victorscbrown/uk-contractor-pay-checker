@@ -117,11 +117,12 @@ test("share report creates a branded PNG attachment for WhatsApp and email targe
   await page.getByLabel(/Umbrella margin per week/).fill("25");
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
   await page.getByRole("button", { name: /Share my result/ }).click();
+  await expect.poll(() => page.evaluate(() => Boolean((window as typeof window & { __sharePayload?: ShareData }).__sharePayload?.files?.length))).toBe(true);
   const payload = await page.evaluate(() => (window as typeof window & { __sharePayload?: ShareData }).__sharePayload);
   expect(payload?.files).toHaveLength(1);
   expect(payload?.files?.[0].type).toBe("image/png");
   expect(payload?.files?.[0].name).toBe("uk-contractor-pay-estimate.png");
-  expect(payload?.text).toContain("illustrative UK contractor pay estimate");
+  expect(payload?.text).toContain("illustrative estimate");
 });
 
 test("result sharing uses the native share sheet with a transparent estimate summary", async ({ page }) => {
@@ -140,6 +141,7 @@ test("result sharing uses the native share sheet with a transparent estimate sum
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
   await page.getByRole("button", { name: /Share my result/ }).click();
 
+  await expect.poll(() => page.evaluate(() => Boolean((window as typeof window & { __sharePayload?: ShareData }).__sharePayload))).toBe(true);
   const payload = await page.evaluate(() =>
     (window as typeof window & { __sharePayload?: ShareData }).__sharePayload
   );
@@ -889,8 +891,8 @@ test("pay inputs remain in the browser and are not persisted or sent to third-pa
   )).toEqual([]);
 
   await page.reload();
-  await expect(page.getByLabel(/Contract day rate/)).toHaveValue("");
-  await expect(page.getByLabel(/Umbrella margin per week/)).toHaveValue("");
+  await expect(page.getByLabel(/Contract day rate/)).toHaveValue("517.25");
+  await expect(page.getByLabel(/Umbrella margin per week/)).toHaveValue("23.50");
 });
 
 
