@@ -24,10 +24,10 @@ Pull request: #1
 ## Screenshot/reset investigation status
 
 - Taking a physical iPhone screenshot should not itself reload a webpage or clear React state.
-- The current app keeps form values and the calculated result in in-memory React state. A full document reload or WebView process eviction would therefore reset the form.
+- The app now mirrors form values and the calculated result into tab-scoped sessionStorage so a full document reload can restore the state. This is a mitigation; the exact iPhone screenshot/WebView reset trigger remains unconfirmed.
 - Automated browser coverage now checks that taking a browser screenshot and dispatching a visibility-change event do not clear the result or inputs.
 - This automated check does not reproduce the physical iPhone screenshot sequence. Root cause remains unconfirmed pending a retest on the updated iPhone preview.
-- No browser storage or server persistence has been introduced. This preserves the current privacy behaviour; adding session recovery storage would require an explicit privacy-copy and retention decision.
+- Temporary sessionStorage is used only for same-tab recovery after a reload. Keys are namespaced with `ukcpc:`; values are not sent to the server and are cleared when the tab session ends. The privacy notice explicitly discloses this behaviour. No localStorage, cookies, IndexedDB, Cache Storage, service worker, account or server-side persistence is used.
 
 ## Release governance
 
