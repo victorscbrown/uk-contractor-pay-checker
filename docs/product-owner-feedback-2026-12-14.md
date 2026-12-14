@@ -15,11 +15,11 @@ Pull request: #1
 
 - Updated the homepage hero heading to: “What’s your real take-home pay?”
 - Updated supporting copy to explain the contract decision and deductions.
-- Added a result-sharing action using the native Web Share API. On iPhone this presents the system share sheet, allowing the user to choose WhatsApp (including a self-chat), Mail, Messages or another installed share target.
+- Upgraded result sharing to create a branded PNG report attachment using the browser canvas and Web Share API. Supported iPhones can share the image through WhatsApp (including a self-chat), Mail, Messages or another installed share target.
 - Added a WhatsApp URL fallback for browsers without native sharing.
 - The share summary includes the estimate, day rate, days per week, umbrella provider where selected, umbrella margin, pay frequency, tax jurisdiction, tax code, PAYE basis, Income Tax, employee National Insurance and an estimate disclaimer.
 - Sharing is user-initiated; no recipient is selected and no message is sent automatically.
-- Added automated browser coverage for screenshot/visibility state retention and share-summary content.
+- Added session-scoped browser recovery for calculator inputs and calculated result. Values remain in sessionStorage for the lifetime of the browser tab session, are not sent to the server, and are not retained after the tab session ends. The privacy note now discloses this temporary local storage.\n- Added automated browser coverage for full-page reload recovery, PNG report generation and text-share fallback.
 
 ## Screenshot/reset investigation status
 
@@ -34,4 +34,4 @@ Pull request: #1
 - All changes remain on `holiday-pay-review`.
 - PR #1 remains draft and unmerged.
 - Production branch and production deployment remain untouched.
-- CI must pass and the updated preview must be tested on iPhone before this feedback item is closed.
+- CI must pass and the updated preview must be tested on iPhone, including a physical screenshot and share-image attachment, before this feedback item is closed.
