@@ -1,4 +1,4 @@
-import { Children, cloneElement, isValidElement, useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { Children, cloneElement, isValidElement, useEffect, useId, useRef, useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
 import { poundsToPence, penceToPounds } from "./calculator/money";
 import { reconcileAssignment } from "./calculator/assignment/reconcile";
 import type { AssignmentCostInput } from "./calculator/assignment/types";
@@ -101,40 +101,56 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   );
 }
 
+function useSessionState<T>(key: string, initialValue: T): [T, Dispatch<SetStateAction<T>>] {
+  const [value, setValue] = useState<T>(() => {
+    try {
+      const saved = window.sessionStorage.getItem(`ukcpc:${key}`);
+      return saved === null ? initialValue : JSON.parse(saved) as T;
+    } catch {
+      return initialValue;
+    }
+  });
+  useEffect(() => {
+    try { window.sessionStorage.setItem(`ukcpc:${key}`, JSON.stringify(value)); }
+    catch { /* Storage restrictions must not stop the calculator. */ }
+  }, [key, value]);
+  return [value, setValue];
+}
+
 function App() {
-  const [dayRate, setDayRate] = useState("");
-  const [daysPerWeek, setDaysPerWeek] = useState("5");
-  const [umbrellaMarginPerWeek, setUmbrellaMarginPerWeek] = useState("");
-  const [umbrellaProvider, setUmbrellaProvider] = useState("");
-  const [frequency, setFrequency] = useState<PayFrequency>("monthly");
-  const [jurisdiction, setJurisdiction] = useState<TaxJurisdiction>("england");
-  const [taxCode, setTaxCode] = useState("1257L");
-  const [payeBasis, setPayeBasis] = useState<PayeBasis>("non-cumulative");
-  const [periodNumber, setPeriodNumber] = useState("1");
-  const [grossPayToDate, setGrossPayToDate] = useState("");
-  const [taxPaidToDate, setTaxPaidToDate] = useState("");
-  const [pensionGrossToDate, setPensionGrossToDate] = useState("");
-  const [studentLoanPlan, setStudentLoanPlan] = useState<StudentLoanPlan | "none">("none");
-  const [postgraduateLoan, setPostgraduateLoan] = useState(false);
-  const [pensionEnabled, setPensionEnabled] = useState(false);
-  const [employeePensionRate, setEmployeePensionRate] = useState("5");
-  const [pensionMethod, setPensionMethod] = useState<PensionTaxReliefMethod>("relief-at-source");
-  const [employerPensionRate, setEmployerPensionRate] = useState("0");
-  const [levyRate, setLevyRate] = useState("0");
-  const [holidayEnabled, setHolidayEnabled] = useState(false);
-  const [holidayWorker, setHolidayWorker] = useState<"irregular-hours" | "part-year">("irregular-hours");
-  const [holidayTreatment, setHolidayTreatment] = useState<"accrue-and-pay-when-taken" | "rolled-up">("accrue-and-pay-when-taken");
-  const [leaveYearStart, setLeaveYearStart] = useState("2026-04-06");
-  const [hoursWorked, setHoursWorked] = useState("40");
-  const [currentHourlyRate, setCurrentHourlyRate] = useState("");
-  const [holidayStartDate, setHolidayStartDate] = useState("");
-  const [holidayWeekEndingDay, setHolidayWeekEndingDay] = useState("6");
-  const [holidayHoursTaken, setHolidayHoursTaken] = useState("0");
-  const [openingHolidayBalance, setOpeningHolidayBalance] = useState("0");
-  const [openingTotalHolidayAccrued, setOpeningTotalHolidayAccrued] = useState("0");
-  const [statutoryHolidayCapHours, setStatutoryHolidayCapHours] = useState("");
-  const [holidayReferenceCsv, setHolidayReferenceCsv] = useState("");
-  const [result, setResult] = useState<UmbrellaTakeHomeResult | null>(null);
+  const [dayRate, setDayRate] = useSessionState("dayRate", (""));
+  const [daysPerWeek, setDaysPerWeek] = useSessionState("daysPerWeek", ("5"));
+  const [umbrellaMarginPerWeek, setUmbrellaMarginPerWeek] = useSessionState("umbrellaMarginPerWeek", (""));
+  const [umbrellaProvider, setUmbrellaProvider] = useSessionState("umbrellaProvider", (""));
+  const [frequency, setFrequency] = useSessionState("frequency", <PayFrequency>("monthly"));
+  const [jurisdiction, setJurisdiction] = useSessionState("jurisdiction", <TaxJurisdiction>("england"));
+  const [taxCode, setTaxCode] = useSessionState("taxCode", ("1257L"));
+  const [payeBasis, setPayeBasis] = useSessionState("payeBasis", <PayeBasis>("non-cumulative"));
+  const [periodNumber, setPeriodNumber] = useSessionState("periodNumber", ("1"));
+  const [grossPayToDate, setGrossPayToDate] = useSessionState("grossPayToDate", (""));
+  const [taxPaidToDate, setTaxPaidToDate] = useSessionState("taxPaidToDate", (""));
+  const [pensionGrossToDate, setPensionGrossToDate] = useSessionState("pensionGrossToDate", (""));
+  const [studentLoanPlan, setStudentLoanPlan] = useSessionState("studentLoanPlan", <StudentLoanPlan | "none">("none"));
+  const [postgraduateLoan, setPostgraduateLoan] = useSessionState("postgraduateLoan", (false));
+  const [pensionEnabled, setPensionEnabled] = useSessionState("pensionEnabled", (false));
+  const [employeePensionRate, setEmployeePensionRate] = useSessionState("employeePensionRate", ("5"));
+  const [pensionMethod, setPensionMethod] = useSessionState("pensionMethod", <PensionTaxReliefMethod>("relief-at-source"));
+  const [employerPensionRate, setEmployerPensionRate] = useSessionState("employerPensionRate", ("0"));
+  const [levyRate, setLevyRate] = useSessionState("levyRate", ("0"));
+  const [holidayEnabled, setHolidayEnabled] = useSessionState("holidayEnabled", (false));
+  const [holidayWorker, setHolidayWorker] = useSessionState("holidayWorker", <"irregular-hours" | "part-year">("irregular-hours"));
+  const [holidayTreatment, setHolidayTreatment] = useSessionState("holidayTreatment", <"accrue-and-pay-when-taken" | "rolled-up">("accrue-and-pay-when-taken"));
+  const [leaveYearStart, setLeaveYearStart] = useSessionState("leaveYearStart", ("2026-04-06"));
+  const [hoursWorked, setHoursWorked] = useSessionState("hoursWorked", ("40"));
+  const [currentHourlyRate, setCurrentHourlyRate] = useSessionState("currentHourlyRate", (""));
+  const [holidayStartDate, setHolidayStartDate] = useSessionState("holidayStartDate", (""));
+  const [holidayWeekEndingDay, setHolidayWeekEndingDay] = useSessionState("holidayWeekEndingDay", ("6"));
+  const [holidayHoursTaken, setHolidayHoursTaken] = useSessionState("holidayHoursTaken", ("0"));
+  const [openingHolidayBalance, setOpeningHolidayBalance] = useSessionState("openingHolidayBalance", ("0"));
+  const [openingTotalHolidayAccrued, setOpeningTotalHolidayAccrued] = useSessionState("openingTotalHolidayAccrued", ("0"));
+  const [statutoryHolidayCapHours, setStatutoryHolidayCapHours] = useSessionState("statutoryHolidayCapHours", (""));
+  const [holidayReferenceCsv, setHolidayReferenceCsv] = useSessionState("holidayReferenceCsv", (""));
+  const [result, setResult] = useSessionState("result", <UmbrellaTakeHomeResult | null>(null));
   const [error, setError] = useState<string | null>(null);
   const resultPanelRef = useRef<HTMLElement>(null);
   const errorRef = useRef<HTMLDivElement>(null);
@@ -279,36 +295,91 @@ function App() {
     }
   }
 
+  function drawShareReport(): Promise<File> {
+    return new Promise((resolve, reject) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 1200; canvas.height = 1640;
+      const context = canvas.getContext("2d");
+      if (!context) { reject(new Error("Your browser could not prepare the share report.")); return; }
+      const navy = "#10213f", muted = "#59677c", green = "#087665", pale = "#f2f6f8";
+      context.fillStyle = "#fff"; context.fillRect(0, 0, canvas.width, canvas.height);
+      context.fillStyle = navy; context.fillRect(0, 0, canvas.width, 250);
+      context.fillStyle = "#fff"; context.font = "700 34px Arial";
+      context.fillText("UK CONTRACTOR PAY CHECKER", 76, 82);
+      context.font = "400 25px Arial"; context.fillStyle = "#d8e5ee";
+      context.fillText("2026/27 UMBRELLA PAYE ESTIMATE", 76, 130);
+      context.fillStyle = "#e9f5f1"; context.fillRect(54, 190, 1092, 300);
+      context.fillStyle = green; context.font = "700 25px Arial";
+      context.fillText(`ESTIMATED TAKE-HOME PER ${periodLabel.toUpperCase()}`, 88, 255);
+      context.fillStyle = navy; context.font = "700 88px Arial";
+      context.fillText(money(result!.netTakeHomePay), 88, 370);
+      context.fillStyle = muted; context.font = "400 25px Arial";
+      context.fillText("After estimated employee deductions", 88, 430);
+      const line = (label: string, value: string, y: number, strong = false) => {
+        context.fillStyle = strong ? navy : muted; context.font = `${strong ? "700" : "400"} 27px Arial`;
+        context.fillText(label, 78, y); context.textAlign = "right"; context.fillStyle = navy;
+        context.font = "700 27px Arial"; context.fillText(value, 1120, y); context.textAlign = "left";
+      };
+      const section = (label: string, y: number) => { context.fillStyle = navy; context.font = "700 31px Arial"; context.fillText(label, 78, y); };
+      section("YOUR CONTRACT", 565);
+      line("Day rate", money(poundsToPence(Number(dayRate))), 625);
+      line("Days per week", daysPerWeek, 675);
+      line("Pay frequency", frequency === "four-weekly" ? "Every four weeks" : frequency, 725);
+      const provider = UMBRELLA_PROVIDERS.find(item => item.id === umbrellaProvider);
+      line("Umbrella provider", provider?.name || "Not specified", 775);
+      line("Umbrella margin (this pay period)", money(result!.employerCosts.umbrellaMargin), 825);
+      section("PAY BREAKDOWN", 905);
+      line("Gross employment pay", money(result!.grossEmploymentPay), 965);
+      line("Income Tax", `−${money(result!.paye.estimatedTaxThisPeriod)}`, 1015);
+      line("Employee National Insurance", `−${money(result!.employeeNi.employeeNi)}`, 1065);
+      line("Total employee deductions", `−${money(result!.totalEmployeeDeductions)}`, 1115, true);
+      context.fillStyle = pale; context.fillRect(54, 1160, 1092, 115);
+      context.fillStyle = green; context.font = "700 28px Arial"; context.fillText("ESTIMATED TAKE-HOME", 82, 1205);
+      context.textAlign = "right"; context.font = "700 38px Arial"; context.fillText(money(result!.netTakeHomePay), 1115, 1220); context.textAlign = "left";
+      context.fillStyle = muted; context.font = "400 21px Arial";
+      context.fillText(`Tax code: ${taxCode}   |   Jurisdiction: ${jurisdiction.replace("-", " ")}   |   PAYE: ${payeBasis === "cumulative" ? "Cumulative" : "Week 1 / Month 1"}`, 78, 1320);
+      context.fillStyle = navy; context.font = "700 22px Arial"; context.fillText("IMPORTANT", 78, 1380);
+      context.fillStyle = muted; context.font = "400 20px Arial";
+      context.fillText("Illustrative estimate only — not a payslip, payroll guarantee or tax advice.", 78, 1420);
+      context.fillText("Actual pay depends on payroll, tax code, NI category, pension scheme", 78, 1460);
+      context.fillText("and umbrella-specific deductions. Check your own arrangements.", 78, 1490);
+      context.font = "400 18px Arial"; context.fillText(window.location.host, 78, 1560);
+      canvas.toBlob(blob => blob
+        ? resolve(new File([blob], "uk-contractor-pay-estimate.png", { type: "image/png" }))
+        : reject(new Error("Your browser could not create the share image.")), "image/png");
+    });
+  }
+
   async function shareResult() {
     if (!result) return;
-    const provider = UMBRELLA_PROVIDERS.find(item => item.id === umbrellaProvider);
     const summary = [
       "UK Contractor Pay Checker — illustrative estimate",
       `Estimated take-home per ${periodLabel}: ${money(result.netTakeHomePay)}`,
-      `Contract day rate: ${money(poundsToPence(Number(dayRate)))}`,
-      `Days per week: ${daysPerWeek}`,
-      `Umbrella company: ${provider?.name || "Not specified"}`,
+      `Contract day rate: ${money(poundsToPence(Number(dayRate)))}, ${daysPerWeek} days per week`,
       `Umbrella margin: ${money(result.employerCosts.umbrellaMargin)} per ${periodLabel}`,
-      `Pay frequency: ${frequency}`,
-      `Tax jurisdiction: ${jurisdiction.replace("-", " ")}`,
-      `Tax code: ${taxCode}`,
-      `PAYE basis: ${payeBasis === "cumulative" ? "Cumulative" : "Non-cumulative (Week 1 / Month 1)"}`,
+      `Gross employment pay: ${money(result.grossEmploymentPay)}`,
       `Income Tax: ${money(result.paye.estimatedTaxThisPeriod)}`,
       `Employee National Insurance: ${money(result.employeeNi.employeeNi)}`,
+      `Tax code: ${taxCode}; jurisdiction: ${jurisdiction.replace("-", " ")}`,
       "Illustrative estimate only — not a payslip, payroll guarantee or tax advice.",
       window.location.origin
-    ].join("\\n");
-    if (typeof navigator.share === "function") {
-      try {
-        await navigator.share({ title: "My contractor take-home estimate", text: summary });
-      } catch (cause) {
-        if (cause instanceof Error && cause.name !== "AbortError") {
-          window.location.href = `https://wa.me/?text=${encodeURIComponent(summary)}`;
-        }
+    ].join("\n");
+    try {
+      const report = await drawShareReport();
+      if (typeof navigator.share === "function" && typeof navigator.canShare === "function" && navigator.canShare({ files: [report] })) {
+        await navigator.share({ title: "My contractor take-home estimate", text: "My illustrative UK contractor pay estimate.", files: [report] });
+        return;
       }
-    } else {
-      window.location.href = `https://wa.me/?text=${encodeURIComponent(summary)}`;
+    } catch (cause) {
+      if (cause instanceof Error && cause.name === "AbortError") return;
     }
+    if (typeof navigator.share === "function") {
+      try { await navigator.share({ title: "My contractor take-home estimate", text: summary }); }
+      catch (cause) {
+        if (cause instanceof Error && cause.name === "AbortError") return;
+        window.location.href = `https://wa.me/?text=${encodeURIComponent(summary)}`;
+      }
+    } else window.location.href = `https://wa.me/?text=${encodeURIComponent(summary)}`;
   }
 
   const periodLabel = frequency === "monthly" ? "month" : frequency === "weekly" ? "week" : frequency === "fortnightly" ? "fortnight" : "4-week period";
@@ -601,7 +672,7 @@ function App() {
 
               {error ? <div id="calculation-error" className="error-message" role="alert" tabIndex={-1} ref={errorRef}><strong>We couldn’t calculate your estimate.</strong><span>{error} Your entries have been kept. Correct the issue and calculate again.</span></div> : null}
               <button className="calculate-button" type="submit">Calculate my take-home <span aria-hidden="true">→</span></button>
-              <p className="privacy-note">Your inputs are processed locally in this browser. This page does not send or store your financial inputs.</p>
+              <p className="privacy-note">Your inputs are processed in this browser and saved temporarily in this tab so they can be restored if the page reloads. They are not sent to our servers and are cleared when this tab session ends.</p>
             </form>
           </section>
 
