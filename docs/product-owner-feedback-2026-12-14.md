@@ -1,0 +1,37 @@
+# Product-owner feedback and implementation record
+
+Date: 14 December 2026
+Branch: `holiday-pay-review`
+Pull request: #1
+
+## Product-owner feedback
+
+- First iPhone acceptance scenario completed successfully.
+- Preview loaded on iPhone.
+- The calculator returned the expected regression value of £6,320.91 monthly for the supplied £500/day, five-day week, £25/week umbrella-margin scenario. This is a regression comparison, not independent payroll-accuracy evidence.
+- Product owner reported that after taking an iPhone screenshot using the physical side and volume buttons, the page returned to the input screen and the day rate and umbrella margin were blank.
+
+## Implemented in this change set
+
+- Updated the homepage hero heading to: “What’s your real take-home pay?”
+- Updated supporting copy to explain the contract decision and deductions.
+- Added a result-sharing action using the native Web Share API. On iPhone this presents the system share sheet, allowing the user to choose WhatsApp (including a self-chat), Mail, Messages or another installed share target.
+- Added a WhatsApp URL fallback for browsers without native sharing.
+- The share summary includes the estimate, day rate, days per week, umbrella provider where selected, umbrella margin, pay frequency, tax jurisdiction, tax code, PAYE basis, Income Tax, employee National Insurance and an estimate disclaimer.
+- Sharing is user-initiated; no recipient is selected and no message is sent automatically.
+- Added automated browser coverage for screenshot/visibility state retention and share-summary content.
+
+## Screenshot/reset investigation status
+
+- Taking a physical iPhone screenshot should not itself reload a webpage or clear React state.
+- The current app keeps form values and the calculated result in in-memory React state. A full document reload or WebView process eviction would therefore reset the form.
+- Automated browser coverage now checks that taking a browser screenshot and dispatching a visibility-change event do not clear the result or inputs.
+- This automated check does not reproduce the physical iPhone screenshot sequence. Root cause remains unconfirmed pending a retest on the updated iPhone preview.
+- No browser storage or server persistence has been introduced. This preserves the current privacy behaviour; adding session recovery storage would require an explicit privacy-copy and retention decision.
+
+## Release governance
+
+- All changes remain on `holiday-pay-review`.
+- PR #1 remains draft and unmerged.
+- Production branch and production deployment remain untouched.
+- CI must pass and the updated preview must be tested on iPhone before this feedback item is closed.
