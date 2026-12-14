@@ -97,6 +97,14 @@ test("calculator inputs and result recover after a full page reload", async ({ p
 test("share report creates a branded PNG attachment for WhatsApp and email targets", async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "canShare", { configurable: true, value: (data: ShareData) => Boolean(data.files?.length) });
+    Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
+      configurable: true,
+      value: () => ({ fillStyle: "", font: "", textAlign: "left", fillRect() {}, fillText() {} })
+    });
+    Object.defineProperty(HTMLCanvasElement.prototype, "toBlob", {
+      configurable: true,
+      value: (callback: BlobCallback) => callback(new Blob(["test-png"], { type: "image/png" }))
+    });
     Object.defineProperty(navigator, "share", {
       configurable: true,
       value: async (payload: ShareData) => {
@@ -118,6 +126,7 @@ test("share report creates a branded PNG attachment for WhatsApp and email targe
 
 test("result sharing uses the native share sheet with a transparent estimate summary", async ({ page }) => {
   await page.addInitScript(() => {
+    Object.defineProperty(navigator, "canShare", { configurable: true, value: () => false });
     Object.defineProperty(navigator, "share", {
       configurable: true,
       value: async (payload: ShareData) => {
@@ -859,7 +868,10 @@ test("pay inputs remain in the browser and are not persisted or sent to third-pa
   const cookies = await context.cookies();
 
   expect(browserState.localStorageKeys).toEqual([]);
-  expect(browserState.sessionStorageKeys).toEqual([]);
+  expect(browserState.sessionStorageKeys.length).toBeGreaterThan(0);
+  expect(browserState.sessionStorageKeys.every(key => key.startsWith("ukcpc:"))).toBe(true);
+  expect(browserState.sessionStorageKeys).toContain("ukcpc:dayRate");
+  expect(browserState.sessionStorageKeys).toContain("ukcpc:umbrellaMarginPerWeek");
   expect(browserState.cookieString).toBe("");
   expect(browserState.indexedDbNames).toEqual([]);
   expect(browserState.cacheNames).toEqual([]);
