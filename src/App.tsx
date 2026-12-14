@@ -364,16 +364,19 @@ function App() {
       "Illustrative estimate only — not a payslip, payroll guarantee or tax advice.",
       window.location.origin
     ].join("\n");
-    try {
-      const report = await drawShareReport();
-      if (typeof navigator.share === "function" && typeof navigator.canShare === "function" && navigator.canShare({ files: [report] })) {
-        await navigator.share({ title: "My contractor take-home estimate", text: "My illustrative UK contractor pay estimate.", files: [report] });
-        return;
-      }
-    } catch (cause) {
-      if (cause instanceof Error && cause.name === "AbortError") return;
-    }
     if (typeof navigator.share === "function") {
+      if (typeof navigator.canShare === "function") {
+        try {
+          const report = await drawShareReport();
+          if (navigator.canShare({ files: [report] })) {
+            await navigator.share({ title: "My contractor take-home estimate", text: summary, files: [report] });
+            return;
+          }
+        } catch (cause) {
+          if (cause instanceof Error && cause.name === "AbortError") return;
+          // Fall back to the accessible text summary if image generation or file sharing is unavailable.
+        }
+      }
       try { await navigator.share({ title: "My contractor take-home estimate", text: summary }); }
       catch (cause) {
         if (cause instanceof Error && cause.name === "AbortError") return;
