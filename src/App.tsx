@@ -279,6 +279,38 @@ function App() {
     }
   }
 
+  async function shareResult() {
+    if (!result) return;
+    const provider = UMBRELLA_PROVIDERS.find(item => item.id === umbrellaProvider);
+    const summary = [
+      "UK Contractor Pay Checker — illustrative estimate",
+      `Estimated take-home per ${periodLabel}: ${money(result.netTakeHomePay)}`,
+      `Contract day rate: ${money(poundsToPence(Number(dayRate)))}`,
+      `Days per week: ${daysPerWeek}`,
+      `Umbrella company: ${provider?.name || "Not specified"}`,
+      `Umbrella margin: ${money(result.employerCosts.umbrellaMargin)} per ${periodLabel}`,
+      `Pay frequency: ${frequency}`,
+      `Tax jurisdiction: ${jurisdiction.replace("-", " ")}`,
+      `Tax code: ${taxCode}`,
+      `PAYE basis: ${payeBasis === "cumulative" ? "Cumulative" : "Non-cumulative (Week 1 / Month 1)"}`,
+      `Income Tax: ${money(result.paye.estimatedTaxThisPeriod)}`,
+      `Employee National Insurance: ${money(result.employeeNi.employeeNi)}`,
+      "Illustrative estimate only — not a payslip, payroll guarantee or tax advice.",
+      window.location.origin
+    ].join("\\n");
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title: "My contractor take-home estimate", text: summary });
+      } catch (cause) {
+        if (cause instanceof Error && cause.name !== "AbortError") {
+          window.location.href = `https://wa.me/?text=${encodeURIComponent(summary)}`;
+        }
+      }
+    } else {
+      window.location.href = `https://wa.me/?text=${encodeURIComponent(summary)}`;
+    }
+  }
+
   const periodLabel = frequency === "monthly" ? "month" : frequency === "weekly" ? "week" : frequency === "fortnightly" ? "fortnight" : "4-week period";
   const pensionGross = result?.pension?.grossEmployeeContribution ?? 0;
   const pensionRelief = result?.pension?.basicRateTaxRelief ?? 0;
@@ -300,8 +332,8 @@ function App() {
         <section className="hero">
           <div className="hero-copy">
             <span className="eyebrow"><span className="eyebrow-dot" /> UK UMBRELLA PAYE ESTIMATOR</span>
-            <h1>Know your take-home before you accept the contract.</h1>
-            <p>See how your day rate translates into estimated take-home pay after umbrella costs, Income Tax, National Insurance and common deductions.</p>
+            <h1>What’s your real take-home pay?</h1>
+            <p>Before you accept a contract, find out what your day rate could actually mean in your pocket. Calculate your estimated pay after umbrella costs, Income Tax, National Insurance and other deductions.</p>
             <div className="trust-points">
               <span><i aria-hidden="true">✓</i> No sign-up</span>
               <span><i aria-hidden="true">✓</i> Calculated in your browser</span>
@@ -639,6 +671,8 @@ function App() {
                     </div>
                   ) : null}
                   <div className="result-total"><span>Estimated take-home</span><strong>{money(result.netTakeHomePay)}</strong></div>
+                  <button className="share-result-button" type="button" onClick={shareResult}>Share my result <span aria-hidden="true">↗</span></button>
+                  <p className="share-result-note">Choose WhatsApp, Mail or another available app. Nothing is shared until you choose a recipient and send it.</p>
                 </>
               ) : (
                 <div className="empty-result">
