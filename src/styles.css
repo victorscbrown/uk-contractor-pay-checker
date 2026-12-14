@@ -402,3 +402,33 @@ main { max-width: 1180px; margin: 0 auto; padding: 48px 28px 64px; }
     font-size: 16px;
   }
 }
+
+
+/* Clear, thumb-friendly result sharing on mobile and desktop. */
+.share-result-button {
+  width: 100%;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 14px;
+  padding: 11px 16px;
+  border: 1px solid #087665;
+  border-radius: 9px;
+  background: #fff;
+  color: #075f53;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.share-result-button:hover { background: #f0f8f5; }
+.share-result-button:focus-visible { outline: 3px solid #075f53; outline-offset: 3px; }
+.share-result-button span { font-size: 17px; }
+.share-result-note {
+  margin: 7px 0 0;
+  color: #53627a;
+  font-size: 11px;
+  line-height: 1.45;
+  text-align: center;
+}
