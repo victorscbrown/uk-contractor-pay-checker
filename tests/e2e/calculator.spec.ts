@@ -78,7 +78,7 @@ test("every visible form control has an accessible name across optional and adva
   expect(visibleControls).toBeGreaterThan(15);
 });
 
-test("result remains visible after a screenshot and page visibility change", async ({ page }) => {
+test("calculator inputs and result recover after a full page reload", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel(/Contract day rate/).fill("500");
   await page.getByLabel(/Umbrella margin per week/).fill("25");
@@ -87,10 +87,33 @@ test("result remains visible after a screenshot and page visibility change", asy
 
   await page.screenshot({ animations: "disabled" });
   await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await page.reload();
 
   await expect(page.locator(".net-figure")).toContainText("£6,320.91");
   await expect(page.getByLabel(/Contract day rate/)).toHaveValue("500");
   await expect(page.getByLabel(/Umbrella margin per week/)).toHaveValue("25");
+});
+
+test("share report creates a branded PNG attachment for WhatsApp and email targets", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "canShare", { configurable: true, value: (data: ShareData) => Boolean(data.files?.length) });
+    Object.defineProperty(navigator, "share", {
+      configurable: true,
+      value: async (payload: ShareData) => {
+        (window as typeof window & { __sharePayload?: ShareData }).__sharePayload = payload;
+      }
+    });
+  });
+  await page.goto("/");
+  await page.getByLabel(/Contract day rate/).fill("500");
+  await page.getByLabel(/Umbrella margin per week/).fill("25");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  await page.getByRole("button", { name: /Share my result/ }).click();
+  const payload = await page.evaluate(() => (window as typeof window & { __sharePayload?: ShareData }).__sharePayload);
+  expect(payload?.files).toHaveLength(1);
+  expect(payload?.files?.[0].type).toBe("image/png");
+  expect(payload?.files?.[0].name).toBe("uk-contractor-pay-estimate.png");
+  expect(payload?.text).toContain("illustrative UK contractor pay estimate");
 });
 
 test("result sharing uses the native share sheet with a transparent estimate summary", async ({ page }) => {
