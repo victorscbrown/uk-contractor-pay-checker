@@ -78,10 +78,49 @@ test("every visible form control has an accessible name across optional and adva
   expect(visibleControls).toBeGreaterThan(15);
 });
 
+test("result remains visible after a screenshot and page visibility change", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel(/Contract day rate/).fill("500");
+  await page.getByLabel(/Umbrella margin per week/).fill("25");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  await expect(page.locator(".net-figure")).toContainText("£6,320.91");
+
+  await page.screenshot({ animations: "disabled" });
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+
+  await expect(page.locator(".net-figure")).toContainText("£6,320.91");
+  await expect(page.getByLabel(/Contract day rate/)).toHaveValue("500");
+  await expect(page.getByLabel(/Umbrella margin per week/)).toHaveValue("25");
+});
+
+test("result sharing uses the native share sheet with a transparent estimate summary", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "share", {
+      configurable: true,
+      value: async (payload: ShareData) => {
+        (window as typeof window & { __sharePayload?: ShareData }).__sharePayload = payload;
+      }
+    });
+  });
+  await page.goto("/");
+  await page.getByLabel(/Contract day rate/).fill("500");
+  await page.getByLabel(/Umbrella margin per week/).fill("25");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  await page.getByRole("button", { name: /Share my result/ }).click();
+
+  const payload = await page.evaluate(() =>
+    (window as typeof window & { __sharePayload?: ShareData }).__sharePayload
+  );
+  expect(payload?.title).toBe("My contractor take-home estimate");
+  expect(payload?.text).toContain("£6,320.91");
+  expect(payload?.text).toContain("Contract day rate: £500.00");
+  expect(payload?.text).toContain("Illustrative estimate only");
+});
+
 test("calculator renders and produces an umbrella PAYE estimate", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle(/UK Contractor Pay Checker/);
-  await expect(page.getByRole("heading", { name: "Build your estimate" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What’s your real take-home pay?" })).toBeVisible();
   await expect(page.getByText(/This estimates your pay only\. It does not check umbrella-company or agency compliance/i)).toBeVisible();
 
   await page.getByLabel(/Contract day rate/).fill("500");
