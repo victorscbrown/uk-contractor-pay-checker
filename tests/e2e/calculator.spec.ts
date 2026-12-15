@@ -78,6 +78,21 @@ test("every visible form control has an accessible name across optional and adva
   expect(visibleControls).toBeGreaterThan(15);
 });
 
+test("expired local recovery data is discarded after 24 hours", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("ukcpc:v2:dayRate", JSON.stringify({ value: "999", expiresAt: Date.now() - 1 }));
+    localStorage.setItem("ukcpc:v2:umbrellaMarginPerWeek", JSON.stringify({ value: "99", expiresAt: Date.now() - 1 }));
+  });
+  await page.goto("/");
+  await expect(page.getByLabel(/Contract day rate/)).toHaveValue("");
+  await expect(page.getByLabel(/Umbrella margin per week/)).toHaveValue("");
+  const expiredKeys = await page.evaluate(() => [
+    localStorage.getItem("ukcpc:v2:dayRate"),
+    localStorage.getItem("ukcpc:v2:umbrellaMarginPerWeek")
+  ]);
+  expect(expiredKeys).toEqual([null, null]);
+});
+
 test("calculator inputs and result recover after a full page reload", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel(/Contract day rate/).fill("500");
@@ -862,6 +877,7 @@ test("pay inputs remain in the browser and are not persisted or sent to third-pa
 
   const browserState = await page.evaluate(async () => ({
     localStorageKeys: Object.keys(localStorage),
+    localStorageRecords: Object.entries(localStorage).map(([key, value]) => ({ key, record: JSON.parse(value) as { expiresAt: number; value: unknown } })),
     sessionStorageKeys: Object.keys(sessionStorage),
     cookieString: document.cookie,
     indexedDbNames: typeof indexedDB.databases === "function"
@@ -875,11 +891,12 @@ test("pay inputs remain in the browser and are not persisted or sent to third-pa
   }));
   const cookies = await context.cookies();
 
-  expect(browserState.localStorageKeys).toEqual([]);
-  expect(browserState.sessionStorageKeys.length).toBeGreaterThan(0);
-  expect(browserState.sessionStorageKeys.every(key => key.startsWith("ukcpc:"))).toBe(true);
-  expect(browserState.sessionStorageKeys).toContain("ukcpc:dayRate");
-  expect(browserState.sessionStorageKeys).toContain("ukcpc:umbrellaMarginPerWeek");
+  expect(browserState.localStorageKeys).toContain("ukcpc:v2:dayRate");
+  expect(browserState.localStorageKeys).toContain("ukcpc:v2:umbrellaMarginPerWeek");
+  expect(browserState.localStorageRecords.every(item => item.key.startsWith("ukcpc:v2:") && item.record.expiresAt > Date.now())).toBe(true);
+  expect(browserState.localStorageRecords.find(item => item.key === "ukcpc:v2:dayRate")?.record.value).toBe("517.25");
+  expect(browserState.localStorageRecords.find(item => item.key === "ukcpc:v2:umbrellaMarginPerWeek")?.record.value).toBe("23.50");
+  expect(browserState.sessionStorageKeys).toEqual([]);
   expect(browserState.cookieString).toBe("");
   expect(browserState.indexedDbNames).toEqual([]);
   expect(browserState.cacheNames).toEqual([]);
