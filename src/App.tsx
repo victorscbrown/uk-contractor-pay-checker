@@ -101,19 +101,42 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   );
 }
 
+const RECOVERY_TTL_MS = 24 * 60 * 60 * 1000;
+
 function useSessionState<T>(key: string, initialValue: T): [T, Dispatch<SetStateAction<T>>] {
+  const storageKey = `ukcpc:v2:${key}`;
   const [value, setValue] = useState<T>(() => {
     try {
-      const saved = window.sessionStorage.getItem(`ukcpc:${key}`);
-      return saved === null ? initialValue : JSON.parse(saved) as T;
+      const saved = window.localStorage.getItem(storageKey);
+      if (saved !== null) {
+        const record = JSON.parse(saved) as { value?: T; expiresAt?: number };
+        if (typeof record.expiresAt === "number" && record.expiresAt > Date.now() && "value" in record) {
+          return record.value as T;
+        }
+        window.localStorage.removeItem(storageKey);
+      }
+
+      // Migrate values saved by the previous tab-scoped recovery implementation.
+      const legacy = window.sessionStorage.getItem(`ukcpc:${key}`);
+      if (legacy !== null) {
+        const migrated = JSON.parse(legacy) as T;
+        window.localStorage.setItem(storageKey, JSON.stringify({ value: migrated, expiresAt: Date.now() + RECOVERY_TTL_MS }));
+        window.sessionStorage.removeItem(`ukcpc:${key}`);
+        return migrated;
+      }
     } catch {
-      return initialValue;
+      // Storage restrictions or malformed data must not stop the calculator.
     }
+    return initialValue;
   });
   useEffect(() => {
-    try { window.sessionStorage.setItem(`ukcpc:${key}`, JSON.stringify(value)); }
-    catch { /* Storage restrictions must not stop the calculator. */ }
-  }, [key, value]);
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify({ value, expiresAt: Date.now() + RECOVERY_TTL_MS }));
+      window.sessionStorage.removeItem(`ukcpc:${key}`);
+    } catch {
+      // Storage restrictions must not stop the calculator.
+    }
+  }, [key, storageKey, value]);
   return [value, setValue];
 }
 
@@ -675,7 +698,7 @@ function App() {
 
               {error ? <div id="calculation-error" className="error-message" role="alert" tabIndex={-1} ref={errorRef}><strong>We couldn’t calculate your estimate.</strong><span>{error} Your entries have been kept. Correct the issue and calculate again.</span></div> : null}
               <button className="calculate-button" type="submit">Calculate my take-home <span aria-hidden="true">→</span></button>
-              <p className="privacy-note">Your inputs are processed in this browser and saved temporarily in this tab so they can be restored if the page reloads. They are not sent to our servers and are cleared when this tab session ends.</p>
+              <p className="privacy-note">Your inputs and estimate are saved locally in this browser for up to 24 hours so they can be restored after a reload or interruption. They are not sent to our servers. Saved data expires 24 hours after your latest change.</p>
             </form>
           </section>
 
