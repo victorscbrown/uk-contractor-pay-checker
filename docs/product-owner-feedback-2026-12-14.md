@@ -19,15 +19,17 @@ Pull request: #1
 - Added a WhatsApp URL fallback for browsers without native sharing.
 - The share summary includes the estimate, day rate, days per week, umbrella provider where selected, umbrella margin, pay frequency, tax jurisdiction, tax code, PAYE basis, Income Tax, employee National Insurance and an estimate disclaimer.
 - Sharing is user-initiated; no recipient is selected and no message is sent automatically.
-- Added session-scoped browser recovery for calculator inputs and calculated result. Values remain in sessionStorage for the lifetime of the browser tab session, are not sent to the server, and are not retained after the tab session ends. The privacy note now discloses this temporary local storage.\n- Added automated browser coverage for full-page reload recovery, PNG report generation and text-share fallback.
+- - Added local browser recovery for calculator inputs and calculated result. Values are stored in localStorage with a 24-hour expiry refreshed after each change, are not sent to the server, and are removed when expired. Existing session-scoped values are migrated on first load.
 
 ## Screenshot/reset investigation status
 
-- Taking a physical iPhone screenshot should not itself reload a webpage or clear React state.
-- The app now mirrors form values and the calculated result into tab-scoped sessionStorage so a full document reload can restore the state. This is a mitigation; the exact iPhone screenshot/WebView reset trigger remains unconfirmed.
-- Automated browser coverage now checks that taking a browser screenshot and dispatching a visibility-change event do not clear the result or inputs.
-- This automated check does not reproduce the physical iPhone screenshot sequence. Root cause remains unconfirmed pending a retest on the updated iPhone preview.
-- Temporary sessionStorage is used only for same-tab recovery after a reload. Keys are namespaced with `ukcpc:`; values are not sent to the server and are cleared when the tab session ends. The privacy notice explicitly discloses this behaviour. No localStorage, cookies, IndexedDB, Cache Storage, service worker, account or server-side persistence is used.
+- Product owner confirmed the branded PNG share report was successfully delivered through the iPhone share sheet.
+- The first sessionStorage mitigation did not resolve the issue: the page still returned to the input screen after a physical screenshot, and the day rate and umbrella margin were cleared after the iPhone locked and was unlocked.
+- Replaced tab-scoped sessionStorage recovery with localStorage records that expire 24 hours after the latest change. This is intended to survive same-origin page reloads and browser/WebView recreation while keeping all values on the device.
+- Existing `ukcpc:` sessionStorage values are migrated to the new `ukcpc:v2:` localStorage keys on first load.
+- Added automated coverage for reload recovery, storage expiry, local-only storage and migration behaviour. Automated tests cannot fully reproduce iOS app-switching, screenshot and lock/unlock lifecycle behaviour.
+- Root cause remains unconfirmed. This is a targeted mitigation to test on a physical iPhone, not a claim that the underlying iOS lifecycle issue has been diagnosed.
+- The privacy notice now states that inputs and estimates are stored locally for up to 24 hours and are not sent to the server.
 
 ## Release governance
 
