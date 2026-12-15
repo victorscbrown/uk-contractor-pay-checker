@@ -108,7 +108,9 @@ test("share report creates a branded PNG attachment for WhatsApp and email targe
     Object.defineProperty(navigator, "share", {
       configurable: true,
       value: async (payload: ShareData) => {
-        (window as typeof window & { __sharePayload?: ShareData }).__sharePayload = payload;
+        const target = window as typeof window & { __sharePayload?: ShareData; __shareFileMetadata?: Array<{ type: string; name: string; size: number }> };
+        target.__sharePayload = payload;
+        target.__shareFileMetadata = (payload.files ?? []).map(file => ({ type: file.type, name: file.name, size: file.size }));
       }
     });
   });
@@ -117,12 +119,16 @@ test("share report creates a branded PNG attachment for WhatsApp and email targe
   await page.getByLabel(/Umbrella margin per week/).fill("25");
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
   await page.getByRole("button", { name: /Share my result/ }).click();
-  await expect.poll(() => page.evaluate(() => Boolean((window as typeof window & { __sharePayload?: ShareData }).__sharePayload?.files?.length))).toBe(true);
-  const payload = await page.evaluate(() => (window as typeof window & { __sharePayload?: ShareData }).__sharePayload);
-  expect(payload?.files).toHaveLength(1);
-  expect(payload?.files?.[0].type).toBe("image/png");
-  expect(payload?.files?.[0].name).toBe("uk-contractor-pay-estimate.png");
-  expect(payload?.text).toContain("illustrative estimate");
+  await expect.poll(() => page.evaluate(() => Boolean((window as typeof window & { __shareFileMetadata?: unknown[] }).__shareFileMetadata?.length))).toBe(true);
+  const shared = await page.evaluate(() => ({
+    payload: (window as typeof window & { __sharePayload?: ShareData }).__sharePayload,
+    files: (window as typeof window & { __shareFileMetadata?: Array<{ type: string; name: string; size: number }> }).__shareFileMetadata
+  }));
+  expect(shared.files).toHaveLength(1);
+  expect(shared.files?.[0].type).toBe("image/png");
+  expect(shared.files?.[0].name).toBe("uk-contractor-pay-estimate.png");
+  expect(shared.files?.[0].size).toBeGreaterThan(0);
+  expect(shared.payload?.text).toContain("illustrative estimate");
 });
 
 test("result sharing uses the native share sheet with a transparent estimate summary", async ({ page }) => {
