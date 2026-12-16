@@ -220,7 +220,12 @@ function useSessionState<T>(key: string, initialValue: T): [T, Dispatch<SetState
   });
   useEffect(() => {
     try {
-      window.localStorage.setItem(storageKey, JSON.stringify({ value, expiresAt: enforceRecoveryExpiry() + RECOVERY_TTL_MS }));
+      // Do not recreate an empty comparison record immediately after expiry has cleared it.
+      if (key === "comparisonScenarios" && Array.isArray(value) && value.length === 0) {
+        window.localStorage.removeItem(storageKey);
+      } else {
+        window.localStorage.setItem(storageKey, JSON.stringify({ value, expiresAt: enforceRecoveryExpiry() + RECOVERY_TTL_MS }));
+      }
       window.sessionStorage.removeItem(`ukcpc:${key}`);
     } catch {
       // Storage restrictions must not stop the calculator.
