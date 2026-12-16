@@ -172,6 +172,24 @@ test("result sharing uses the native share sheet with a transparent estimate sum
   expect(payload?.text).toContain("Illustrative estimate only");
 });
 
+test("dedicated WhatsApp link opens with a pre-filled estimate summary", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel(/Contract day rate/).fill("500");
+  await page.getByLabel(/Umbrella margin per week/).fill("25");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+
+  const whatsappLink = page.getByRole("link", { name: /Share via WhatsApp/ });
+  await expect(whatsappLink).toBeVisible();
+  await expect(whatsappLink).toHaveAttribute("target", "_blank");
+  const href = await whatsappLink.getAttribute("href");
+  expect(href).toContain("https://wa.me/?text=");
+  const sharedText = decodeURIComponent(new URL(href!).searchParams.get("text") ?? "");
+  expect(sharedText).toContain("£6,320.91");
+  expect(sharedText).toContain("Contract day rate: £500.00");
+  expect(sharedText).toContain("Illustrative estimate only");
+  expect(sharedText).toContain("http://127.0.0.1:4173");
+});
+
 test("calculator renders and produces an umbrella PAYE estimate", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle(/UK Contractor Pay Checker/);
