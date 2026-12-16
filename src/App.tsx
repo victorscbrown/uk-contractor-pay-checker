@@ -386,7 +386,7 @@ function App() {
       `Tax code: ${taxCode}; jurisdiction: ${jurisdiction.replace("-", " ")}`,
       "Illustrative estimate only — not a payslip, payroll guarantee or tax advice.",
       window.location.origin
-    ].join("\\n");
+    ].join("\n");
   }
 
   async function shareResult() {
