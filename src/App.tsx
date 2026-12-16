@@ -123,13 +123,62 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 
 const RECOVERY_TTL_MS = 30 * 60 * 1000;
 const RECOVERY_STORAGE_PREFIX = "ukcpc:v2:";
+const RECOVERY_ACTIVITY_KEY = `${RECOVERY_STORAGE_PREFIX}lastActivityAt`;
 
-function refreshRecoveryExpiry(): void {
-  const expiresAt = Date.now() + RECOVERY_TTL_MS;
+function clearRecoveryStorage(): void {
+  try {
+    for (let index = window.localStorage.length - 1; index >= 0; index -= 1) {
+      const key = window.localStorage.key(index);
+      if (key?.startsWith(RECOVERY_STORAGE_PREFIX)) window.localStorage.removeItem(key);
+    }
+  } catch {
+    // Storage restrictions must not interrupt calculator use.
+  }
+}
+
+function getRecoveryLastActivityAt(): number {
+  try {
+    const stored = window.localStorage.getItem(RECOVERY_ACTIVITY_KEY);
+    if (stored !== null) {
+      const timestamp = Number(stored);
+      if (Number.isFinite(timestamp) && timestamp > 0) return timestamp;
+    }
+
+    // One-time migration for values written before the persistent activity clock existed.
+    let earliestExpiry: number | null = null;
+    for (let index = 0; index < window.localStorage.length; index += 1) {
+      const key = window.localStorage.key(index);
+      if (!key?.startsWith(RECOVERY_STORAGE_PREFIX) || key === RECOVERY_ACTIVITY_KEY) continue;
+      const raw = window.localStorage.getItem(key);
+      if (!raw) continue;
+      const record = JSON.parse(raw) as { expiresAt?: number };
+      if (typeof record.expiresAt === "number") {
+        earliestExpiry = earliestExpiry === null ? record.expiresAt : Math.min(earliestExpiry, record.expiresAt);
+      }
+    }
+    const migratedTimestamp = earliestExpiry === null ? Date.now() : earliestExpiry - RECOVERY_TTL_MS;
+    window.localStorage.setItem(RECOVERY_ACTIVITY_KEY, String(migratedTimestamp));
+    return migratedTimestamp;
+  } catch {
+    return Date.now();
+  }
+}
+
+function enforceRecoveryExpiry(): number {
+  const lastActivityAt = getRecoveryLastActivityAt();
+  if (Date.now() - lastActivityAt >= RECOVERY_TTL_MS) {
+    clearRecoveryStorage();
+    return Date.now();
+  }
+  return lastActivityAt;
+}
+
+function refreshRecoveryExpiry(lastActivityAt: number): void {
+  const expiresAt = lastActivityAt + RECOVERY_TTL_MS;
   try {
     for (let index = 0; index < window.localStorage.length; index += 1) {
       const key = window.localStorage.key(index);
-      if (!key?.startsWith(RECOVERY_STORAGE_PREFIX)) continue;
+      if (!key?.startsWith(RECOVERY_STORAGE_PREFIX) || key === RECOVERY_ACTIVITY_KEY) continue;
       const raw = window.localStorage.getItem(key);
       if (!raw) continue;
       const record = JSON.parse(raw) as { value?: unknown; expiresAt?: number };
@@ -145,6 +194,7 @@ function refreshRecoveryExpiry(): void {
 function useSessionState<T>(key: string, initialValue: T): [T, Dispatch<SetStateAction<T>>] {
   const storageKey = `ukcpc:v2:${key}`;
   const [value, setValue] = useState<T>(() => {
+    enforceRecoveryExpiry();
     try {
       const saved = window.localStorage.getItem(storageKey);
       if (saved !== null) {
@@ -170,7 +220,7 @@ function useSessionState<T>(key: string, initialValue: T): [T, Dispatch<SetState
   });
   useEffect(() => {
     try {
-      window.localStorage.setItem(storageKey, JSON.stringify({ value, expiresAt: Date.now() + RECOVERY_TTL_MS }));
+      window.localStorage.setItem(storageKey, JSON.stringify({ value, expiresAt: enforceRecoveryExpiry() + RECOVERY_TTL_MS }));
       window.sessionStorage.removeItem(`ukcpc:${key}`);
     } catch {
       // Storage restrictions must not stop the calculator.
@@ -234,17 +284,10 @@ function App() {
 
   useEffect(() => {
     let expiryTimer = 0;
-    let lastActivityAt = Date.now();
+    let lastActivityAt = enforceRecoveryExpiry();
 
     const clearExpiredRecovery = () => {
-      try {
-        for (let index = window.localStorage.length - 1; index >= 0; index -= 1) {
-          const key = window.localStorage.key(index);
-          if (key?.startsWith(RECOVERY_STORAGE_PREFIX)) window.localStorage.removeItem(key);
-        }
-      } catch {
-        // Storage restrictions must not interrupt calculator use.
-      }
+      clearRecoveryStorage();
       window.location.reload();
     };
 
@@ -260,18 +303,22 @@ function App() {
 
     const recordActivity = () => {
       lastActivityAt = Date.now();
-      refreshRecoveryExpiry();
+      try {
+        window.localStorage.setItem(RECOVERY_ACTIVITY_KEY, String(lastActivityAt));
+      } catch {
+        // Storage restrictions must not interrupt calculator use.
+      }
+      refreshRecoveryExpiry(lastActivityAt);
       scheduleExpiry();
     };
 
     const checkAfterResume = () => {
       if (document.visibilityState === "visible") {
-        if (Date.now() - lastActivityAt >= RECOVERY_TTL_MS) clearExpiredRecovery();
-        else scheduleExpiry();
+        lastActivityAt = enforceRecoveryExpiry();
+        scheduleExpiry();
       }
     };
 
-    refreshRecoveryExpiry();
     scheduleExpiry();
     const activityEvents: Array<keyof WindowEventMap> = ["pointerdown", "keydown", "input", "change", "touchstart"];
     activityEvents.forEach(eventName => window.addEventListener(eventName, recordActivity, true));
