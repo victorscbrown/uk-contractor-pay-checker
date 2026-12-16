@@ -32,6 +32,26 @@ type UmbrellaProvider = {
   note?: string;
 };
 
+type ComparisonSnapshot = {
+  dayRate: number;
+  daysPerWeek: number;
+  weeklyMargin: number;
+  provider: string;
+  frequency: PayFrequency;
+  taxCode: string;
+  jurisdiction: TaxJurisdiction;
+};
+
+type ComparisonScenario = ComparisonSnapshot & {
+  id: string;
+  netTakeHomePay: number;
+  grossEmploymentPay: number;
+  incomeTax: number;
+  employeeNi: number;
+  totalEmployeeDeductions: number;
+  umbrellaMargin: number;
+};
+
 // Published weekly margins shown in Morgan McKinley's umbrella Key Information
 // Document. These are agency-specific examples, not guaranteed quotes for every
 // worker or agency arrangement. Source checked 13 December 2026:
@@ -174,6 +194,8 @@ function App() {
   const [statutoryHolidayCapHours, setStatutoryHolidayCapHours] = useSessionState("statutoryHolidayCapHours", (""));
   const [holidayReferenceCsv, setHolidayReferenceCsv] = useSessionState("holidayReferenceCsv", (""));
   const [result, setResult] = useSessionState<UmbrellaTakeHomeResult | null>("result", null);
+  const [comparisonSnapshot, setComparisonSnapshot] = useSessionState<ComparisonSnapshot | null>("comparisonSnapshot", null);
+  const [comparisonScenarios, setComparisonScenarios] = useSessionState<ComparisonScenario[]>("comparisonScenarios", []);
   const [error, setError] = useState<string | null>(null);
   const resultPanelRef = useRef<HTMLElement>(null);
   const errorRef = useRef<HTMLDivElement>(null);
@@ -311,11 +333,40 @@ function App() {
           ...(hoursTaken > 0 ? { holidayHoursTaken: hoursTaken } : {})
         }, ...(referencePeriod ? { referencePeriod } : {}) };
       }
-      setResult(calculateUmbrellaTakeHome({ assignment: assignmentInput, payroll, ...(holiday ? { holiday } : {}) }));
+      const calculatedResult = calculateUmbrellaTakeHome({ assignment: assignmentInput, payroll, ...(holiday ? { holiday } : {}) });
+      setResult(calculatedResult);
+      setComparisonSnapshot({
+        dayRate: rate,
+        daysPerWeek: days,
+        weeklyMargin,
+        provider: UMBRELLA_PROVIDERS.find(item => item.id === umbrellaProvider)?.name || "Not specified",
+        frequency,
+        taxCode: taxCode.trim(),
+        jurisdiction
+      });
     } catch (cause) {
       setResult(null);
       setError(cause instanceof Error ? cause.message : "The estimate could not be calculated. Check the inputs and try again.");
     }
+  }
+
+  function saveScenario() {
+    if (!result || !comparisonSnapshot || comparisonScenarios.length >= 3) return;
+    const scenario: ComparisonScenario = {
+      id: `${Date.now()}-${comparisonScenarios.length + 1}`,
+      ...comparisonSnapshot,
+      netTakeHomePay: result.netTakeHomePay,
+      grossEmploymentPay: result.grossEmploymentPay,
+      incomeTax: result.paye.estimatedTaxThisPeriod,
+      employeeNi: result.employeeNi.employeeNi,
+      totalEmployeeDeductions: result.totalEmployeeDeductions,
+      umbrellaMargin: result.employerCosts.umbrellaMargin
+    };
+    setComparisonScenarios(current => [...current, scenario]);
+  }
+
+  function removeScenario(id: string) {
+    setComparisonScenarios(current => current.filter(scenario => scenario.id !== id));
   }
 
   function drawShareReport(): Promise<File> {
@@ -776,6 +827,10 @@ function App() {
                   <button className="share-result-button" type="button" onClick={shareResult}>Share my result <span aria-hidden="true">↗</span></button>
                   <a className="share-result-button whatsapp-share-button" href={`https://wa.me/?text=${encodeURIComponent(shareSummary())}`} target="_blank" rel="noopener noreferrer">Share via WhatsApp <span aria-hidden="true">↗</span></a>
                   <p className="share-result-note">Use the dedicated WhatsApp link or choose Mail and other available apps from the share sheet. Nothing is sent until you choose a recipient and send it.</p>
+                  <button className="save-comparison-button" type="button" onClick={saveScenario} disabled={!comparisonSnapshot || comparisonScenarios.length >= 3}>
+                    {comparisonScenarios.length >= 3 ? "Three estimates saved — remove one to add another" : "Save this estimate for comparison"}
+                  </button>
+                  <p className="comparison-prompt">Comparing contract offers? Save each estimate here or share it to review your options side by side before deciding.</p>
                 </>
               ) : (
                 <div className="empty-result">
@@ -790,6 +845,46 @@ function App() {
                 </div>
               )}
             </section>
+            {(result || comparisonScenarios.length > 0) ? (
+              <section className="comparison-panel" aria-labelledby="comparison-heading">
+                <div className="comparison-heading">
+                  <div>
+                    <span className="section-kicker">CONTRACT SHORTLIST</span>
+                    <h3 id="comparison-heading">Compare your estimates</h3>
+                    <p>Save up to three calculations and compare the take-home figures and deductions.</p>
+                  </div>
+                  <span className="comparison-count">{comparisonScenarios.length}/3 saved</span>
+                </div>
+                {comparisonScenarios.length > 0 ? (
+                  <div className="comparison-grid">
+                    {comparisonScenarios.map((scenario, index) => (
+                      <article className="comparison-card" key={scenario.id}>
+                        <div className="comparison-card-head">
+                          <div>
+                            <span className="comparison-index">SCENARIO {index + 1}</span>
+                            <h4>{money(poundsToPence(scenario.dayRate))} / day</h4>
+                            <p>{scenario.daysPerWeek} days/week · {scenario.provider}</p>
+                            <p>{scenario.frequency === "monthly" ? "Monthly" : scenario.frequency === "weekly" ? "Weekly" : scenario.frequency === "fortnightly" ? "Fortnightly" : "Every four weeks"} · {scenario.taxCode} · {scenario.jurisdiction.replace("-", " ")}</p>
+                          </div>
+                          <button className="remove-scenario-button" type="button" onClick={() => removeScenario(scenario.id)} aria-label={`Remove scenario ${index + 1}`}>Remove</button>
+                        </div>
+                        <div className="comparison-metrics">
+                          <div className="comparison-primary"><span>Estimated take-home</span><strong>{money(scenario.netTakeHomePay)}</strong></div>
+                          <div><span>Gross employment pay</span><strong>{money(scenario.grossEmploymentPay)}</strong></div>
+                          <div><span>Umbrella margin</span><strong>{money(scenario.umbrellaMargin)}</strong></div>
+                          <div><span>Income Tax</span><strong>{money(scenario.incomeTax)}</strong></div>
+                          <div><span>Employee National Insurance</span><strong>{money(scenario.employeeNi)}</strong></div>
+                          <div><span>Total employee deductions</span><strong>{money(scenario.totalEmployeeDeductions)}</strong></div>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="comparison-empty">No estimates saved yet. Calculate a contract and select “Save this estimate for comparison”.</p>
+                )}
+                <p className="comparison-privacy">Saved locally on this device for up to 24 hours. Your estimates are not sent to our servers.</p>
+              </section>
+            ) : null}
             {!result ? (
               <div className="side-note">
                 <span className="side-note-icon">i</span>
