@@ -1006,8 +1006,10 @@ test("pay inputs remain in the browser and are not persisted or sent to third-pa
       ? typeof item.record === "number" && item.record > Date.now() - (30 * 60 * 1000)
       : typeof item.record !== "number" && typeof item.record.expiresAt === "number" && item.record.expiresAt > Date.now())
   )).toBe(true);
-  expect(browserState.localStorageRecords.find(item => item.key === "ukcpc:v2:dayRate")?.record.value).toBe("517.25");
-  expect(browserState.localStorageRecords.find(item => item.key === "ukcpc:v2:umbrellaMarginPerWeek")?.record.value).toBe("23.50");
+  const dayRateRecord = browserState.localStorageRecords.find(item => item.key === "ukcpc:v2:dayRate")?.record;
+  const marginRecord = browserState.localStorageRecords.find(item => item.key === "ukcpc:v2:umbrellaMarginPerWeek")?.record;
+  expect(typeof dayRateRecord === "number" ? undefined : dayRateRecord?.value).toBe("517.25");
+  expect(typeof marginRecord === "number" ? undefined : marginRecord?.value).toBe("23.50");
   expect(browserState.sessionStorageKeys).toEqual([]);
   expect(browserState.cookieString).toBe("");
   expect(browserState.indexedDbNames).toEqual([]);
