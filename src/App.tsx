@@ -121,7 +121,26 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   );
 }
 
-const RECOVERY_TTL_MS = 24 * 60 * 60 * 1000;
+const RECOVERY_TTL_MS = 30 * 60 * 1000;
+const RECOVERY_STORAGE_PREFIX = "ukcpc:v2:";
+
+function refreshRecoveryExpiry(): void {
+  const expiresAt = Date.now() + RECOVERY_TTL_MS;
+  try {
+    for (let index = 0; index < window.localStorage.length; index += 1) {
+      const key = window.localStorage.key(index);
+      if (!key?.startsWith(RECOVERY_STORAGE_PREFIX)) continue;
+      const raw = window.localStorage.getItem(key);
+      if (!raw) continue;
+      const record = JSON.parse(raw) as { value?: unknown; expiresAt?: number };
+      if ("value" in record) {
+        window.localStorage.setItem(key, JSON.stringify({ ...record, expiresAt }));
+      }
+    }
+  } catch {
+    // Storage restrictions must not interrupt calculator use.
+  }
+}
 
 function useSessionState<T>(key: string, initialValue: T): [T, Dispatch<SetStateAction<T>>] {
   const storageKey = `ukcpc:v2:${key}`;
@@ -212,6 +231,60 @@ function App() {
     if (!error) return;
     errorRef.current?.focus();
   }, [error]);
+
+  useEffect(() => {
+    let expiryTimer = 0;
+    let lastActivityAt = Date.now();
+
+    const clearExpiredRecovery = () => {
+      try {
+        for (let index = window.localStorage.length - 1; index >= 0; index -= 1) {
+          const key = window.localStorage.key(index);
+          if (key?.startsWith(RECOVERY_STORAGE_PREFIX)) window.localStorage.removeItem(key);
+        }
+      } catch {
+        // Storage restrictions must not interrupt calculator use.
+      }
+      window.location.reload();
+    };
+
+    const scheduleExpiry = () => {
+      window.clearTimeout(expiryTimer);
+      const remaining = RECOVERY_TTL_MS - (Date.now() - lastActivityAt);
+      if (remaining <= 0) {
+        clearExpiredRecovery();
+        return;
+      }
+      expiryTimer = window.setTimeout(clearExpiredRecovery, remaining);
+    };
+
+    const recordActivity = () => {
+      lastActivityAt = Date.now();
+      refreshRecoveryExpiry();
+      scheduleExpiry();
+    };
+
+    const checkAfterResume = () => {
+      if (document.visibilityState === "visible") {
+        if (Date.now() - lastActivityAt >= RECOVERY_TTL_MS) clearExpiredRecovery();
+        else scheduleExpiry();
+      }
+    };
+
+    refreshRecoveryExpiry();
+    scheduleExpiry();
+    const activityEvents: Array<keyof WindowEventMap> = ["pointerdown", "keydown", "input", "change", "touchstart"];
+    activityEvents.forEach(eventName => window.addEventListener(eventName, recordActivity, true));
+    document.addEventListener("visibilitychange", checkAfterResume);
+    window.addEventListener("pageshow", checkAfterResume);
+
+    return () => {
+      window.clearTimeout(expiryTimer);
+      activityEvents.forEach(eventName => window.removeEventListener(eventName, recordActivity, true));
+      document.removeEventListener("visibilitychange", checkAfterResume);
+      window.removeEventListener("pageshow", checkAfterResume);
+    };
+  }, []);
 
   function calculate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -754,7 +827,7 @@ function App() {
 
               {error ? <div id="calculation-error" className="error-message" role="alert" tabIndex={-1} ref={errorRef}><strong>We couldn’t calculate your estimate.</strong><span>{error} Your entries have been kept. Correct the issue and calculate again.</span></div> : null}
               <button className="calculate-button" type="submit">Calculate my take-home <span aria-hidden="true">→</span></button>
-              <p className="privacy-note">Your inputs and estimate are saved locally in this browser for up to 24 hours so they can be restored after a reload or interruption. They are not sent to our servers. Saved data expires 24 hours after your latest change.</p>
+              <p className="privacy-note">Your inputs and estimate are saved locally in this browser while you are active, so they can be restored after a reload or interruption. They are not sent to our servers. Saved data is cleared after 30 minutes of inactivity.</p>
             </form>
           </section>
 
@@ -882,7 +955,7 @@ function App() {
                 ) : (
                   <p className="comparison-empty">No estimates saved yet. Calculate a contract and select “Save this estimate for comparison”.</p>
                 )}
-                <p className="comparison-privacy">Saved locally on this device for up to 24 hours. Your estimates are not sent to our servers.</p>
+                <p className="comparison-privacy">Saved locally on this device and cleared after 30 minutes of inactivity. Your estimates are not sent to our servers.</p>
               </section>
             ) : null}
             {!result ? (
