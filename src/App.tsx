@@ -373,9 +373,9 @@ function App() {
     });
   }
 
-  async function shareResult() {
-    if (!result) return;
-    const summary = [
+  function shareSummary(): string {
+    if (!result) return "";
+    return [
       "UK Contractor Pay Checker — illustrative estimate",
       `Estimated take-home per ${periodLabel}: ${money(result.netTakeHomePay)}`,
       `Contract day rate: ${money(poundsToPence(Number(dayRate)))}, ${daysPerWeek} days per week`,
@@ -386,7 +386,12 @@ function App() {
       `Tax code: ${taxCode}; jurisdiction: ${jurisdiction.replace("-", " ")}`,
       "Illustrative estimate only — not a payslip, payroll guarantee or tax advice.",
       window.location.origin
-    ].join("\n");
+    ].join("\\n");
+  }
+
+  async function shareResult() {
+    if (!result) return;
+    const summary = shareSummary();
     if (typeof navigator.share === "function") {
       if (typeof navigator.canShare === "function") {
         try {
@@ -769,7 +774,8 @@ function App() {
                   ) : null}
                   <div className="result-total"><span>Estimated take-home</span><strong>{money(result.netTakeHomePay)}</strong></div>
                   <button className="share-result-button" type="button" onClick={shareResult}>Share my result <span aria-hidden="true">↗</span></button>
-                  <p className="share-result-note">Choose WhatsApp, Mail or another available app. Nothing is shared until you choose a recipient and send it.</p>
+                  <a className="share-result-button whatsapp-share-button" href={`https://wa.me/?text=${encodeURIComponent(shareSummary())}`} target="_blank" rel="noopener noreferrer">Share via WhatsApp <span aria-hidden="true">↗</span></a>
+                  <p className="share-result-note">Use the dedicated WhatsApp link or choose Mail and other available apps from the share sheet. Nothing is sent until you choose a recipient and send it.</p>
                 </>
               ) : (
                 <div className="empty-result">
