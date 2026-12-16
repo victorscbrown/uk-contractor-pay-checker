@@ -96,6 +96,20 @@ test("expired local recovery data is discarded after 30 minutes of inactivity", 
   expect(expiredKeys.every(value => value === null || value.expiresAt > Date.now())).toBe(true);
 });
 
+test("app restart does not reset an expired inactivity deadline or retain comparisons", async ({ page }) => {
+  await page.addInitScript(() => {
+    const expiredActivity = Date.now() - (31 * 60 * 1000);
+    localStorage.setItem("ukcpc:v2:lastActivityAt", String(expiredActivity));
+    localStorage.setItem("ukcpc:v2:dayRate", JSON.stringify({ value: "650", expiresAt: Date.now() + 60 * 60 * 1000 }));
+    localStorage.setItem("ukcpc:v2:comparisonScenarios", JSON.stringify({ value: [{ id: "old-offer" }], expiresAt: Date.now() + 60 * 60 * 1000 }));
+  });
+
+  await page.goto("/");
+  await expect(page.getByLabel(/Contract day rate/)).toHaveValue("");
+  await expect(page.getByRole("heading", { name: /Compare your estimates/ })).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("ukcpc:v2:comparisonScenarios"))).toBeNull();
+});
+
 test("calculator activity extends the 30-minute recovery window for all saved values", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel(/Contract day rate/).fill("500");
