@@ -89,8 +89,11 @@ test("expired local recovery data is discarded after 24 hours", async ({ page })
   const expiredKeys = await page.evaluate(() => [
     localStorage.getItem("ukcpc:v2:dayRate"),
     localStorage.getItem("ukcpc:v2:umbrellaMarginPerWeek")
-  ]);
-  expect(expiredKeys).toEqual([null, null]);
+  ].map(value => value === null ? null : JSON.parse(value) as { value: string; expiresAt: number }));
+  // Expired values must not be restored. The state hook may then write fresh blank defaults.
+  expect(expiredKeys[0]?.value ?? "").toBe("");
+  expect(expiredKeys[1]?.value ?? "").toBe("");
+  expect(expiredKeys.every(value => value === null || value.expiresAt > Date.now())).toBe(true);
 });
 
 test("calculator inputs and result recover after a full page reload", async ({ page }) => {
@@ -170,6 +173,52 @@ test("result sharing uses the native share sheet with a transparent estimate sum
   expect(payload?.text).toContain("£6,320.91");
   expect(payload?.text).toContain("Contract day rate: £500.00");
   expect(payload?.text).toContain("Illustrative estimate only");
+});
+
+test("contract estimates can be saved, compared, removed and recovered locally", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  const dayRate = page.getByLabel(/Contract day rate/);
+  const margin = page.getByLabel(/Umbrella margin per week/);
+  const calculate = page.getByRole("button", { name: /Calculate my take-home/ });
+
+  await dayRate.fill("500");
+  await margin.fill("25");
+  await calculate.click();
+  await expect(page.getByText(/Comparing contract offers\?/)).toBeVisible();
+  await page.getByRole("button", { name: "Save this estimate for comparison" }).click();
+  await expect(page.locator(".comparison-card")).toHaveCount(1);
+  await expect(page.locator(".comparison-card").first()).toContainText("£500.00 / day");
+  await expect(page.locator(".comparison-card").first()).toContainText("Estimated take-home");
+
+  await dayRate.fill("550");
+  await calculate.click();
+  await page.getByRole("button", { name: "Save this estimate for comparison" }).click();
+  await expect(page.locator(".comparison-card")).toHaveCount(2);
+  await expect(page.locator(".comparison-card").nth(1)).toContainText("£550.00 / day");
+
+  await dayRate.fill("600");
+  await calculate.click();
+  await page.getByRole("button", { name: "Save this estimate for comparison" }).click();
+  await expect(page.locator(".comparison-card")).toHaveCount(3);
+  await expect(page.locator(".comparison-count")).toHaveText("3/3 saved");
+  await expect(page.locator(".save-comparison-button")).toBeDisabled();
+
+  await page.reload();
+  await expect(page.locator(".comparison-card")).toHaveCount(3);
+  await expect(page.locator(".comparison-card").nth(0)).toContainText("£500.00 / day");
+  await expect(page.locator(".comparison-card").nth(1)).toContainText("£550.00 / day");
+  await expect(page.locator(".comparison-card").nth(2)).toContainText("£600.00 / day");
+
+  await page.getByRole("button", { name: "Remove scenario 2" }).click();
+  await expect(page.locator(".comparison-card")).toHaveCount(2);
+  await expect(page.locator(".save-comparison-button")).toBeEnabled();
+  const layout = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    page: document.documentElement.scrollWidth
+  }));
+  expect(layout.page).toBeLessThanOrEqual(layout.viewport);
 });
 
 test("dedicated WhatsApp link opens with a pre-filled estimate summary", async ({ page }) => {
