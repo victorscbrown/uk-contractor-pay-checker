@@ -78,7 +78,7 @@ test("every visible form control has an accessible name across optional and adva
   expect(visibleControls).toBeGreaterThan(15);
 });
 
-test("expired local recovery data is discarded after 24 hours", async ({ page }) => {
+test("expired local recovery data is discarded after 30 minutes of inactivity", async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem("ukcpc:v2:dayRate", JSON.stringify({ value: "999", expiresAt: Date.now() - 1 }));
     localStorage.setItem("ukcpc:v2:umbrellaMarginPerWeek", JSON.stringify({ value: "99", expiresAt: Date.now() - 1 }));
@@ -94,6 +94,29 @@ test("expired local recovery data is discarded after 24 hours", async ({ page })
   expect(expiredKeys[0]?.value ?? "").toBe("");
   expect(expiredKeys[1]?.value ?? "").toBe("");
   expect(expiredKeys.every(value => value === null || value.expiresAt > Date.now())).toBe(true);
+});
+
+test("calculator activity extends the 30-minute recovery window for all saved values", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel(/Contract day rate/).fill("500");
+  await page.getByLabel(/Umbrella margin per week/).fill("25");
+
+  const before = await page.evaluate(() => ({
+    dayRate: (JSON.parse(localStorage.getItem("ukcpc:v2:dayRate") || "{}") as { expiresAt?: number }).expiresAt,
+    margin: (JSON.parse(localStorage.getItem("ukcpc:v2:umbrellaMarginPerWeek") || "{}") as { expiresAt?: number }).expiresAt
+  }));
+
+  await page.getByLabel(/Contract day rate/).press("Tab");
+
+  const after = await page.evaluate(() => ({
+    dayRate: (JSON.parse(localStorage.getItem("ukcpc:v2:dayRate") || "{}") as { expiresAt?: number }).expiresAt,
+    margin: (JSON.parse(localStorage.getItem("ukcpc:v2:umbrellaMarginPerWeek") || "{}") as { expiresAt?: number }).expiresAt
+  }));
+
+  expect(after.dayRate).toBeGreaterThan(before.dayRate ?? 0);
+  expect(after.margin).toBeGreaterThan(before.margin ?? 0);
+  expect((after.dayRate ?? 0) - Date.now()).toBeGreaterThan(29 * 60 * 1000);
+  expect((after.margin ?? 0) - Date.now()).toBeGreaterThan(29 * 60 * 1000);
 });
 
 test("calculator inputs and result recover after a full page reload", async ({ page }) => {
