@@ -345,7 +345,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 48px 28px 64px; }
 .assumptions-details summary { cursor: pointer; color: var(--navy); font-size: 12px; font-weight: 600; min-height: 24px; line-height: 24px; }
 .assumptions-details summary:focus-visible { outline: 3px solid #0b5d4b; outline-offset: 2px; border-radius: 4px; }
 .assumptions-details[open] summary { margin-bottom: 8px; }
-.whatsapp-share-button { text-decoration: none; }
+.whatsapp-share-button, .email-share-button { text-decoration: none; }
 
 
 /* Mobile viewport containment: allow result content to shrink and reflow instead of widening the page. */

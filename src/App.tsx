@@ -504,9 +504,10 @@ function App() {
     const jurisdictionName = ({ england: "England", wales: "Wales", scotland: "Scotland", "northern-ireland": "Northern Ireland" } as Record<string, string>)[jurisdiction] ?? jurisdiction;
     const frequencyName = ({ weekly: "Weekly", fortnightly: "Fortnightly", "four-weekly": "Every four weeks", monthly: "Monthly" } as Record<string, string>)[frequency] ?? frequency;
     const days = Number(daysPerWeek);
-    const providerName = UMBRELLA_PROVIDERS.find(item => item.id === umbrellaProvider && item.id !== "unsure")?.name;
+    const providerName = UMBRELLA_PROVIDERS.find(item => item.id === umbrellaProvider && item.id !== "unsure" && item.id !== "other")?.name;
+    // Include the penny rounding balance retained in the reconciliation so the shared lines add up exactly.
     const employerCosts = result.employerCosts.umbrellaMargin + result.employerCosts.employerNationalInsurance +
-      result.employerCosts.apprenticeshipLevy + result.employerCosts.employerPension;
+      result.employerCosts.apprenticeshipLevy + result.employerCosts.employerPension + result.assignment.unallocatedBalance;
     const optionalLines = [
       result.employeePensionPayrollDeduction > 0 ? `• Employee pension: ${minus(result.employeePensionPayrollDeduction)}` : null,
       studentLoan > 0 ? `• Student loan: ${minus(studentLoan)}` : null,
@@ -933,8 +934,9 @@ function App() {
                   <div className="result-total"><span>Estimated take-home</span><strong>{money(result.netTakeHomePay)}</strong></div>
                   <button className="share-result-button" type="button" onClick={shareResult}>Share my result <span aria-hidden="true">↗</span></button>
                   <a className="share-result-button whatsapp-share-button" href={`https://wa.me/?text=${encodeURIComponent(shareSummary("whatsapp"))}`} target="_blank" rel="noopener noreferrer">Share via WhatsApp <span aria-hidden="true">↗</span><span className="sr-only"> (opens WhatsApp in a new tab)</span></a>
+                  <a className="share-result-button email-share-button" href={`mailto:?subject=${encodeURIComponent("My contractor take-home estimate")}&body=${encodeURIComponent(shareSummary().replace(/\n/g, "\r\n"))}`}>Email my result <span aria-hidden="true">↗</span></a>
                   <p className="share-notice" role="status" aria-live="polite">{shareNotice}</p>
-                  <p className="share-result-note">Share my result opens your share sheet for Mail, Messages and other apps, or copies the summary if your browser has no share sheet. Nothing is sent until you choose a recipient and send it.</p>
+                  <p className="share-result-note">Email my result opens a new email in your mail app. Share my result opens your share sheet for other apps, or copies the summary if your browser has no share sheet. Nothing is sent until you choose a recipient and send it.</p>
                   <button className="save-comparison-button" type="button" onClick={saveScenario} disabled={!comparisonSnapshot || comparisonScenarios.length >= 3}>
                     {comparisonScenarios.length >= 3 ? "Three estimates saved — remove one to add another" : "Save this estimate for comparison"}
                   </button>
