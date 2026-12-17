@@ -1,8 +1,16 @@
 import axe from "axe-core";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+/** Pre-filled settings (pay, tax, pension, loans, holiday) live in a collapsed panel; open it before using them. */
+async function openSettings(page: Page) {
+  const panel = page.locator("details.settings-panel");
+  if ((await panel.getAttribute("open")) === null) await panel.locator(":scope > summary").click();
+  await expect(panel).toHaveAttribute("open", "");
+}
 
 test("field labels and helper descriptions remain distinct through nested input wrappers", async ({ page }) => {
   await page.goto("/");
+  await openSettings(page);
 
   const dayRate = page.getByRole("spinbutton", { name: "Contract day rate" });
   await expect(dayRate).toHaveAccessibleName("Contract day rate");
@@ -27,11 +35,11 @@ test("field labels and helper descriptions remain distinct through nested input 
 
   const employeeContribution = page.getByRole("spinbutton", { name: "Employee contribution" });
   await expect(employeeContribution).toHaveAccessibleName("Employee contribution");
-  await expect(employeeContribution).toHaveAccessibleDescription("Percentage of statutory qualifying earnings, not your full gross employment pay. Your scheme may use a different pensionable-pay basis.");
+  await expect(employeeContribution).toHaveAccessibleDescription("Percentage of qualifying earnings (£6,240 to £50,270 a year), not your full pay.");
 
   const pensionTreatment = page.getByRole("combobox", { name: "Pension tax treatment" });
   await expect(pensionTreatment).toHaveAccessibleName("Pension tax treatment");
-  await expect(pensionTreatment).toHaveAccessibleDescription("Relief at source: 80% is deducted from pay and the pension provider adds 20% basic-rate relief. Net pay: the full contribution reduces Income Tax pay, but not National Insurance pay. Check your scheme or umbrella payslip if you are unsure which method applies.");
+  await expect(pensionTreatment).toHaveAccessibleDescription("Relief at source: 80% comes out of your pay and the provider adds 20%. Net pay: the full amount comes out before Income Tax. Check your payslip if unsure.");
 
   await page.locator("details.advanced-options").locator(":scope > summary").click();
   const employerPension = page.getByRole("spinbutton", { name: "Employer pension cost (% of qualifying earnings)" });
@@ -41,6 +49,7 @@ test("field labels and helper descriptions remain distinct through nested input 
 
 test("every visible form control has an accessible name across optional and advanced states", async ({ page }) => {
   await page.goto("/");
+  await openSettings(page);
   await expect(page.getByRole("link", { name: "UK Contractor Pay Checker", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Calculate my take-home", exact: true })).toBeVisible();
 
@@ -213,6 +222,7 @@ test("dedicated WhatsApp link opens with a pre-filled estimate summary", async (
 
 test("shared summary reconciles from assignment income to take-home, including pension and student loan", async ({ page }) => {
   await page.goto("/");
+  await openSettings(page);
   await page.getByLabel(/Contract day rate/).fill("500");
   await page.getByLabel(/Umbrella margin per week/).fill("25");
   await page.locator("details.optional-deductions > summary").click();
@@ -288,6 +298,7 @@ test("result offers WhatsApp and Email as the main share actions, with Copy summ
 });
 test("calculator renders and produces an umbrella PAYE estimate", async ({ page }) => {
   await page.goto("/");
+  await openSettings(page);
   await expect(page).toHaveTitle(/UK Contractor Pay Checker/);
   await expect(page.getByRole("heading", { name: "What’s your real take-home pay?" })).toBeVisible();
   await expect(page.getByText(/This estimates your pay only\. It does not check umbrella-company or agency compliance/i)).toBeVisible();
@@ -353,6 +364,7 @@ test("calculator renders and produces an umbrella PAYE estimate", async ({ page 
 
 test("turning the workplace pension off stops both employee and employer contributions", async ({ page }) => {
   await page.goto("/");
+  await openSettings(page);
   await page.getByLabel(/Contract day rate/).fill("500");
   await page.getByLabel(/Umbrella margin per week/).fill("25");
   await page.locator(".toggle-row").filter({ hasText: "Workplace pension (auto-enrolment)" }).locator(".switch-track").click();
@@ -367,6 +379,11 @@ test("turning the workplace pension off stops both employee and employer contrib
 
 test("optional deductions stay out of the initial form until requested", async ({ page }) => {
   await page.goto("/");
+  // Pre-filled settings are summarised in one collapsed line so Calculate stays close to the essentials.
+  const settings = page.locator("details.settings-panel");
+  await expect(settings).not.toHaveAttribute("open", "");
+  await expect(settings.locator(".settings-summary")).toHaveText("Monthly pay · 1257L · England · Pension 5% + 3%");
+  await openSettings(page);
   const optional = page.locator("details.optional-deductions");
   await expect(optional).toBeVisible();
   await expect(optional).not.toHaveAttribute("open", "");
@@ -382,10 +399,11 @@ test("optional deductions stay out of the initial form until requested", async (
 
 test("standard estimate keeps specialist payroll and holiday fields out of the default journey", async ({ page }) => {
   await page.goto("/");
+  await openSettings(page);
 
   await expect(page.getByLabel("PAYE calculation basis")).toHaveValue("non-cumulative");
   await expect(page.getByLabel("Tax code")).toHaveAccessibleDescription(
-    "Supported: standard numeric codes (for example 1257L), BR, D0, D1, 0T and NT. S and C prefixes apply Scottish and Welsh rates; Scottish S-prefixed D0/D1 codes are not supported. K codes and M, N, T or other special suffixes are not supported."
+    "Usually 1257L. Check your payslip or the HMRC app. Not supported: K codes, M, N and T suffixes, and Scottish SD0/SD1."
   );
   await expect(page.getByLabel("Gross employment pay on your previous payslip")).toHaveCount(0);
   await expect(page.getByLabel("Income Tax already paid")).toHaveCount(0);
@@ -402,7 +420,7 @@ test("standard estimate keeps specialist payroll and holiday fields out of the d
   await expect(page.getByLabel("Current hourly rate")).toBeVisible();
   await expect(page.getByLabel("Statutory annual cap for your working pattern (hours)")).toBeVisible();
 
-  const advancedCosts = page.locator(".form-section").filter({ hasText: "Contract and umbrella costs" }).locator("details.advanced-options");
+  const advancedCosts = page.locator(".form-section").filter({ hasText: "Pay and tax" }).locator("details.advanced-options");
   await expect(advancedCosts).toBeVisible();
   await expect(advancedCosts).not.toHaveAttribute("open", "");
   await expect(advancedCosts.getByText("Advanced assignment cost assumptions")).toBeVisible();
@@ -418,14 +436,14 @@ test("standard estimate keeps specialist payroll and holiday fields out of the d
 
 test("PAYE basis guidance explains when to use cumulative and Week 1 / Month 1", async ({ page }) => {
   await page.goto("/");
+  await openSettings(page);
 
   const basis = page.getByLabel("PAYE calculation basis");
   await expect(basis).toHaveValue("non-cumulative");
-  await expect(page.getByLabel("Tax code")).toHaveAccessibleDescription(/K codes and M, N, T or other special suffixes are not supported/);
+  await expect(page.getByLabel("Tax code")).toHaveAccessibleDescription(/Not supported: K codes, M, N and T suffixes/);
   await expect(basis).toHaveAccessibleDescription(
-    "Calculates Income Tax for this payday alone, without earlier pay or tax from this employment. Use only when your umbrella operates Week 1 / Month 1."
+    "Works out tax for each payday on its own. For a steady contract this gives the same tax over a full year as cumulative PAYE."
   );
-  await expect(page.getByText(/check your latest payslip or ask its payroll team/i)).toBeVisible();
 
   await basis.selectOption("cumulative");
   await expect(basis).toHaveAccessibleDescription(
@@ -436,6 +454,7 @@ test("PAYE basis guidance explains when to use cumulative and Week 1 / Month 1",
 
 test("holiday accrual can be included in the take-home estimate", async ({ page }) => {
   await page.goto("/");
+  await openSettings(page);
   await page.getByLabel(/Contract day rate/).fill("500");
   await page.getByLabel(/Umbrella margin per week/).fill("20");
   await page.locator(".holiday-section .switch-track").click();
@@ -456,6 +475,7 @@ test("holiday accrual can be included in the take-home estimate", async ({ page 
 
 test("rolled-up holiday pay continues to track leave accrued and taken", async ({ page }) => {
   await page.goto("/");
+  await openSettings(page);
   await page.getByLabel(/Contract day rate/).fill("500");
   await page.getByLabel(/Umbrella margin per week/).fill("20");
   await page.locator(".holiday-section .switch-track").click();
@@ -520,6 +540,7 @@ test("mobile calculation announces the result, scrolls it into view and preserve
 
 test("cumulative PAYE accepts year-to-date figures for a later pay period", async ({ page }) => {
   await page.goto("/");
+  await openSettings(page);
   await page.getByLabel(/Contract day rate/).fill("200");
   await page.getByLabel(/Umbrella margin per week/).fill("20");
   await page.getByLabel("PAYE calculation basis").selectOption("cumulative");
@@ -566,6 +587,7 @@ test("shows a clear validation error when the umbrella margin exceeds assignment
 
 test("holiday reference history enforces the selected complete pay-week ending day", async ({ page }) => {
   await page.goto("/");
+  await openSettings(page);
   await page.getByLabel(/Contract day rate/).fill("500");
   await page.getByLabel(/Umbrella margin per week/).fill("20");
   await page.locator(".holiday-section .switch-track").click();
@@ -614,6 +636,7 @@ test("keyboard users can skip directly to the main calculator content", async ({
 
 test("keyboard focus indicators remain visibly high contrast on fields and custom switches", async ({ page }) => {
   await page.goto("/");
+  await openSettings(page);
   const dayRate = page.getByLabel(/Contract day rate/);
   await dayRate.focus();
   const fieldFocus = await dayRate.evaluate(element => {
@@ -748,6 +771,7 @@ test("calculator has no automated WCAG 2.2 A/AA violations in its initial and re
   expect(errorViolations, JSON.stringify(errorViolations, null, 2)).toEqual([]);
 
   await page.getByLabel(/Umbrella margin per week/).fill("20");
+  await openSettings(page);
   await page.locator(".holiday-section .switch-track").click();
   await expect(page.getByLabel("Current hourly rate")).toBeVisible();
   const holidayViolations = await scan();
@@ -850,6 +874,7 @@ test("mobile numeric and holiday-history fields provide appropriate keyboard hin
   test.skip(testInfo.project.name !== "chromium-mobile", "Mobile keyboard-hint checks run in the mobile Chromium project.");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  await openSettings(page);
 
   const numericModes = await page.locator('input[type="number"]').evaluateAll(inputs =>
     inputs.map(input => (input as HTMLInputElement).inputMode)
@@ -980,6 +1005,7 @@ test("mobile calculator remains usable with 200 percent text-size enlargement", 
 
 test("Northern Ireland cannot use the Great Britain holiday-pay estimator", async ({ page }) => {
   await page.goto("/");
+  await openSettings(page);
   await page.getByLabel("Tax jurisdiction").selectOption("northern-ireland");
   await page.getByLabel(/Contract day rate/).fill("500");
   await page.getByLabel(/Umbrella margin per week/).fill("20");
@@ -1132,4 +1158,62 @@ test("umbrella provider selection pre-fills published example margins and keeps 
   await provider.selectOption("unsure");
   await expect(margin).toHaveValue("20.00");
   await expect(page.getByText(/illustrative estimate only/i)).toBeVisible();
+});
+
+test("essentials come first: Calculate sits directly after the contract fields and a collapsed settings summary", async ({ page }) => {
+  await page.goto("/");
+  const order = await page.evaluate(() => {
+    const y = (selector: string) => document.querySelector(selector)!.getBoundingClientRect().top + window.scrollY;
+    return { rate: y("input[inputmode='decimal']"), settings: y(".settings-panel"), calculate: y(".calculate-button") };
+  });
+  expect(order.rate).toBeLessThan(order.settings);
+  expect(order.settings).toBeLessThan(order.calculate);
+  await expect(page.locator("details.settings-panel")).not.toHaveAttribute("open", "");
+  await expect(page.getByLabel("Tax code")).toBeHidden();
+});
+
+test("a missing required setting opens the settings panel so the browser can show the problem", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel(/Contract day rate/).fill("500");
+  await page.getByLabel(/Umbrella margin per week/).fill("25");
+  await openSettings(page);
+  await page.getByLabel("Tax code").fill("");
+  await page.locator("details.settings-panel > summary").click();
+  await expect(page.locator("details.settings-panel")).not.toHaveAttribute("open", "");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  await expect(page.locator("details.settings-panel")).toHaveAttribute("open", "");
+  await expect(page.getByLabel("Tax code")).toBeVisible();
+  expect(await page.getByLabel("Tax code").evaluate(input => (input as HTMLInputElement).validity.valueMissing)).toBe(true);
+  await expect(page.locator(".net-figure")).toHaveCount(0);
+});
+
+test("result shows take-home per week, two weeks, month and year with context", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel(/Contract day rate/).fill("500");
+  await page.getByLabel("Umbrella company").selectOption("giant");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  await expect(page.locator(".result-context")).toHaveText("£500.00/day · 5 days a week · Giant Professional");
+  const tiles = page.locator(".period-tile");
+  await expect(tiles).toHaveCount(4);
+  await expect(tiles.nth(0)).toContainText("Per week");
+  await expect(tiles.nth(3)).toContainText("Per year");
+  const net = await page.locator(".net-figure").innerText();
+  await expect(page.locator(".period-tile.is-current")).toContainText("Per month");
+  await expect(page.locator(".period-tile.is-current")).toContainText(net);
+  const pence = (text: string) => Math.round(Number(text.replace(/[^0-9.]/g, "")) * 100);
+  const monthly = pence(net);
+  expect(pence(await tiles.nth(3).locator("strong").innerText())).toBe(monthly * 12);
+  expect(pence(await tiles.nth(0).locator("strong").innerText())).toBe(Math.round((monthly * 12) / 52));
+  await expect(page.locator(".period-note")).toContainText("paid every week of the year");
+});
+
+test("empty panels stay hidden until they are useful", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel(/Contract day rate/).fill("500");
+  await page.getByLabel(/Umbrella margin per week/).fill("25");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  await expect(page.locator(".comparison-panel")).toHaveCount(0);
+  await expect(page.locator(".result-assumptions")).not.toContainText("Employee pension: gross contribution");
+  await page.getByRole("button", { name: "Save this estimate for comparison" }).click();
+  await expect(page.locator(".comparison-panel")).toBeVisible();
 });
