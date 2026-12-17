@@ -540,28 +540,28 @@ function App() {
     ].join("\n");
   }
 
-  async function shareResult() {
+  async function copySummary() {
     if (!result) return;
-    setShareNotice("");
     const summary = shareSummary();
-    if (typeof navigator.share === "function") {
-      try {
-        // Keep the general share action text-only. Some iOS share targets accept
-        // text but silently fail when an image is included in the share payload.
-        await navigator.share({ title: "My contractor take-home estimate", text: summary });
-        return;
-      } catch (cause) {
-        if (cause instanceof Error && cause.name === "AbortError") return;
-        // Fall through to copying; WhatsApp has its own explicit action.
-      }
-    }
-    // No share sheet (for example desktop Firefox) or it failed: stay on the page and copy the summary.
+    let copied = false;
     try {
       await navigator.clipboard.writeText(summary);
-      setShareNotice("Estimate copied. Paste it into an email, message or document.");
+      copied = true;
     } catch {
-      window.location.href = `mailto:?subject=${encodeURIComponent("My contractor take-home estimate")}&body=${encodeURIComponent(summary)}`;
+      // Older or restricted browsers: fall back to a temporary text area.
+      const area = document.createElement("textarea");
+      area.value = summary;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      try { copied = document.execCommand("copy"); } catch { copied = false; }
+      area.remove();
     }
+    setShareNotice(copied
+      ? "Summary copied. Paste it into a message, email or document."
+      : "Your browser blocked copying. Use Email my result or Share via WhatsApp instead.");
   }
 
   const periodLabel = frequency === "monthly" ? "month" : frequency === "weekly" ? "week" : frequency === "fortnightly" ? "fortnight" : "4-week period";
@@ -932,11 +932,11 @@ function App() {
                     </div>
                   ) : null}
                   <div className="result-total"><span>Estimated take-home</span><strong>{money(result.netTakeHomePay)}</strong></div>
-                  <button className="share-result-button" type="button" onClick={shareResult}>Share my result <span aria-hidden="true">↗</span></button>
                   <a className="share-result-button whatsapp-share-button" href={`https://wa.me/?text=${encodeURIComponent(shareSummary("whatsapp"))}`} target="_blank" rel="noopener noreferrer">Share via WhatsApp <span aria-hidden="true">↗</span><span className="sr-only"> (opens WhatsApp in a new tab)</span></a>
                   <a className="share-result-button email-share-button" href={`mailto:?subject=${encodeURIComponent("My contractor take-home estimate")}&body=${encodeURIComponent(shareSummary().replace(/\n/g, "\r\n"))}`}>Email my result <span aria-hidden="true">↗</span></a>
+                  <button className="copy-summary-button" type="button" onClick={copySummary}>Copy summary</button>
                   <p className="share-notice" role="status" aria-live="polite">{shareNotice}</p>
-                  <p className="share-result-note">Email my result opens a new email in your mail app. Share my result opens your share sheet for other apps, or copies the summary if your browser has no share sheet. Nothing is sent until you choose a recipient and send it.</p>
+                  <p className="share-result-note">WhatsApp and Email open a ready-written message in that app. Copy summary lets you paste it anywhere else. Nothing is sent until you choose a recipient and send it.</p>
                   <button className="save-comparison-button" type="button" onClick={saveScenario} disabled={!comparisonSnapshot || comparisonScenarios.length >= 3}>
                     {comparisonScenarios.length >= 3 ? "Three estimates saved — remove one to add another" : "Save this estimate for comparison"}
                   </button>
