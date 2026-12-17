@@ -538,6 +538,10 @@ function App() {
 
   const periodLabel = frequency === "monthly" ? "month" : frequency === "weekly" ? "week" : frequency === "fortnightly" ? "fortnight" : "4-week period";
   const pensionGross = result?.pension?.grossEmployeeContribution ?? 0;
+  // Pension-scheme caveats only apply when an employee pension is included.
+  const resultAssumptions = result
+    ? Array.from(new Set(result.warnings)).filter(warning => result.pension || !warning.startsWith("The pension estimator"))
+    : [];
   const pensionRelief = result?.pension?.basicRateTaxRelief ?? 0;
   const studentLoan = result?.studentLoans.studentLoan?.deduction ?? 0;
   const postgraduate = result?.studentLoans.postgraduateLoan?.deduction ?? 0;
@@ -847,10 +851,14 @@ function App() {
                   <p className="result-subtitle">After estimated employee deductions</p>
                   <section className="assumptions-panel result-assumptions" aria-labelledby="assumptions-heading">
                     <h3 id="assumptions-heading">Important assumptions and limitations</h3>
-                    <ul>
-                      {Array.from(new Set(result.warnings)).map(warning => <li key={warning}>{warning}</li>)}
-                    </ul>
+                    <p className="assumptions-summary">Indicative 2026/27 estimate, not a payslip. Employer costs and the umbrella margin come out of the assignment rate before gross pay and are not deducted again.</p>
                     {result.pension ? <p>Employee pension: gross contribution {money(pensionGross)}; payroll deduction {money(result.employeePensionPayrollDeduction)}.</p> : null}
+                    <details className="assumptions-details">
+                      <summary>Show all {resultAssumptions.length} assumptions</summary>
+                      <ul>
+                        {resultAssumptions.map(warning => <li key={warning}>{warning}</li>)}
+                      </ul>
+                    </details>
                   </section>
                   <div className="result-divider" />
                   <h3 className="mini-heading">How your assignment rate is used</h3>
