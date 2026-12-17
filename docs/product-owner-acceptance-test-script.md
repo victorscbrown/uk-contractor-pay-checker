@@ -18,8 +18,9 @@
 
 1. Open the preview in a private/incognito window.
 2. Confirm the page explains that this is an estimate, not a payslip or payroll guarantee.
-3. Locate the contract day-rate, days-per-week, umbrella margin, pay frequency, tax jurisdiction, tax code and PAYE-basis controls.
-4. Enter the following synthetic scenario:
+3. On a phone, confirm the contract day rate is visible on the first screen. Locate the day-rate, days-per-week, umbrella company and umbrella margin fields, then the one-line "Your settings" summary above the Calculate button.
+4. Open "Your settings" (Change) and confirm it shows pay frequency, tax jurisdiction, tax code, PAYE basis, the workplace pension, student loans and holiday pay, all pre-filled. Close it again.
+5. Enter the following synthetic scenario:
    - Day rate: £500
    - Days per week: 5
    - Umbrella margin: £25 per week
@@ -30,11 +31,12 @@
    - Workplace pension: on (the default: 5% employee, 3% employer, relief at source)
    - Student loan and holiday-pay options: off
    - Advanced assignment cost assumptions: leave at the default (0.5% levy)
-5. Calculate.
+6. Calculate.
 
 **Expected observations**
 - The calculation completes without an error.
-- A monthly take-home estimate is displayed.
+- A monthly take-home estimate is displayed, with the day rate, days and umbrella underneath.
+- Per week, per 2 weeks, per month and per year figures are shown, with the pay-period tile highlighted and a note that they assume work every week of the year.
 - The result includes a clear breakdown rather than only a headline number.
 - A short caveat appears directly under the headline result, with "Show all assumptions" opening the full list.
 - The result is clearly described as an estimate, not guaranteed payroll output.
@@ -43,12 +45,11 @@ With the defaults from 17 December 2026 (workplace pension on at 5% employee and
 
 ## Test 2 — Optional deductions and advanced inputs
 
-1. Open the student-loan and pension section.
-2. Enable pension and inspect both available pension methods.
-3. Select relief at source and enter a 5% contribution assumption.
-4. Select a student-loan plan (Plan 2) and calculate.
-5. Expand advanced employer-cost assumptions.
-6. Inspect employer NI, levy and employer pension inputs.
+1. Open "Your settings". Confirm the workplace pension is on, with 5% employee and 3% employer contributions, and inspect both pension tax methods.
+2. Turn the workplace pension off and confirm both contribution fields disappear; turn it back on.
+3. Open the student loans panel, select Plan 2 and calculate.
+4. Expand the advanced assignment cost assumptions and inspect the levy input.
+5. In the result, inspect the employer NI, levy and employer pension lines.
 
 **Expected observations**
 - Optional controls are not forced into the initial simple journey.

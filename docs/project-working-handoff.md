@@ -190,3 +190,12 @@
 - **Sharing retest passed** (product owner, physical iPhone, 17 December 2026, preview https://4f78521f.uk-contractor-pay-checker.pages.dev at `449dffc`): "Email my result" and "Share via WhatsApp" both delivered correctly. The sharing review item is closed.
 - **Share actions simplified** (product-owner decision, 17 December 2026): "Share my result" (native share sheet) removed. "Share via WhatsApp" and "Email my result" are the two main actions, with a secondary "Copy summary" link that confirms on screen. Reason: share-sheet formatting depends on the receiving app (Gmail lost line breaks and the subject); copying works the same everywhere.
 - **Workplace pension linked and on by default** (product-owner decision, 17 December 2026): one auto-enrolment switch now controls both the employee (5%) and employer (3%) contributions, shown together in section 3 "Pension and student loans". Off means opted out: both are 0. The employer field moved out of the advanced cost assumptions. New regression references for the £500/day scenario: £6,095.36/month enrolled (relief at source) and £6,297.51 opted out.
+- **UX flow pass** (product-owner approved, 17 December 2026). On a 390px phone the page went from 3,874px to 1,580px tall. The day rate moved from 1.3 screens down onto the first screen, and Calculate from about 4.5 screens down to about 1.8.
+  1. Essentials first (day rate, days, umbrella, margin), then a one-line "Your settings" summary (pay frequency, tax code, region, pension, loans, holiday) that expands to all pre-filled settings, then Calculate. If a required setting is invalid, the panel opens so the browser can show the field, and custom calculation errors open it too.
+  2. The result shows per week, per 2 weeks, per month and per year (on a 52-week year, with a note), plus the day rate, days and umbrella under the headline.
+  3. Removed repeated text: the pension line in the caveat box, the long employer-cost footnote, and the monthly-averaging box (now the pay frequency hint).
+  4. Shortened the tax code, PAYE basis and pension hints.
+  5. Phone result rows keep label and amount on one line.
+  6. The empty comparison panel is hidden until an estimate is saved; the empty result card and side note are hidden on phones.
+  7. The compliance disclaimer moved to the footer, and the hero aside is hidden on phones.
+  - Automated axe found the moved footer text at 4.18:1 contrast; it was darkened to pass 4.5:1.
