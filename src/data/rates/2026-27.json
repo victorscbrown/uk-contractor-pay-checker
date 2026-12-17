@@ -1,0 +1,82 @@
+{
+  "taxYear": "2026-27",
+  "effectiveFrom": "2026-04-06",
+  "effectiveTo": "2027-04-05",
+  "units": "All money values are integer pence. All rates are basis points (1bp = 0.01%). Band limits are on taxable income above the allowance.",
+  "sources": [
+    {
+      "title": "HMRC: Rates and thresholds for employers 2026 to 2027",
+      "url": "https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027",
+      "checked": "2026-12-17"
+    },
+    {
+      "title": "GOV.UK: Income Tax rates and allowances",
+      "url": "https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past",
+      "checked": "2026-12-17"
+    },
+    {
+      "title": "GOV.UK: Holiday pay and entitlement reforms (12.07% rolled-up holiday pay)",
+      "url": "https://www.gov.uk/government/publications/simplifying-holiday-entitlement-and-holiday-pay-calculations/holiday-pay-and-entitlement-reforms-from-1-january-2024",
+      "checked": "2026-12-17"
+    }
+  ],
+  "personalAllowance": {
+    "standardCode": "1257L",
+    "annual": 1257000,
+    "taperThreshold": 10000000,
+    "taperRateBp": 5000
+  },
+  "incomeTax": {
+    "rUK": {
+      "bands": [
+        { "name": "basic", "upTo": 3770000, "rateBp": 2000 },
+        { "name": "higher", "upTo": 12514000, "rateBp": 4000 },
+        { "name": "additional", "upTo": null, "rateBp": 4500 }
+      ],
+      "flatRateCodes": { "BR": 2000, "D0": 4000, "D1": 4500 }
+    },
+    "scotland": {
+      "bands": [
+        { "name": "starter", "upTo": 396700, "rateBp": 1900 },
+        { "name": "basic", "upTo": 1695600, "rateBp": 2000 },
+        { "name": "intermediate", "upTo": 3109200, "rateBp": 2100 },
+        { "name": "higher", "upTo": 6243000, "rateBp": 4200 },
+        { "name": "advanced", "upTo": 12514000, "rateBp": 4500 },
+        { "name": "top", "upTo": null, "rateBp": 4800 }
+      ],
+      "flatRateCodes": { "BR": 2000, "D0": 2100, "D1": 4200, "D2": 4500, "D3": 4800 }
+    },
+    "kCodeOverridingLimitBp": 5000
+  },
+  "nationalInsurance": {
+    "weekly": { "lel": 12900, "pt": 24200, "st": 9600, "uel": 96700 },
+    "monthly": { "lel": 55900, "pt": 104800, "st": 41700, "uel": 418900 },
+    "employeeMainRateBp": 800,
+    "employeeUpperRateBp": 200,
+    "employerRateBp": 1500
+  },
+  "apprenticeshipLevyBp": 50,
+  "holidayPayBp": 1207,
+  "pension": {
+    "qualifyingEarnings": {
+      "weekly": { "lower": 12000, "upper": 96700 },
+      "monthly": { "lower": 52000, "upper": 418900 }
+    },
+    "minimumEmployeeBp": 500,
+    "minimumEmployerBp": 300,
+    "reliefAtSourceBasicRateBp": 2000
+  },
+  "studentLoans": {
+    "rateBp": 900,
+    "plans": {
+      "plan1": { "weekly": 51730, "monthly": 224166 },
+      "plan2": { "weekly": 56509, "monthly": 244875 },
+      "plan4": { "weekly": 64990, "monthly": 281625 },
+      "plan5": { "weekly": 48076, "monthly": 208333 }
+    },
+    "postgraduate": { "rateBp": 600, "weekly": 40384, "monthly": 175000 }
+  },
+  "nationalLivingWage": {
+    "age21AndOverPerHour": 1271
+  }
+}

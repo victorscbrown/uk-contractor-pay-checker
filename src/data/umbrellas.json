@@ -1,0 +1,69 @@
+{
+  "note": "Margins are pence per pay period as published or reported. Many umbrellas set margins per agency, so every figure is editable in the UI. Confidence: published = umbrella's own site; kid = an agency Key Information Document; comparison = third-party comparison site only; estimate = market estimate.",
+  "checked": "2026-12-17",
+  "default": "typical",
+  "umbrellas": [
+    {
+      "id": "typical",
+      "name": "Typical umbrella",
+      "margin": { "amount": 2500, "per": "week" },
+      "confidence": "estimate",
+      "source": "Middle of the £20-£30 a week range reported by most comparison sites",
+      "sourceUrl": "https://www.goforma.com/umbrella-company/best-umbrella-companies-uk",
+      "checked": "2026-12-17"
+    },
+    {
+      "id": "danbro",
+      "name": "Danbro",
+      "margin": { "amount": 2300, "per": "week" },
+      "range": { "min": 1800, "max": 2800 },
+      "confidence": "comparison",
+      "source": "Comparison sites only; to confirm with Danbro",
+      "sourceUrl": "https://www.goforma.com/umbrella-company/best-umbrella-companies-uk",
+      "checked": "2026-12-17"
+    },
+    {
+      "id": "giant",
+      "name": "Giant Professional",
+      "margin": { "amount": 1800, "per": "week" },
+      "packages": [
+        { "name": "Standard", "amount": 1800 },
+        { "name": "Plus", "amount": 2175 },
+        { "name": "Premium", "amount": 3950 }
+      ],
+      "confidence": "kid",
+      "source": "Morgan McKinley umbrella KID",
+      "sourceUrl": "https://www.morganmckinley.com/uk/legal/umbrella-key-information-document",
+      "checked": "2026-12-17"
+    },
+    {
+      "id": "parasol",
+      "name": "Parasol",
+      "margin": { "amount": 2975, "per": "week" },
+      "confidence": "published",
+      "source": "Parasol FAQs",
+      "sourceUrl": "https://parasolgroup.co.uk/resources/faqs/",
+      "checked": "2026-12-17"
+    },
+    {
+      "id": "paystream",
+      "name": "PayStream",
+      "margin": { "amount": 2500, "per": "week" },
+      "range": { "min": 2200, "max": 2700 },
+      "confidence": "comparison",
+      "source": "Comparison sites only; to confirm with PayStream",
+      "sourceUrl": "https://www.goforma.com/umbrella-company/best-umbrella-companies-uk",
+      "checked": "2026-12-17"
+    },
+    {
+      "id": "workwell",
+      "name": "Workwell",
+      "margin": { "amount": 1500, "per": "week" },
+      "range": { "min": 1500, "max": 2000 },
+      "confidence": "kid",
+      "source": "Agency KIDs (Morgan McKinley £15; Fawkes & Reece £20)",
+      "sourceUrl": "https://www.morganmckinley.com/uk/legal/umbrella-key-information-document",
+      "checked": "2026-12-17"
+    }
+  ]
+}

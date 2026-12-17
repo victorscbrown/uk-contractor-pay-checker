@@ -21,12 +21,18 @@ Employer-side costs must not be presented as deductions from employee gross pay.
 
 ## Engineering approach
 
-- React, TypeScript and Vite for the application.
-- Pure TypeScript calculation modules, independent of the UI.
+- Astro for the site, with the calculator as a React and TypeScript component.
+- Pure TypeScript calculation modules, independent of the UI (`src/engine`).
 - Versioned, effective-dated tax and payroll rule sets.
 - Decimal-safe monetary arithmetic and explicit rounding rules.
 - Unit, integration and browser-level regression tests.
-- Static-first deployment; hosting provider to be selected after a deployment proof of concept.
+- Static-first deployment on Cloudflare Pages.
+
+## Branches
+
+- `main` is production. It deploys to the live site and only changes through a reviewed pull request from `develop`.
+- `develop` is the working branch. It deploys to a preview URL for testing.
+- Feature branches come off `develop` and merge back into it.
 
 ## Important limitations
 
@@ -34,6 +40,19 @@ The calculator must clearly distinguish an illustrative annualised estimate from
 
 The engine is not considered production-ready until its outputs have been checked against authoritative HMRC guidance, payroll software or an independent payroll specialist, and a documented regression suite.
 
+## Working on the code
+
+```bash
+npm install
+npm test           # run the test suite
+npm run typecheck  # TypeScript checks
+```
+
+- Calculation engine: `src/engine` (start at `calculate.ts`)
+- 2026/27 rates: `src/data/rates/2026-27.json` (pence and basis points, with sources)
+- Umbrella presets: `src/data/umbrellas.json`
+- Method, rounding rules and verification: `docs/calculation-spec.md`
+
 ## Project status
 
-Phase 1 is the calculation foundation: specification, source-backed 2026/27 rules, assignment reconciliation, payroll calculation modules, and automated tests. The repository is being established from an empty initial state.
+Phase 1, the calculation foundation, is in progress on `develop`: 2026/27 rates, tax code parsing, assignment reconciliation, payroll calculations and an automated test suite. Next: checking results against HMRC's umbrella pay tool and real payslips, then the user interface.
