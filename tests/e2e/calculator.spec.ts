@@ -149,23 +149,13 @@ test("calculator inputs and result recover after a full page reload", async ({ p
   await expect(page.getByLabel(/Umbrella margin per week/)).toHaveValue("25");
 });
 
-test("share report creates a branded PNG attachment for WhatsApp and email targets", async ({ page }) => {
+test("general estimate sharing uses a text-only native share payload", async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "canShare", { configurable: true, value: (data: ShareData) => Boolean(data.files?.length) });
-    Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
-      configurable: true,
-      value: () => ({ fillStyle: "", font: "", textAlign: "left", fillRect() {}, fillText() {} })
-    });
-    Object.defineProperty(HTMLCanvasElement.prototype, "toBlob", {
-      configurable: true,
-      value: (callback: BlobCallback) => callback(new Blob(["test-png"], { type: "image/png" }))
-    });
     Object.defineProperty(navigator, "share", {
       configurable: true,
       value: async (payload: ShareData) => {
-        const target = window as typeof window & { __sharePayload?: ShareData; __shareFileMetadata?: Array<{ type: string; name: string; size: number }> };
-        target.__sharePayload = payload;
-        target.__shareFileMetadata = (payload.files ?? []).map(file => ({ type: file.type, name: file.name, size: file.size }));
+        (window as typeof window & { __sharePayload?: ShareData }).__sharePayload = payload;
       }
     });
   });
@@ -174,16 +164,16 @@ test("share report creates a branded PNG attachment for WhatsApp and email targe
   await page.getByLabel(/Umbrella margin per week/).fill("25");
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
   await page.getByRole("button", { name: /Share my result/ }).click();
-  await expect.poll(() => page.evaluate(() => Boolean((window as typeof window & { __shareFileMetadata?: unknown[] }).__shareFileMetadata?.length))).toBe(true);
-  const shared = await page.evaluate(() => ({
-    payload: (window as typeof window & { __sharePayload?: ShareData }).__sharePayload,
-    files: (window as typeof window & { __shareFileMetadata?: Array<{ type: string; name: string; size: number }> }).__shareFileMetadata
-  }));
-  expect(shared.files).toHaveLength(1);
-  expect(shared.files?.[0].type).toBe("image/png");
-  expect(shared.files?.[0].name).toBe("uk-contractor-pay-estimate.png");
-  expect(shared.files?.[0].size).toBeGreaterThan(0);
-  expect(shared.payload?.text).toContain("illustrative estimate");
+
+  await expect.poll(() => page.evaluate(() => Boolean((window as typeof window & { __sharePayload?: ShareData }).__sharePayload))).toBe(true);
+  const payload = await page.evaluate(() =>
+    (window as typeof window & { __sharePayload?: ShareData }).__sharePayload
+  );
+  expect(payload?.title).toBe("My contractor take-home estimate");
+  expect(payload?.text).toContain("£6,320.91");
+  expect(payload?.text).toContain("Contract day rate: £500.00");
+  expect(payload?.text).toContain("Illustrative estimate only");
+  expect(payload?.files).toBeUndefined();
 });
 
 test("result sharing uses the native share sheet with a transparent estimate summary", async ({ page }) => {
