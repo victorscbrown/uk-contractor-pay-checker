@@ -494,61 +494,6 @@ function App() {
     setComparisonScenarios(current => current.filter(scenario => scenario.id !== id));
   }
 
-  function drawShareReport(): Promise<File> {
-    return new Promise((resolve, reject) => {
-      const canvas = document.createElement("canvas");
-      canvas.width = 1200; canvas.height = 1640;
-      const context = canvas.getContext("2d");
-      if (!context) { reject(new Error("Your browser could not prepare the share report.")); return; }
-      const navy = "#10213f", muted = "#59677c", green = "#087665", pale = "#f2f6f8";
-      context.fillStyle = "#fff"; context.fillRect(0, 0, canvas.width, canvas.height);
-      context.fillStyle = navy; context.fillRect(0, 0, canvas.width, 250);
-      context.fillStyle = "#fff"; context.font = "700 34px Arial";
-      context.fillText("UK CONTRACTOR PAY CHECKER", 76, 82);
-      context.font = "400 25px Arial"; context.fillStyle = "#d8e5ee";
-      context.fillText("2026/27 UMBRELLA PAYE ESTIMATE", 76, 130);
-      context.fillStyle = "#e9f5f1"; context.fillRect(54, 190, 1092, 300);
-      context.fillStyle = green; context.font = "700 25px Arial";
-      context.fillText(`ESTIMATED TAKE-HOME PER ${periodLabel.toUpperCase()}`, 88, 255);
-      context.fillStyle = navy; context.font = "700 88px Arial";
-      context.fillText(money(result!.netTakeHomePay), 88, 370);
-      context.fillStyle = muted; context.font = "400 25px Arial";
-      context.fillText("After estimated employee deductions", 88, 430);
-      const line = (label: string, value: string, y: number, strong = false) => {
-        context.fillStyle = strong ? navy : muted; context.font = `${strong ? "700" : "400"} 27px Arial`;
-        context.fillText(label, 78, y); context.textAlign = "right"; context.fillStyle = navy;
-        context.font = "700 27px Arial"; context.fillText(value, 1120, y); context.textAlign = "left";
-      };
-      const section = (label: string, y: number) => { context.fillStyle = navy; context.font = "700 31px Arial"; context.fillText(label, 78, y); };
-      section("YOUR CONTRACT", 565);
-      line("Day rate", money(poundsToPence(Number(dayRate))), 625);
-      line("Days per week", daysPerWeek, 675);
-      line("Pay frequency", frequency === "four-weekly" ? "Every four weeks" : frequency, 725);
-      const provider = UMBRELLA_PROVIDERS.find(item => item.id === umbrellaProvider);
-      line("Umbrella provider", provider?.name || "Not specified", 775);
-      line("Umbrella margin (this pay period)", money(result!.employerCosts.umbrellaMargin), 825);
-      section("PAY BREAKDOWN", 905);
-      line("Gross employment pay", money(result!.grossEmploymentPay), 965);
-      line("Income Tax", `−${money(result!.paye.estimatedTaxThisPeriod)}`, 1015);
-      line("Employee National Insurance", `−${money(result!.employeeNi.employeeNi)}`, 1065);
-      line("Total employee deductions", `−${money(result!.totalEmployeeDeductions)}`, 1115, true);
-      context.fillStyle = pale; context.fillRect(54, 1160, 1092, 115);
-      context.fillStyle = green; context.font = "700 28px Arial"; context.fillText("ESTIMATED TAKE-HOME", 82, 1205);
-      context.textAlign = "right"; context.font = "700 38px Arial"; context.fillText(money(result!.netTakeHomePay), 1115, 1220); context.textAlign = "left";
-      context.fillStyle = muted; context.font = "400 21px Arial";
-      context.fillText(`Tax code: ${taxCode}   |   Jurisdiction: ${jurisdiction.replace("-", " ")}   |   PAYE: ${payeBasis === "cumulative" ? "Cumulative" : "Week 1 / Month 1"}`, 78, 1320);
-      context.fillStyle = navy; context.font = "700 22px Arial"; context.fillText("IMPORTANT", 78, 1380);
-      context.fillStyle = muted; context.font = "400 20px Arial";
-      context.fillText("Illustrative estimate only — not a payslip, payroll guarantee or tax advice.", 78, 1420);
-      context.fillText("Actual pay depends on payroll, tax code, NI category, pension scheme", 78, 1460);
-      context.fillText("and umbrella-specific deductions. Check your own arrangements.", 78, 1490);
-      context.font = "400 18px Arial"; context.fillText(window.location.host, 78, 1560);
-      canvas.toBlob(blob => blob
-        ? resolve(new File([blob], "uk-contractor-pay-estimate.png", { type: "image/png" }))
-        : reject(new Error("Your browser could not create the share image.")), "image/png");
-    });
-  }
-
   function shareSummary(): string {
     if (!result) return "";
     return [
@@ -569,20 +514,11 @@ function App() {
     if (!result) return;
     const summary = shareSummary();
     if (typeof navigator.share === "function") {
-      if (typeof navigator.canShare === "function") {
-        try {
-          const report = await drawShareReport();
-          if (navigator.canShare({ files: [report] })) {
-            await navigator.share({ title: "My contractor take-home estimate", text: summary, files: [report] });
-            return;
-          }
-        } catch (cause) {
-          if (cause instanceof Error && cause.name === "AbortError") return;
-          // Fall back to the accessible text summary if image generation or file sharing is unavailable.
-        }
-      }
-      try { await navigator.share({ title: "My contractor take-home estimate", text: summary }); }
-      catch (cause) {
+      try {
+        // Keep the general share action text-only. Some iOS share targets accept
+        // text but silently fail when an image is included in the share payload.
+        await navigator.share({ title: "My contractor take-home estimate", text: summary });
+      } catch (cause) {
         if (cause instanceof Error && cause.name === "AbortError") return;
         window.location.href = `https://wa.me/?text=${encodeURIComponent(summary)}`;
       }
