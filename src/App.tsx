@@ -249,7 +249,7 @@ function App() {
   const [pensionGrossToDate, setPensionGrossToDate] = useSessionState("pensionGrossToDate", (""));
   const [studentLoanPlan, setStudentLoanPlan] = useSessionState<StudentLoanPlan | "none">("studentLoanPlan", "none");
   const [postgraduateLoan, setPostgraduateLoan] = useSessionState("postgraduateLoan", (false));
-  const [pensionEnabled, setPensionEnabled] = useSessionState("pensionEnabled", (false));
+  const [pensionEnabled, setPensionEnabled] = useSessionState("workplacePensionEnabled", (true));
   const [employeePensionRate, setEmployeePensionRate] = useSessionState("employeePensionRate", ("5"));
   const [pensionMethod, setPensionMethod] = useSessionState<PensionTaxReliefMethod>("pensionMethod", "relief-at-source");
   const [employerPensionRate, setEmployerPensionRate] = useSessionState("employerPensionRate", ("3"));
@@ -350,7 +350,8 @@ function App() {
       const rate = numberFrom(dayRate, "Day rate", 0.01);
       const days = numberFrom(daysPerWeek, "Days worked per week", 0.1, 7);
       const weeklyMargin = numberFrom(umbrellaMarginPerWeek, "Umbrella margin per week");
-      const employerPension = numberFrom(employerPensionRate, "Employer pension rate", 0, 100);
+      // Auto-enrolment: employee and employer contributions start and stop together.
+      const employerPension = pensionEnabled ? numberFrom(employerPensionRate, "Employer pension rate", 0, 100) : 0;
       const levy = numberFrom(levyRate, "Apprenticeship Levy allocation", 0, 0.5);
       const employeeRate = numberFrom(employeePensionRate, "Employee pension rate", 0, 100);
       const period = numberFrom(periodNumber, "Pay period number", 1, TAX_PERIODS[frequency]);
@@ -678,11 +679,8 @@ function App() {
                 </div>
                 <details className="advanced-options">
                   <summary>Advanced assignment cost assumptions</summary>
-                  <p className="inline-guidance">Pre-filled with what most umbrellas take from the assignment rate. Check your Key Information Document and change them if yours differ.</p>
+                  <p className="inline-guidance">Pre-filled with what most umbrellas take from the assignment rate. Check your Key Information Document and change it if yours differs. The employer pension is set with your workplace pension in section 3.</p>
                   <div className="field-grid compact-grid">
-                    <Field label="Employer pension cost (% of qualifying earnings)" hint="3% is the auto-enrolment minimum, worked out on qualifying earnings. Set to 0 if you have opted out of the workplace pension.">
-                      <div className="input-with-suffix"><input inputMode="decimal" type="number" min="0" max="100" step="0.1" value={employerPensionRate} onChange={e => setEmployerPensionRate(e.target.value)} /><span>%</span></div>
-                    </Field>
                     <Field label="Apprenticeship Levy allocation" hint="Most large umbrellas pass on the 0.5% levy. Set to 0 if your umbrella confirms it does not.">
                       <div className="input-with-suffix"><input inputMode="decimal" type="number" min="0" max="0.5" step="0.01" value={levyRate} onChange={e => setLevyRate(e.target.value)} /><span>%</span></div>
                     </Field>
@@ -750,9 +748,37 @@ function App() {
               </div>
 
               <div className="form-section">
-                <h3><span className="number-chip">3</span> Optional deductions</h3>
+                <h3><span className="number-chip">3</span> Pension and student loans</h3>
+                <div className="toggle-row">
+                  <div>
+                    <strong id="pension-toggle-label">Workplace pension (auto-enrolment)</strong>
+                    <span id="pension-toggle-description">On by default: umbrellas must enrol eligible workers. Turn off if you have opted out; both your and the employer contributions then stop.</span>
+                  </div>
+                  <label className="switch">
+                    <input type="checkbox" aria-labelledby="pension-toggle-label" aria-describedby="pension-toggle-description" checked={pensionEnabled} onChange={e => setPensionEnabled(e.target.checked)} />
+                    <span className="switch-track" />
+                  </label>
+                </div>
+
+                {pensionEnabled ? (
+                  <div className="field-grid compact-grid pension-fields">
+                    <Field label="Employee contribution" hint="Percentage of statutory qualifying earnings, not your full gross employment pay. Your scheme may use a different pensionable-pay basis.">
+                      <div className="input-with-suffix"><input inputMode="decimal" type="number" min="0" max="100" step="0.1" value={employeePensionRate} onChange={e => setEmployeePensionRate(e.target.value)} /><span>%</span></div>
+                    </Field>
+                    <Field label="Employer pension cost (% of qualifying earnings)" hint="3% is the auto-enrolment minimum, worked out on qualifying earnings. It is funded from your assignment rate before gross pay.">
+                      <div className="input-with-suffix"><input inputMode="decimal" type="number" min="0" max="100" step="0.1" value={employerPensionRate} onChange={e => setEmployerPensionRate(e.target.value)} /><span>%</span></div>
+                    </Field>
+                    <Field label="Pension tax treatment" hint="Relief at source: 80% is deducted from pay and the pension provider adds 20% basic-rate relief. Net pay: the full contribution reduces Income Tax pay, but not National Insurance pay. Check your scheme or umbrella payslip if you are unsure which method applies.">
+                      <select value={pensionMethod} onChange={e => setPensionMethod(e.target.value as PensionTaxReliefMethod)}>
+                        <option value="relief-at-source">Relief at source</option>
+                        <option value="net-pay">Net pay</option>
+                      </select>
+                    </Field>
+                  </div>
+                ) : null}
+
                 <details className="optional-deductions">
-                  <summary>Student loans and pension <span>Open only if these apply to you</span></summary>
+                  <summary>Student loans <span>Open only if this applies to you</span></summary>
                 <div className="field-grid">
                   <Field label="Student loan plan">
                     <select value={studentLoanPlan} onChange={e => setStudentLoanPlan(e.target.value as StudentLoanPlan | "none")}>
@@ -770,33 +796,6 @@ function App() {
                     </select>
                   </Field>
                 </div>
-
-                <div className="toggle-row">
-                  <div>
-                    <strong id="pension-toggle-label">Include an employee pension contribution</strong>
-                    <span id="pension-toggle-description">Uses the statutory qualifying-earnings band as an illustration.</span>
-                  </div>
-                  <label className="switch">
-                    <input type="checkbox" aria-labelledby="pension-toggle-label" aria-describedby="pension-toggle-description" checked={pensionEnabled} onChange={e => setPensionEnabled(e.target.checked)} />
-                    <span className="switch-track" />
-                  </label>
-                </div>
-
-                {pensionEnabled ? (
-                  <div className="field-grid compact-grid">
-                    <Field label="Employee contribution" hint="Percentage of statutory qualifying earnings, not your full gross employment pay. Your scheme may use a different pensionable-pay basis.">
-                      <div className="input-with-suffix"><input inputMode="decimal" type="number" min="0" max="100" step="0.1" value={employeePensionRate} onChange={e => setEmployeePensionRate(e.target.value)} /><span>%</span></div>
-                    </Field>
-                    <Field label="Pension tax treatment" hint="Relief at source: 80% is deducted from pay and the pension provider adds 20% basic-rate relief. Net pay: the full contribution reduces Income Tax pay, but not National Insurance pay. Check your scheme or umbrella payslip if you are unsure which method applies.">
-                      <select value={pensionMethod} onChange={e => setPensionMethod(e.target.value as PensionTaxReliefMethod)}>
-                        <option value="relief-at-source">Relief at source</option>
-                        <option value="net-pay">Net pay</option>
-                      </select>
-                    </Field>
-                  </div>
-                ) : null}
-
-
                 </details>
               </div>
 
