@@ -149,59 +149,6 @@ test("calculator inputs and result recover after a full page reload", async ({ p
   await expect(page.getByLabel(/Umbrella margin per week/)).toHaveValue("25");
 });
 
-test("general estimate sharing uses a text-only native share payload", async ({ page }) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, "canShare", { configurable: true, value: (data: ShareData) => Boolean(data.files?.length) });
-    Object.defineProperty(navigator, "share", {
-      configurable: true,
-      value: async (payload: ShareData) => {
-        (window as typeof window & { __sharePayload?: ShareData }).__sharePayload = payload;
-      }
-    });
-  });
-  await page.goto("/");
-  await page.getByLabel(/Contract day rate/).fill("500");
-  await page.getByLabel(/Umbrella margin per week/).fill("25");
-  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
-  await page.getByRole("button", { name: /Share my result/ }).click();
-
-  await expect.poll(() => page.evaluate(() => Boolean((window as typeof window & { __sharePayload?: ShareData }).__sharePayload))).toBe(true);
-  const payload = await page.evaluate(() =>
-    (window as typeof window & { __sharePayload?: ShareData }).__sharePayload
-  );
-  expect(payload?.title).toBe("My contractor take-home estimate");
-  expect(payload?.text).toContain("£6,242.12");
-  expect(payload?.text).toContain("• Day rate: £500.00");
-  expect(payload?.text).toContain("Illustrative estimate only");
-  expect(payload?.files).toBeUndefined();
-});
-
-test("result sharing uses the native share sheet with a transparent estimate summary", async ({ page }) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, "canShare", { configurable: true, value: () => false });
-    Object.defineProperty(navigator, "share", {
-      configurable: true,
-      value: async (payload: ShareData) => {
-        (window as typeof window & { __sharePayload?: ShareData }).__sharePayload = payload;
-      }
-    });
-  });
-  await page.goto("/");
-  await page.getByLabel(/Contract day rate/).fill("500");
-  await page.getByLabel(/Umbrella margin per week/).fill("25");
-  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
-  await page.getByRole("button", { name: /Share my result/ }).click();
-
-  await expect.poll(() => page.evaluate(() => Boolean((window as typeof window & { __sharePayload?: ShareData }).__sharePayload))).toBe(true);
-  const payload = await page.evaluate(() =>
-    (window as typeof window & { __sharePayload?: ShareData }).__sharePayload
-  );
-  expect(payload?.title).toBe("My contractor take-home estimate");
-  expect(payload?.text).toContain("£6,242.12");
-  expect(payload?.text).toContain("• Day rate: £500.00");
-  expect(payload?.text).toContain("Illustrative estimate only");
-});
-
 test("contract estimates can be saved, compared, removed and recovered locally", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
@@ -267,23 +214,14 @@ test("dedicated WhatsApp link opens with a pre-filled estimate summary", async (
 });
 
 test("shared summary reconciles from assignment income to take-home, including pension and student loan", async ({ page }) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, "share", {
-      configurable: true,
-      value: async (payload: ShareData) => {
-        (window as typeof window & { __sharePayload?: ShareData }).__sharePayload = payload;
-      }
-    });
-  });
   await page.goto("/");
   await page.getByLabel(/Contract day rate/).fill("500");
   await page.getByLabel(/Umbrella margin per week/).fill("25");
   await page.getByText("Student loans and pension").click();
   await page.getByLabel("Student loan plan").selectOption("plan-2");
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
-  await page.getByRole("button", { name: /Share my result/ }).click();
-  await expect.poll(() => page.evaluate(() => Boolean((window as typeof window & { __sharePayload?: ShareData }).__sharePayload))).toBe(true);
-  const text = (await page.evaluate(() => (window as typeof window & { __sharePayload?: ShareData }).__sharePayload?.text)) ?? "";
+  const href = await page.getByRole("link", { name: /Email my result/ }).getAttribute("href");
+  const text = decodeURIComponent(href!.split("&body=")[1]!).replace(/\r\n/g, "\n");
 
   expect(text).toContain("• Paid: Monthly · tax code 1257L · England");
   expect(text).toContain("• Umbrella margin: £108.33 per month");
@@ -298,7 +236,6 @@ test("shared summary reconciles from assignment income to take-home, including p
   expect(assignment - deductions).toBe(takeHome);
   expect(text).toContain(`Take-home: ${(takeHome / 100).toLocaleString("en-GB", { style: "currency", currency: "GBP" })} per month`);
 });
-
 test("Email my result opens a mail draft with a subject, line breaks and a reconciling breakdown", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel(/Contract day rate/).fill("500");
@@ -334,23 +271,23 @@ test("WhatsApp summary bolds the take-home figure and names the selected umbrell
   expect(text).toContain("• Umbrella: Giant Professional · margin");
 });
 
-test("without a share sheet, Share my result copies the summary and stays on the page", async ({ page, context, browserName }) => {
+test("result offers WhatsApp and Email as the main share actions, with Copy summary as a fallback", async ({ page, context, browserName }) => {
   test.skip(browserName !== "chromium", "Clipboard permissions are granted through Chromium only.");
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, "share", { configurable: true, value: undefined });
-  });
   await page.goto("/");
   await page.getByLabel(/Contract day rate/).fill("500");
   await page.getByLabel(/Umbrella margin per week/).fill("25");
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
-  await page.getByRole("button", { name: /Share my result/ }).click();
-  await expect(page.locator(".share-notice")).toHaveText("Estimate copied. Paste it into an email, message or document.");
+  await expect(page.getByRole("link", { name: /Share via WhatsApp/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Email my result/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Share my result/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Copy summary" }).click();
+  await expect(page.locator(".share-notice")).toHaveText("Summary copied. Paste it into a message, email or document.");
   expect(new URL(page.url()).hostname).toBe("127.0.0.1");
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toContain("Take-home: £6,242.12 per month");
+  expect(copied).toContain("WHERE THE MONEY GOES (per month)");
 });
-
 test("calculator renders and produces an umbrella PAYE estimate", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle(/UK Contractor Pay Checker/);
