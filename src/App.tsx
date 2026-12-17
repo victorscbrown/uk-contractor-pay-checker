@@ -497,16 +497,25 @@ function App() {
   function shareSummary(): string {
     if (!result) return "";
     return [
-      "UK Contractor Pay Checker — illustrative estimate",
-      `Estimated take-home per ${periodLabel}: ${money(result.netTakeHomePay)}`,
-      `Contract day rate: ${money(poundsToPence(Number(dayRate)))}, ${daysPerWeek} days per week`,
-      `Umbrella margin: ${money(result.employerCosts.umbrellaMargin)} per ${periodLabel}`,
-      `Gross employment pay: ${money(result.grossEmploymentPay)}`,
-      `Income Tax: ${money(result.paye.estimatedTaxThisPeriod)}`,
-      `Employee National Insurance: ${money(result.employeeNi.employeeNi)}`,
-      `Tax code: ${taxCode}; jurisdiction: ${jurisdiction.replace("-", " ")}`,
+      "UK CONTRACTOR PAY CHECKER",
+      "MY TAKE-HOME ESTIMATE",
+      "",
+      `Take-home: ${money(result.netTakeHomePay)} per ${periodLabel}`,
+      "",
+      "CONTRACT",
+      `• Day rate: ${money(poundsToPence(Number(dayRate)))}`,
+      `• Working pattern: ${daysPerWeek} days per week`,
+      `• Umbrella margin: ${money(result.employerCosts.umbrellaMargin)} per ${periodLabel}`,
+      "",
+      "PAY BREAKDOWN",
+      `• Gross employment pay: ${money(result.grossEmploymentPay)}`,
+      `• Income Tax: ${money(result.paye.estimatedTaxThisPeriod)}`,
+      `• Employee National Insurance: ${money(result.employeeNi.employeeNi)}`,
+      "",
+      `Tax code: ${taxCode} · ${jurisdiction.replace("-", " ")}`,
+      "",
       "Illustrative estimate only — not a payslip, payroll guarantee or tax advice.",
-      window.location.origin
+      `Calculate your own estimate: ${window.location.origin}`
     ].join("\n");
   }
 
@@ -520,7 +529,9 @@ function App() {
         await navigator.share({ title: "My contractor take-home estimate", text: summary });
       } catch (cause) {
         if (cause instanceof Error && cause.name === "AbortError") return;
-        window.location.href = `https://wa.me/?text=${encodeURIComponent(summary)}`;
+        // Do not silently redirect a failed general share into WhatsApp.
+        // Offer an email fallback instead; WhatsApp has its own explicit action. 
+        window.location.href = `mailto:?subject=${encodeURIComponent("My contractor take-home estimate")}&body=${encodeURIComponent(summary)}`;
       }
     } else window.location.href = `https://wa.me/?text=${encodeURIComponent(summary)}`;
   }
