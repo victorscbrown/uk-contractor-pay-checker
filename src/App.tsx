@@ -254,6 +254,7 @@ function App() {
   const [pensionMethod, setPensionMethod] = useSessionState<PensionTaxReliefMethod>("pensionMethod", "relief-at-source");
   const [employerPensionRate, setEmployerPensionRate] = useSessionState("employerPensionRate", ("3"));
   const [levyRate, setLevyRate] = useSessionState("levyRate", ("0.5"));
+  const [shareNotice, setShareNotice] = useState("");
   const [holidayEnabled, setHolidayEnabled] = useSessionState("holidayEnabled", (false));
   const [holidayWorker, setHolidayWorker] = useSessionState<"irregular-hours" | "part-year">("holidayWorker", "irregular-hours");
   const [holidayTreatment, setHolidayTreatment] = useSessionState<"accrue-and-pay-when-taken" | "rolled-up">("holidayTreatment", "accrue-and-pay-when-taken");
@@ -341,6 +342,7 @@ function App() {
   function calculate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+    setShareNotice("");
     try {
       if (holidayEnabled && jurisdiction === "northern-ireland") {
         throw new RangeError("Holiday-pay estimates are not available for Northern Ireland. The current estimator covers England, Scotland and Wales only; turn off holiday-pay treatment to calculate take-home without a holiday-pay estimate.");
@@ -495,25 +497,42 @@ function App() {
     setComparisonScenarios(current => current.filter(scenario => scenario.id !== id));
   }
 
-  function shareSummary(): string {
+  function shareSummary(format: "plain" | "whatsapp" = "plain"): string {
     if (!result) return "";
+    const bold = (text: string) => (format === "whatsapp" ? `*${text}*` : text);
+    const minus = (pence: number) => `−${money(pence)}`;
+    const jurisdictionName = ({ england: "England", wales: "Wales", scotland: "Scotland", "northern-ireland": "Northern Ireland" } as Record<string, string>)[jurisdiction] ?? jurisdiction;
+    const frequencyName = ({ weekly: "Weekly", fortnightly: "Fortnightly", "four-weekly": "Every four weeks", monthly: "Monthly" } as Record<string, string>)[frequency] ?? frequency;
+    const days = Number(daysPerWeek);
+    const providerName = UMBRELLA_PROVIDERS.find(item => item.id === umbrellaProvider && item.id !== "unsure")?.name;
+    const employerCosts = result.employerCosts.umbrellaMargin + result.employerCosts.employerNationalInsurance +
+      result.employerCosts.apprenticeshipLevy + result.employerCosts.employerPension;
+    const optionalLines = [
+      result.employeePensionPayrollDeduction > 0 ? `• Employee pension: ${minus(result.employeePensionPayrollDeduction)}` : null,
+      studentLoan > 0 ? `• Student loan: ${minus(studentLoan)}` : null,
+      postgraduate > 0 ? `• Postgraduate loan: ${minus(postgraduate)}` : null
+    ].filter((line): line is string => line !== null);
     return [
       "UK CONTRACTOR PAY CHECKER",
-      "MY TAKE-HOME ESTIMATE",
+      "My take-home estimate",
       "",
-      `Take-home: ${money(result.netTakeHomePay)} per ${periodLabel}`,
+      bold(`Take-home: ${money(result.netTakeHomePay)} per ${periodLabel}`),
       "",
       "CONTRACT",
-      `• Day rate: ${money(poundsToPence(Number(dayRate)))}`,
-      `• Working pattern: ${daysPerWeek} days per week`,
-      `• Umbrella margin: ${money(result.employerCosts.umbrellaMargin)} per ${periodLabel}`,
+      `• Day rate: ${money(poundsToPence(Number(dayRate)))} × ${days} ${days === 1 ? "day" : "days"} a week`,
+      `• Paid: ${frequencyName} · tax code ${taxCode.trim()} · ${jurisdictionName}`,
+      providerName
+        ? `• Umbrella: ${providerName} · margin ${money(result.employerCosts.umbrellaMargin)} per ${periodLabel}`
+        : `• Umbrella margin: ${money(result.employerCosts.umbrellaMargin)} per ${periodLabel}`,
       "",
-      "PAY BREAKDOWN",
-      `• Gross employment pay: ${money(result.grossEmploymentPay)}`,
-      `• Income Tax: ${money(result.paye.estimatedTaxThisPeriod)}`,
-      `• Employee National Insurance: ${money(result.employeeNi.employeeNi)}`,
-      "",
-      `Tax code: ${taxCode} · ${jurisdiction.replace("-", " ")}`,
+      `WHERE THE MONEY GOES (per ${periodLabel})`,
+      `• Assignment income: ${money(result.assignment.assignmentIncome)}`,
+      `• Umbrella margin and employer costs: ${minus(employerCosts)}`,
+      `• Gross pay: ${money(result.grossEmploymentPay)}`,
+      `• Income Tax: ${minus(result.paye.estimatedTaxThisPeriod)}`,
+      `• Employee National Insurance: ${minus(result.employeeNi.employeeNi)}`,
+      ...optionalLines,
+      `• Take-home: ${money(result.netTakeHomePay)}`,
       "",
       "Illustrative estimate only — not a payslip, payroll guarantee or tax advice.",
       `Calculate your own estimate: ${window.location.origin}`
@@ -522,19 +541,26 @@ function App() {
 
   async function shareResult() {
     if (!result) return;
+    setShareNotice("");
     const summary = shareSummary();
     if (typeof navigator.share === "function") {
       try {
         // Keep the general share action text-only. Some iOS share targets accept
         // text but silently fail when an image is included in the share payload.
         await navigator.share({ title: "My contractor take-home estimate", text: summary });
+        return;
       } catch (cause) {
         if (cause instanceof Error && cause.name === "AbortError") return;
-        // Do not silently redirect a failed general share into WhatsApp.
-        // Offer an email fallback instead; WhatsApp has its own explicit action. 
-        window.location.href = `mailto:?subject=${encodeURIComponent("My contractor take-home estimate")}&body=${encodeURIComponent(summary)}`;
+        // Fall through to copying; WhatsApp has its own explicit action.
       }
-    } else window.location.href = `https://wa.me/?text=${encodeURIComponent(summary)}`;
+    }
+    // No share sheet (for example desktop Firefox) or it failed: stay on the page and copy the summary.
+    try {
+      await navigator.clipboard.writeText(summary);
+      setShareNotice("Estimate copied. Paste it into an email, message or document.");
+    } catch {
+      window.location.href = `mailto:?subject=${encodeURIComponent("My contractor take-home estimate")}&body=${encodeURIComponent(summary)}`;
+    }
   }
 
   const periodLabel = frequency === "monthly" ? "month" : frequency === "weekly" ? "week" : frequency === "fortnightly" ? "fortnight" : "4-week period";
@@ -906,8 +932,9 @@ function App() {
                   ) : null}
                   <div className="result-total"><span>Estimated take-home</span><strong>{money(result.netTakeHomePay)}</strong></div>
                   <button className="share-result-button" type="button" onClick={shareResult}>Share my result <span aria-hidden="true">↗</span></button>
-                  <a className="share-result-button whatsapp-share-button" href={`https://wa.me/?text=${encodeURIComponent(shareSummary())}`} target="_blank" rel="noopener noreferrer">Share via WhatsApp <span aria-hidden="true">↗</span></a>
-                  <p className="share-result-note">Use the dedicated WhatsApp link or choose Mail and other available apps from the share sheet. Nothing is sent until you choose a recipient and send it.</p>
+                  <a className="share-result-button whatsapp-share-button" href={`https://wa.me/?text=${encodeURIComponent(shareSummary("whatsapp"))}`} target="_blank" rel="noopener noreferrer">Share via WhatsApp <span aria-hidden="true">↗</span><span className="sr-only"> (opens WhatsApp in a new tab)</span></a>
+                  <p className="share-notice" role="status" aria-live="polite">{shareNotice}</p>
+                  <p className="share-result-note">Share my result opens your share sheet for Mail, Messages and other apps, or copies the summary if your browser has no share sheet. Nothing is sent until you choose a recipient and send it.</p>
                   <button className="save-comparison-button" type="button" onClick={saveScenario} disabled={!comparisonSnapshot || comparisonScenarios.length >= 3}>
                     {comparisonScenarios.length >= 3 ? "Three estimates saved — remove one to add another" : "Save this estimate for comparison"}
                   </button>

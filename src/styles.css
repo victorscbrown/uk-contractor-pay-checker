@@ -498,3 +498,6 @@ main { max-width: 1180px; margin: 0 auto; padding: 48px 28px 64px; }
   .comparison-heading { flex-wrap: wrap; }
   .comparison-card { padding: 12px; }
 }
+
+.share-notice { margin: 8px 0 0; color: #075f53; font-size: 13px; font-weight: 600; text-align: center; }
+.share-notice:empty { display: none; }
