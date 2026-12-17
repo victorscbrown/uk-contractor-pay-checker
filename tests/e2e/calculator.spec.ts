@@ -35,9 +35,9 @@ test("field labels and helper descriptions remain distinct through nested input 
   await expect(pensionTreatment).toHaveAccessibleDescription("Relief at source: 80% is deducted from pay and the pension provider adds 20% basic-rate relief. Net pay: the full contribution reduces Income Tax pay, but not National Insurance pay. Check your scheme or umbrella payslip if you are unsure which method applies.");
 
   await page.locator("details.advanced-options").locator(":scope > summary").click();
-  const employerPension = page.getByRole("spinbutton", { name: "Employer pension cost (% of gross)" });
-  await expect(employerPension).toHaveAccessibleName("Employer pension cost (% of gross)");
-  await expect(employerPension).toHaveAccessibleDescription("Only enter this if your umbrella confirms it is funded from the assignment rate.");
+  const employerPension = page.getByRole("spinbutton", { name: "Employer pension cost (% of qualifying earnings)" });
+  await expect(employerPension).toHaveAccessibleName("Employer pension cost (% of qualifying earnings)");
+  await expect(employerPension).toHaveAccessibleDescription("3% is the auto-enrolment minimum, worked out on qualifying earnings. Set to 0 if you have opted out of the workplace pension.");
 });
 
 test("every visible form control has an accessible name across optional and advanced states", async ({ page }) => {
@@ -138,13 +138,13 @@ test("calculator inputs and result recover after a full page reload", async ({ p
   await page.getByLabel(/Contract day rate/).fill("500");
   await page.getByLabel(/Umbrella margin per week/).fill("25");
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
-  await expect(page.locator(".net-figure")).toContainText("£6,320.91");
+  await expect(page.locator(".net-figure")).toContainText("£6,242.12");
 
   await page.screenshot({ animations: "disabled" });
   await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
   await page.reload();
 
-  await expect(page.locator(".net-figure")).toContainText("£6,320.91");
+  await expect(page.locator(".net-figure")).toContainText("£6,242.12");
   await expect(page.getByLabel(/Contract day rate/)).toHaveValue("500");
   await expect(page.getByLabel(/Umbrella margin per week/)).toHaveValue("25");
 });
@@ -170,7 +170,7 @@ test("general estimate sharing uses a text-only native share payload", async ({ 
     (window as typeof window & { __sharePayload?: ShareData }).__sharePayload
   );
   expect(payload?.title).toBe("My contractor take-home estimate");
-  expect(payload?.text).toContain("£6,320.91");
+  expect(payload?.text).toContain("£6,242.12");
   expect(payload?.text).toContain("• Day rate: £500.00");
   expect(payload?.text).toContain("Illustrative estimate only");
   expect(payload?.files).toBeUndefined();
@@ -197,7 +197,7 @@ test("result sharing uses the native share sheet with a transparent estimate sum
     (window as typeof window & { __sharePayload?: ShareData }).__sharePayload
   );
   expect(payload?.title).toBe("My contractor take-home estimate");
-  expect(payload?.text).toContain("£6,320.91");
+  expect(payload?.text).toContain("£6,242.12");
   expect(payload?.text).toContain("• Day rate: £500.00");
   expect(payload?.text).toContain("Illustrative estimate only");
 });
@@ -260,7 +260,7 @@ test("dedicated WhatsApp link opens with a pre-filled estimate summary", async (
   const href = await whatsappLink.getAttribute("href");
   expect(href).toContain("https://wa.me/?text=");
   const sharedText = decodeURIComponent(new URL(href!).searchParams.get("text") ?? "");
-  expect(sharedText).toContain("£6,320.91");
+  expect(sharedText).toContain("£6,242.12");
   expect(sharedText).toContain("• Day rate: £500.00");
   expect(sharedText).toContain("Illustrative estimate only");
   expect(sharedText).toContain("http://127.0.0.1:4173");
@@ -371,8 +371,11 @@ test("standard estimate keeps specialist payroll and holiday fields out of the d
   await expect(advancedCosts).not.toHaveAttribute("open", "");
   await expect(advancedCosts.getByText("Advanced assignment cost assumptions")).toBeVisible();
   await advancedCosts.locator(":scope > summary").click();
-  await expect(advancedCosts.getByLabel("Employer pension cost (% of gross)")).toBeVisible();
+  await expect(advancedCosts.getByLabel("Employer pension cost (% of qualifying earnings)")).toBeVisible();
   await expect(advancedCosts.getByLabel("Apprenticeship Levy allocation")).toBeVisible();
+  // Defaults reflect typical umbrella practice: auto-enrolment minimum and the levy passed on.
+  await expect(advancedCosts.getByLabel("Employer pension cost (% of qualifying earnings)")).toHaveValue("3");
+  await expect(advancedCosts.getByLabel("Apprenticeship Levy allocation")).toHaveValue("0.5");
   await expect(page.locator(".optional-deductions details.advanced-options")).toHaveCount(0);
 });
 
