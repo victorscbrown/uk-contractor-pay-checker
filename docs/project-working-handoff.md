@@ -158,3 +158,23 @@
 - Exact preview deployment: https://98099a72.uk-contractor-pay-checker.pages.dev. Branch alias: https://holiday-pay-review.uk-contractor-pay-checker.pages.dev.
 - Product-owner acceptance script remains unexecuted; manual screen-reader and physical-device checks remain outstanding. Do not label this build RC.
 - PR #1 remains open, draft and unmerged. Production branch/deployment untouched. Continue the substantive calculation/UX review and then obtain actual human test observations; no merge, promotion, domain or hosting work at this stage.
+
+
+## Independent cross-check and result-panel condensing — 17 December 2026
+
+- **Independent calculation cross-check (RC workstream 1):** 576 scenarios against a separately written engine (`develop` @ `8f3cbf3`). Assignment reconciliation, employee NI, pension and student loans agree within 1p. Income tax differs by -10p to +44p per period because this app applies HMRC whole-pound and block free-pay rules. No calculation defect found. Evidence: [independent-engine-cross-check-2026-12-17.md](independent-engine-cross-check-2026-12-17.md), commit `1726b6a`.
+- **Open product-owner decision (blocks RC freeze):** the employer pension cost is charged on total gross pay, while the employee pension uses qualifying earnings. A user entering a KID's "3% of qualifying earnings" sees take-home understated by about £12/week at £400/day and £25/week at £600/day. Recommendation: switch the employer basis to qualifying earnings. Related default questions: employer pension 0% and levy 0% versus typical umbrella practice (3% and 0.5%).
+- **Result panel UX (RC workstream 2):** on mobile, seven dense caveats sat between the headline and the breakdown. Commit `a26d427` keeps one always-visible caveat and moves the full list into a collapsed "Show all assumptions" disclosure. It also omits the pension-scheme caveat when no pension is included and removes the WhatsApp button underline. Browser test `4cc36f7`. No calculation logic changed.
+- **CI:** push [50078206704](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/50078206704) and PR [50078219442](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/50078219442) passed, including audit, typecheck, 145 unit tests, build and desktop/mobile Playwright. Local run: 66 browser tests passed, 6 skipped.
+- **Journey review (local build, desktop 1366px and iPhone 13 emulation):** no console or page errors. Empty submit is blocked with native validation. Editing an input clears the previous result, so no stale figure is shown. A K code is blocked with an actionable message and entries are retained. Parasol stays blank by design. Phone calculation scrolls to the result.
+- **Housekeeping:** added `.gitignore` (`0ef9feb`). A `develop` branch exists from this session holding the independent engine. It is not part of the release path; the product owner may delete it from GitHub's Branches page.
+- Production branch, production deployment and PR #1 state unchanged (draft, unmerged).
+
+### RC gates still open
+
+1. Product-owner decision on employer pension basis and defaults, then implement and test.
+2. Physical-iPhone retest of screenshot/lock recovery and share image on the latest preview.
+3. Manual keyboard-only pass, VoiceOver (iPhone) and NVDA (Windows), recorded with device, version and outcome.
+4. Synthetic-data network/storage inspection and header check on the exact RC preview.
+5. RC freeze: tag the candidate commit, deploy to a dedicated preview, record CI and smoke results.
+6. Product-owner acceptance using `product-owner-acceptance-test-script.md`.
