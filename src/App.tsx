@@ -142,7 +142,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   );
 }
 
-const RECOVERY_TTL_MS = 30 * 60 * 1000;
+const RECOVERY_TTL_MS = 10 * 60 * 1000;
 const RECOVERY_STORAGE_PREFIX = "ukcpc:v2:";
 const RECOVERY_ACTIVITY_KEY = `${RECOVERY_STORAGE_PREFIX}lastActivityAt`;
 
@@ -212,6 +212,24 @@ function refreshRecoveryExpiry(lastActivityAt: number): void {
   }
 }
 
+/** True when unexpired details from an earlier visit (a day rate or saved comparisons) are on this device. */
+function hasRestorableRecovery(): boolean {
+  enforceRecoveryExpiry();
+  try {
+    for (const key of ["dayRate", "comparisonScenarios"]) {
+      const raw = window.localStorage.getItem(`${RECOVERY_STORAGE_PREFIX}${key}`);
+      if (!raw) continue;
+      const record = JSON.parse(raw) as { value?: unknown; expiresAt?: number };
+      const value = record.value;
+      const present = Array.isArray(value) ? value.length > 0 : typeof value === "string" ? value.trim() !== "" : false;
+      if (present && typeof record.expiresAt === "number" && record.expiresAt > Date.now()) return true;
+    }
+  } catch {
+    // Storage restrictions must not interrupt calculator use.
+  }
+  return false;
+}
+
 function useSessionState<T>(key: string, initialValue: T): [T, Dispatch<SetStateAction<T>>] {
   const storageKey = `ukcpc:v2:${key}`;
   const [value, setValue] = useState<T>(() => {
@@ -256,6 +274,8 @@ function useSessionState<T>(key: string, initialValue: T): [T, Dispatch<SetState
 }
 
 function App() {
+  // Read before any saved value is loaded, so the notice reflects what this visit restored.
+  const [restoredFromDevice, setRestoredFromDevice] = useState(hasRestorableRecovery);
   const [dayRate, setDayRate] = useSessionState("dayRate", (""));
   const [daysPerWeek, setDaysPerWeek] = useSessionState("daysPerWeek", ("5"));
   const [umbrellaMarginPerWeek, setUmbrellaMarginPerWeek] = useSessionState("umbrellaMarginPerWeek", (""));
@@ -563,6 +583,12 @@ function App() {
     ].join("\n");
   }
 
+  function startAgain() {
+    // Remove everything saved on this device and reload to a blank form.
+    clearRecoveryStorage();
+    window.location.reload();
+  }
+
   async function copySummary() {
     if (!result) return;
     const summary = shareSummary();
@@ -660,9 +686,15 @@ function App() {
               
             </div>
 
+            {restoredFromDevice && !result ? (
+              <div className="restore-notice" role="status">
+                  <span>We’ve restored your last estimate from this device.</span>
+                  <button type="button" className="restore-start-again" onClick={startAgain}>Start again</button>
+                </div>
+            ) : null}
             <form
               onSubmit={calculate}
-              onChange={() => { setResult(null); setError(null); }}
+              onChange={() => { setResult(null); setError(null); setRestoredFromDevice(false); }}
               onInvalidCapture={event => {
                 // Open the settings panel so the browser can show the message on a field inside it.
                 if (settingsRef.current && (event.target as HTMLElement).closest(".settings-panel")) settingsRef.current.open = true;
@@ -908,7 +940,7 @@ function App() {
 
               {error ? <div id="calculation-error" className="error-message" role="alert" tabIndex={-1} ref={errorRef}><strong>We couldn’t calculate your estimate.</strong><span>{error} Your entries have been kept. Correct the issue and calculate again.</span></div> : null}
               <button className="calculate-button" type="submit">Calculate my take-home <span aria-hidden="true">→</span></button>
-              <p className="privacy-note">Your inputs and estimate are saved locally in this browser while you are active, so they can be restored after a reload or interruption. They are not sent to our servers. Saved data is cleared after 30 minutes of inactivity.</p>
+              <p className="privacy-note">Your details stay in this browser and are never sent to our servers. They are kept for 10 minutes after you stop using the page, so a screenshot or switching apps doesn’t lose them. Use Start again to clear them sooner.</p>
             </form>
           </section>
 
@@ -922,6 +954,12 @@ function App() {
                 <span className="section-kicker">YOUR ESTIMATE</span>
                 <span className="estimate-tag">Illustrative</span>
               </div>
+              {result && restoredFromDevice ? (
+                <div className="restore-notice" role="status">
+                  <span>We’ve restored your last estimate from this device.</span>
+                  <button type="button" className="restore-start-again" onClick={startAgain}>Start again</button>
+                </div>
+              ) : null}
               {result ? (
                 <>
                   <p className="result-caption">Estimated take-home per {periodLabel}</p>
@@ -1001,6 +1039,7 @@ function App() {
                     {comparisonScenarios.length >= 3 ? "Three estimates saved — remove one to add another" : "Save this estimate for comparison"}
                   </button>
                   <p className="comparison-prompt">Comparing contract offers? Save each estimate here or share it to review your options side by side before deciding.</p>
+                  <button type="button" className="copy-summary-button start-again-button" onClick={startAgain}>Start again</button>
                 </>
               ) : (
                 <div className="empty-result">
@@ -1052,7 +1091,7 @@ function App() {
                 ) : (
                   <p className="comparison-empty">No estimates saved yet. Calculate a contract and select “Save this estimate for comparison”.</p>
                 )}
-                <p className="comparison-privacy">Saved locally on this device and cleared after 30 minutes of inactivity. Your estimates are not sent to our servers.</p>
+                <p className="comparison-privacy">Saved locally on this device and cleared after 10 minutes of inactivity. Your estimates are not sent to our servers.</p>
               </section>
             ) : null}
             {!result ? (

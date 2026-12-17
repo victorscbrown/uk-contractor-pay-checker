@@ -540,3 +540,9 @@ main { max-width: 1180px; margin: 0 auto; padding: 48px 28px 64px; }
 }
 .footer-disclaimer { flex-basis: 100%; margin: 0; color: #4f5d74; font-size: 11px; line-height: 1.5; }
 .footer { flex-wrap: wrap; }
+
+.restore-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin: 0 0 14px; padding: 10px 14px; border: 1px solid #bfe0d6; border-radius: 10px; background: #f0f8f5; color: #23324a; font-size: 13px; font-weight: 600; }
+.result-panel .restore-notice { margin-top: 14px; }
+.restore-start-again { min-height: 44px; padding: 6px 12px; border: 1px solid #087665; border-radius: 8px; background: #fff; color: #075f53; font: inherit; font-size: 13px; font-weight: 750; cursor: pointer; }
+.restore-start-again:focus-visible { outline: 3px solid #075f53; outline-offset: 2px; }
+.start-again-button { margin-top: 4px; }
