@@ -27,8 +27,9 @@
    - Tax jurisdiction: England
    - Tax code: 1257L
    - PAYE basis: non-cumulative
-   - Employee pension, student loan and holiday-pay options: off
-   - Advanced assignment cost assumptions: leave at the defaults (3% employer pension, 0.5% levy)
+   - Workplace pension: on (the default: 5% employee, 3% employer, relief at source)
+   - Student loan and holiday-pay options: off
+   - Advanced assignment cost assumptions: leave at the default (0.5% levy)
 5. Calculate.
 
 **Expected observations**
@@ -38,7 +39,7 @@
 - A short caveat appears directly under the headline result, with "Show all assumptions" opening the full list.
 - The result is clearly described as an estimate, not guaranteed payroll output.
 
-With the defaults from 17 December 2026 (3% employer pension on qualifying earnings and a 0.5% Apprenticeship Levy allocation), this scenario displays £6,242.12 monthly. An independent engine gives £6,242.06 (see independent-engine-cross-check-2026-12-17.md). The earlier £6,320.91 reference used 0% employer pension and 0% levy. Treat this only as a regression reference; report any difference rather than assuming that this value alone proves correctness.
+With the defaults from 17 December 2026 (workplace pension on at 5% employee and 3% employer on qualifying earnings, relief at source, and a 0.5% Apprenticeship Levy allocation), this scenario displays £6,095.36 monthly. With the workplace pension switched off it displays £6,297.51. Earlier references were £6,320.91 (no employer pension or levy) and £6,242.12 (employer pension and levy, but no employee pension). Treat this only as a regression reference; report any difference rather than assuming that this value alone proves correctness.
 
 ## Test 2 — Optional deductions and advanced inputs
 
