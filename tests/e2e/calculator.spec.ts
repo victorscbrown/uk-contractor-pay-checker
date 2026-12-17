@@ -171,7 +171,7 @@ test("general estimate sharing uses a text-only native share payload", async ({ 
   );
   expect(payload?.title).toBe("My contractor take-home estimate");
   expect(payload?.text).toContain("£6,320.91");
-  expect(payload?.text).toContain("Contract day rate: £500.00");
+  expect(payload?.text).toContain("• Day rate: £500.00");
   expect(payload?.text).toContain("Illustrative estimate only");
   expect(payload?.files).toBeUndefined();
 });
@@ -198,7 +198,7 @@ test("result sharing uses the native share sheet with a transparent estimate sum
   );
   expect(payload?.title).toBe("My contractor take-home estimate");
   expect(payload?.text).toContain("£6,320.91");
-  expect(payload?.text).toContain("Contract day rate: £500.00");
+  expect(payload?.text).toContain("• Day rate: £500.00");
   expect(payload?.text).toContain("Illustrative estimate only");
 });
 
@@ -261,7 +261,7 @@ test("dedicated WhatsApp link opens with a pre-filled estimate summary", async (
   expect(href).toContain("https://wa.me/?text=");
   const sharedText = decodeURIComponent(new URL(href!).searchParams.get("text") ?? "");
   expect(sharedText).toContain("£6,320.91");
-  expect(sharedText).toContain("Contract day rate: £500.00");
+  expect(sharedText).toContain("• Day rate: £500.00");
   expect(sharedText).toContain("Illustrative estimate only");
   expect(sharedText).toContain("http://127.0.0.1:4173");
 });
