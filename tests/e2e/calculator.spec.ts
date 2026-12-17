@@ -85,7 +85,7 @@ test("every visible form control has an accessible name across optional and adva
   expect(visibleControls).toBeGreaterThan(15);
 });
 
-test("expired local recovery data is discarded after 30 minutes of inactivity", async ({ page }) => {
+test("expired local recovery data is discarded after 10 minutes of inactivity", async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem("ukcpc:v2:dayRate", JSON.stringify({ value: "999", expiresAt: Date.now() - 1 }));
     localStorage.setItem("ukcpc:v2:umbrellaMarginPerWeek", JSON.stringify({ value: "99", expiresAt: Date.now() - 1 }));
@@ -105,7 +105,7 @@ test("expired local recovery data is discarded after 30 minutes of inactivity", 
 
 test("app restart does not reset an expired inactivity deadline or retain comparisons", async ({ page }) => {
   await page.addInitScript(() => {
-    const expiredActivity = Date.now() - (31 * 60 * 1000);
+    const expiredActivity = Date.now() - (11 * 60 * 1000);
     localStorage.setItem("ukcpc:v2:lastActivityAt", String(expiredActivity));
     localStorage.setItem("ukcpc:v2:dayRate", JSON.stringify({ value: "650", expiresAt: Date.now() + 60 * 60 * 1000 }));
     localStorage.setItem("ukcpc:v2:comparisonScenarios", JSON.stringify({ value: [{ id: "old-offer" }], expiresAt: Date.now() + 60 * 60 * 1000 }));
@@ -117,7 +117,7 @@ test("app restart does not reset an expired inactivity deadline or retain compar
   await expect.poll(() => page.evaluate(() => localStorage.getItem("ukcpc:v2:comparisonScenarios"))).toBeNull();
 });
 
-test("calculator activity extends the 30-minute recovery window for all saved values", async ({ page }) => {
+test("calculator activity extends the 10-minute recovery window for all saved values", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel(/Contract day rate/).fill("500");
   await page.getByLabel(/Umbrella margin per week/).fill("25");
@@ -136,8 +136,8 @@ test("calculator activity extends the 30-minute recovery window for all saved va
 
   expect(after.dayRate).toBeGreaterThan(before.dayRate ?? 0);
   expect(after.margin).toBeGreaterThan(before.margin ?? 0);
-  expect((after.dayRate ?? 0) - Date.now()).toBeGreaterThan(29 * 60 * 1000);
-  expect((after.margin ?? 0) - Date.now()).toBeGreaterThan(29 * 60 * 1000);
+  expect((after.dayRate ?? 0) - Date.now()).toBeGreaterThan(9 * 60 * 1000);
+  expect((after.margin ?? 0) - Date.now()).toBeLessThanOrEqual(10 * 60 * 1000);
 });
 
 test("calculator inputs and result recover after a full page reload", async ({ page }) => {
@@ -1064,7 +1064,7 @@ test("pay inputs remain in the browser and are not persisted or sent to third-pa
   expect(browserState.localStorageRecords.every(item =>
     item.key.startsWith("ukcpc:v2:")
     && (item.key === "ukcpc:v2:lastActivityAt"
-      ? typeof item.record === "number" && item.record > Date.now() - (30 * 60 * 1000)
+      ? typeof item.record === "number" && item.record > Date.now() - (10 * 60 * 1000)
       : typeof item.record !== "number" && typeof item.record.expiresAt === "number" && item.record.expiresAt > Date.now())
   )).toBe(true);
   const dayRateRecord = browserState.localStorageRecords.find(item => item.key === "ukcpc:v2:dayRate")?.record;
@@ -1216,4 +1216,49 @@ test("empty panels stay hidden until they are useful", async ({ page }) => {
   await expect(page.locator(".result-assumptions")).not.toContainText("Employee pension: gross contribution");
   await page.getByRole("button", { name: "Save this estimate for comparison" }).click();
   await expect(page.locator(".comparison-panel")).toBeVisible();
+});
+
+test("returning within 10 minutes shows a restore notice, and Start again clears everything", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".restore-notice")).toHaveCount(0);
+  await page.getByLabel(/Contract day rate/).fill("500");
+  await page.getByLabel(/Umbrella margin per week/).fill("25");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  await expect(page.locator(".net-figure")).toContainText("£6,095.36");
+
+  // Close and reopen the page: details come back, and the page says so.
+  await page.reload();
+  await expect(page.locator(".net-figure")).toContainText("£6,095.36");
+  const notice = page.locator(".restore-notice");
+  await expect(notice).toBeVisible();
+  await expect(notice).toContainText("We’ve restored your last estimate from this device.");
+
+  await notice.getByRole("button", { name: "Start again" }).click();
+  await expect(page.getByLabel(/Contract day rate/)).toHaveValue("");
+  await expect(page.locator(".net-figure")).toHaveCount(0);
+  await expect(page.locator(".restore-notice")).toHaveCount(0);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("ukcpc:v2:dayRate") || "{}").value ?? "");
+  expect(saved).toBe("");
+});
+
+test("Start again under the result clears saved details and comparisons", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel(/Contract day rate/).fill("450");
+  await page.getByLabel(/Umbrella margin per week/).fill("20");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  await page.getByRole("button", { name: "Save this estimate for comparison" }).click();
+  await expect(page.locator(".comparison-card")).toHaveCount(1);
+  await page.locator(".result-panel").getByRole("button", { name: "Start again" }).click();
+  await expect(page.getByLabel(/Contract day rate/)).toHaveValue("");
+  await expect(page.locator(".comparison-panel")).toHaveCount(0);
+});
+
+test("a restored form without a result shows the notice above the form and editing dismisses it", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel(/Contract day rate/).fill("400");
+  await page.reload();
+  await expect(page.getByLabel(/Contract day rate/)).toHaveValue("400");
+  await expect(page.locator(".calculator-panel .restore-notice")).toBeVisible();
+  await page.getByLabel(/Umbrella margin per week/).fill("25");
+  await expect(page.locator(".restore-notice")).toHaveCount(0);
 });
