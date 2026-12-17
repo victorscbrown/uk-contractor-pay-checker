@@ -299,6 +299,29 @@ test("shared summary reconciles from assignment income to take-home, including p
   expect(text).toContain(`Take-home: ${(takeHome / 100).toLocaleString("en-GB", { style: "currency", currency: "GBP" })} per month`);
 });
 
+test("Email my result opens a mail draft with a subject, line breaks and a reconciling breakdown", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel(/Contract day rate/).fill("500");
+  // Brookson's £18 weekly margin leaves a 1p rounding balance in the monthly reconciliation.
+  await page.getByLabel("Umbrella company").selectOption("brookson");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  const href = await page.getByRole("link", { name: /Email my result/ }).getAttribute("href");
+  expect(href).toMatch(/^mailto:\?subject=My%20contractor%20take-home%20estimate&body=/);
+  expect(href).toContain("%0D%0A");
+  const body = decodeURIComponent(href!.split("&body=")[1]!);
+  expect(body.split("\r\n")[0]).toBe("UK CONTRACTOR PAY CHECKER");
+  expect(body).toContain("• Umbrella: Brookson Solutions · margin £78.00 per month");
+  const pence = (line: string) => Math.round(Number(line.replace(/[^0-9.]/g, "")) * 100);
+  const lines = body.split("WHERE THE MONEY GOES")[1]!.split("Illustrative")[0]!.split("\r\n").filter(line => line.startsWith("• "));
+  const assignment = pence(lines.find(line => line.startsWith("• Assignment income"))!);
+  const employerCosts = pence(lines.find(line => line.startsWith("• Umbrella margin and employer costs"))!);
+  const gross = pence(lines.find(line => line.startsWith("• Gross pay"))!);
+  const takeHome = pence(lines.find(line => line.startsWith("• Take-home"))!);
+  expect(assignment - employerCosts).toBe(gross);
+  const employeeDeductions = lines.filter(line => line.includes("−") && !line.startsWith("• Umbrella margin")).reduce((sum, line) => sum + pence(line), 0);
+  expect(gross - employeeDeductions).toBe(takeHome);
+});
+
 test("WhatsApp summary bolds the take-home figure and names the selected umbrella", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel(/Contract day rate/).fill("500");
