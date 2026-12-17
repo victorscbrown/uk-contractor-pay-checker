@@ -5,8 +5,8 @@
 - Assignment income is exclusive of VAT.
 - Umbrella margin is a fixed amount in pence for the same assignment period.
 - The assignment reconciliation caller supplies the employer NI threshold and rate for that period.
-- Apprenticeship Levy is not assumed to apply to every umbrella worker; its allocation rate defaults to zero.
-- Employer pension cost is included only when an explicit employer rate is supplied.
+- Apprenticeship Levy allocation defaults to 0.5% in the calculator, because most large umbrellas pass it on. Users can set it to 0 if their umbrella confirms it does not.
+- Employer pension cost defaults to 3% of statutory qualifying earnings (the auto-enrolment minimum, £120-£967 a week or £520-£4,189 a month), the same basis as the employee contribution. Users can change it or set it to 0 if they have opted out. The pure reconciliation module applies the rate to total gross pay only when no qualifying-earnings band is supplied.
 - Tax and NI modules are annualised statutory estimates, not a simulation of payroll software.
 - rUK means England, Wales and Northern Ireland for the income tax bands implemented here.
 - Scotland uses Scottish non-savings income tax bands.
