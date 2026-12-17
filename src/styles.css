@@ -504,3 +504,39 @@ main { max-width: 1180px; margin: 0 auto; padding: 48px 28px 64px; }
 .copy-summary-button { display: block; margin: 10px auto 0; padding: 6px 10px; min-height: 44px; border: 0; background: none; color: #075f53; font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .copy-summary-button:hover { color: #054a41; }
 .copy-summary-button:focus-visible { outline: 3px solid #075f53; outline-offset: 2px; border-radius: 6px; }
+
+/* 17 Dec 2026 UX pass: essentials first, settings summary, period view. */
+.settings-panel { margin-top: 18px; border: 1px solid #dfe7ee; border-radius: 12px; background: #fbfcfe; }
+.settings-panel > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; align-items: center; padding: 14px 16px; min-height: 48px; cursor: pointer; list-style: none; }
+.settings-panel > summary::-webkit-details-marker { display: none; }
+.settings-panel > summary:focus-visible { outline: 3px solid #075f53; outline-offset: 2px; border-radius: 12px; }
+.settings-heading { grid-column: 1; color: var(--navy); font-size: 13px; font-weight: 800; }
+.settings-summary { grid-column: 1; color: #4f5d74; font-size: 12px; line-height: 1.45; }
+.settings-change { grid-column: 2; grid-row: 1 / span 2; color: #075f53; font-size: 13px; font-weight: 750; text-decoration: underline; text-underline-offset: 3px; }
+.settings-panel[open] > summary { border-bottom: 1px solid #e5ebf1; }
+.settings-panel[open] .settings-change { visibility: hidden; }
+.settings-panel > .form-section { padding-left: 16px; padding-right: 16px; }
+.settings-panel > .form-section:last-of-type { border-bottom: 0; }
+.result-context { margin: 6px 0 0; color: #36445a; font-size: 12px; font-weight: 650; }
+.period-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+.period-tile { display: flex; flex-direction: column; gap: 3px; padding: 10px 11px; border: 1px solid #e3e9ef; border-radius: 10px; background: #fff; min-width: 0; }
+.period-tile span { color: #56647a; font-size: 11px; font-weight: 650; }
+.period-tile strong { color: var(--navy); font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.period-tile.is-current { border-color: #087665; background: #f0f8f5; }
+.period-note { margin: 8px 0 0; color: #56647a; font-size: 11px; line-height: 1.45; }
+@media (max-width: 900px) {
+  .hero-aside { display: none; }
+  .result-panel:not(.has-result), .side-note { display: none; }
+}
+@media (max-width: 560px) {
+  .hero { margin-bottom: 18px; }
+  .trust-points { margin-top: 14px; }
+}
+@media (max-width: 600px) {
+  .result-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 12px; }
+  .result-line strong { max-width: 52vw; text-align: right; }
+  .gross-callout { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; }
+  .gross-callout strong { white-space: nowrap; }
+}
+.footer-disclaimer { flex-basis: 100%; margin: 0; color: #4f5d74; font-size: 11px; line-height: 1.5; }
+.footer { flex-wrap: wrap; }
