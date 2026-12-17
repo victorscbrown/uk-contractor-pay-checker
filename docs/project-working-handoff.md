@@ -172,7 +172,7 @@
 
 ### RC gates still open
 
-1. Product-owner decision on employer pension basis and defaults, then implement and test.
+1. ~~Product-owner decision on employer pension basis and defaults.~~ Approved and implemented 17 December 2026: employer pension on qualifying earnings (`19a7a55`), defaults 3% employer pension and 0.5% levy (`22a86f2`), tests (`5c1baf3`), docs (`dff5066`). Push CI [50084674752](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/50084674752) and PR CI [50084688152](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/50084688152) passed. Preview for `dff5066`: https://38c7c604.uk-contractor-pay-checker.pages.dev. New regression reference: £500/day scenario = £6,242.12/month (independent engine £6,242.06).
 2. Physical-iPhone retest of screenshot/lock recovery and share image on the latest preview.
 3. Manual keyboard-only pass, VoiceOver (iPhone) and NVDA (Windows), recorded with device, version and outcome.
 4. Synthetic-data network/storage inspection and header check on the exact RC preview.
