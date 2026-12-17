@@ -37,3 +37,10 @@ Pull request: #1
 - PR #1 remains draft and unmerged.
 - Production branch and production deployment remain untouched.
 - CI must pass and the updated preview must be tested on iPhone, including a physical screenshot and share-image attachment, before this feedback item is closed.
+
+## Retest — 17 December 2026
+
+- Build: `dff5066`, preview https://38c7c604.uk-contractor-pay-checker.pages.dev.
+- Product owner reported on a physical iPhone that taking a screenshot and locking/unlocking the phone now keep the result, and the entered values no longer reset.
+- The screenshot/lock reset feedback item is closed on this evidence. iOS version and browser were not recorded.
+- Share-image delivery on this build has not yet been reconfirmed.
