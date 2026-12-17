@@ -293,6 +293,14 @@ test("calculator renders and produces an umbrella PAYE estimate", async ({ page 
     element.compareDocumentPosition(element.parentElement!.querySelector(".result-divider")!) & Node.DOCUMENT_POSITION_FOLLOWING
   );
   expect(assumptionsPosition).toBeTruthy();
+  // The key caveat is always visible; the full list is one tap away so the breakdown stays close to the headline.
+  await expect(page.locator(".result-assumptions .assumptions-summary")).toContainText("Indicative 2026/27 estimate, not a payslip");
+  const allAssumptions = page.locator(".result-assumptions .assumptions-details");
+  await expect(allAssumptions).not.toHaveAttribute("open", "");
+  await expect(allAssumptions.locator("li").first()).toBeHidden();
+  await allAssumptions.locator("summary").click();
+  await expect(allAssumptions.locator("li").first()).toBeVisible();
+  await expect(allAssumptions).not.toContainText("The pension estimator uses statutory qualifying earnings");
   await expect(page.locator(".result-panel .mini-heading")).toHaveText([
     "How your assignment rate is used",
     "How gross employment pay becomes take-home"
