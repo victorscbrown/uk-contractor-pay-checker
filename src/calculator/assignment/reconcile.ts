@@ -5,10 +5,16 @@ function employerNi(gross: Pence, threshold: Pence, rate: number): Pence {
   return percentageOf(Math.max(0, gross - threshold), rate);
 }
 
+function employerPension(gross: Pence, input: AssignmentCostInput): Pence {
+  const band = input.employerPensionQualifyingEarnings;
+  const pensionable = band ? Math.max(0, Math.min(gross, band.upper) - band.lower) : gross;
+  return percentageOf(pensionable, input.employerPensionRate ?? 0);
+}
+
 function totalCosts(gross: Pence, input: AssignmentCostInput): number {
   const ni = employerNi(gross, input.employerNiThreshold, input.employerNiRate);
   const levy = percentageOf(gross, input.apprenticeshipLevyRate ?? 0);
-  const pension = percentageOf(gross, input.employerPensionRate ?? 0);
+  const pension = employerPension(gross, input);
   return gross + ni + levy + pension;
 }
 
@@ -33,6 +39,13 @@ export function reconcileAssignment(input: AssignmentCostInput): AssignmentRecon
     if (!Number.isFinite(rate) || rate < 0 || rate > 100) throw new RangeError(name + " must be between 0 and 100");
   }
 
+  const band = input.employerPensionQualifyingEarnings;
+  if (band) {
+    assertPence(band.lower);
+    assertPence(band.upper);
+    if (band.lower < 0 || band.upper < band.lower) throw new RangeError("Invalid employer pension qualifying earnings band");
+  }
+
   if (input.umbrellaMargin > input.assignmentIncome) {
     throw new RangeError("Umbrella margin cannot exceed assignment income");
   }
@@ -48,7 +61,7 @@ export function reconcileAssignment(input: AssignmentCostInput): AssignmentRecon
   const gross = low;
   const ni = employerNi(gross, input.employerNiThreshold, input.employerNiRate);
   const levy = percentageOf(gross, input.apprenticeshipLevyRate ?? 0);
-  const pension = percentageOf(gross, input.employerPensionRate ?? 0);
+  const pension = employerPension(gross, input);
   const used = gross + ni + levy + pension + input.umbrellaMargin;
   return {
     assignmentIncome: input.assignmentIncome,

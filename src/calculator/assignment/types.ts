@@ -11,8 +11,13 @@ export type AssignmentCostInput = {
   employerNiRate: number;
   /** Optional levy allocation rate explicitly confirmed by the umbrella. Default is zero. */
   apprenticeshipLevyRate?: number;
-  /** Optional employer pension cost as a percentage of gross employment pay. */
+  /**
+   * Optional employer pension cost. Applied to the qualifying earnings band when
+   * `employerPensionQualifyingEarnings` is supplied, otherwise to total gross pay.
+   */
   employerPensionRate?: number;
+  /** Qualifying earnings band for the pay period (statutory auto-enrolment basis). */
+  employerPensionQualifyingEarnings?: { lower: Pence; upper: Pence };
 };
 
 export type AssignmentReconciliation = {
