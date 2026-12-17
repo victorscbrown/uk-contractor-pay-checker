@@ -20,10 +20,9 @@ test("field labels and helper descriptions remain distinct through nested input 
   await expect(holidayToggle).toHaveAccessibleDescription("For eligible irregular-hours and part-year workers only.");
 
   await page.locator("details.optional-deductions").locator(":scope > summary").click();
-  const pensionToggle = page.getByRole("checkbox", { name: "Include an employee pension contribution" });
-  await expect(pensionToggle).toHaveAccessibleName("Include an employee pension contribution");
-  await expect(pensionToggle).toHaveAccessibleDescription("Uses the statutory qualifying-earnings band as an illustration.");
-  await page.locator(".toggle-row").filter({ hasText: "Include an employee pension contribution" }).locator(".switch-track").click();
+  const pensionToggle = page.getByRole("checkbox", { name: "Workplace pension (auto-enrolment)" });
+  await expect(pensionToggle).toHaveAccessibleName("Workplace pension (auto-enrolment)");
+  await expect(pensionToggle).toHaveAccessibleDescription("On by default: umbrellas must enrol eligible workers. Turn off if you have opted out; both your and the employer contributions then stop.");
   await expect(pensionToggle).toBeChecked();
 
   const employeeContribution = page.getByRole("spinbutton", { name: "Employee contribution" });
@@ -37,7 +36,7 @@ test("field labels and helper descriptions remain distinct through nested input 
   await page.locator("details.advanced-options").locator(":scope > summary").click();
   const employerPension = page.getByRole("spinbutton", { name: "Employer pension cost (% of qualifying earnings)" });
   await expect(employerPension).toHaveAccessibleName("Employer pension cost (% of qualifying earnings)");
-  await expect(employerPension).toHaveAccessibleDescription("3% is the auto-enrolment minimum, worked out on qualifying earnings. Set to 0 if you have opted out of the workplace pension.");
+  await expect(employerPension).toHaveAccessibleDescription("3% is the auto-enrolment minimum, worked out on qualifying earnings. It is funded from your assignment rate before gross pay.");
 });
 
 test("every visible form control has an accessible name across optional and advanced states", async ({ page }) => {
@@ -48,8 +47,7 @@ test("every visible form control has an accessible name across optional and adva
   await page.locator("details.optional-deductions").locator(":scope > summary").click();
   await page.locator("details.advanced-options").locator(":scope > summary").click();
 
-  const pensionToggle = page.getByRole("checkbox", { name: "Include an employee pension contribution" });
-  await page.locator(".toggle-row").filter({ hasText: "Include an employee pension contribution" }).locator(".switch-track").click();
+  const pensionToggle = page.getByRole("checkbox", { name: "Workplace pension (auto-enrolment)" });
   await expect(pensionToggle).toBeChecked();
 
   const holidayToggle = page.getByRole("checkbox", { name: "Include statutory holiday-pay treatment" });
@@ -138,13 +136,13 @@ test("calculator inputs and result recover after a full page reload", async ({ p
   await page.getByLabel(/Contract day rate/).fill("500");
   await page.getByLabel(/Umbrella margin per week/).fill("25");
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
-  await expect(page.locator(".net-figure")).toContainText("£6,242.12");
+  await expect(page.locator(".net-figure")).toContainText("£6,095.36");
 
   await page.screenshot({ animations: "disabled" });
   await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
   await page.reload();
 
-  await expect(page.locator(".net-figure")).toContainText("£6,242.12");
+  await expect(page.locator(".net-figure")).toContainText("£6,095.36");
   await expect(page.getByLabel(/Contract day rate/)).toHaveValue("500");
   await expect(page.getByLabel(/Umbrella margin per week/)).toHaveValue("25");
 });
@@ -207,7 +205,7 @@ test("dedicated WhatsApp link opens with a pre-filled estimate summary", async (
   const href = await whatsappLink.getAttribute("href");
   expect(href).toContain("https://wa.me/?text=");
   const sharedText = decodeURIComponent(new URL(href!).searchParams.get("text") ?? "");
-  expect(sharedText).toContain("£6,242.12");
+  expect(sharedText).toContain("£6,095.36");
   expect(sharedText).toContain("• Day rate: £500.00");
   expect(sharedText).toContain("Illustrative estimate only");
   expect(sharedText).toContain("http://127.0.0.1:4173");
@@ -217,7 +215,7 @@ test("shared summary reconciles from assignment income to take-home, including p
   await page.goto("/");
   await page.getByLabel(/Contract day rate/).fill("500");
   await page.getByLabel(/Umbrella margin per week/).fill("25");
-  await page.getByText("Student loans and pension").click();
+  await page.locator("details.optional-deductions > summary").click();
   await page.getByLabel("Student loan plan").selectOption("plan-2");
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
   const href = await page.getByRole("link", { name: /Email my result/ }).getAttribute("href");
@@ -285,7 +283,7 @@ test("result offers WhatsApp and Email as the main share actions, with Copy summ
   await expect(page.locator(".share-notice")).toHaveText("Summary copied. Paste it into a message, email or document.");
   expect(new URL(page.url()).hostname).toBe("127.0.0.1");
   const copied = await page.evaluate(() => navigator.clipboard.readText());
-  expect(copied).toContain("Take-home: £6,242.12 per month");
+  expect(copied).toContain("Take-home: £6,095.36 per month");
   expect(copied).toContain("WHERE THE MONEY GOES (per month)");
 });
 test("calculator renders and produces an umbrella PAYE estimate", async ({ page }) => {
@@ -303,7 +301,8 @@ test("calculator renders and produces an umbrella PAYE estimate", async ({ page 
   await expect(page.locator(".result-line").filter({ hasText: "Total employee deductions" })).toContainText("−£");
   await expect(page.locator(".result-line").filter({ hasText: "Income Tax" })).toContainText("−£");
   await expect(page.locator(".result-line").filter({ hasText: "Employee National Insurance" })).toContainText("−£");
-  await expect(page.locator(".result-line").filter({ hasText: "Employee pension from pay" })).toHaveCount(0);
+  await expect(page.locator(".result-line").filter({ hasText: "Employee pension from pay (relief at source)" })).toContainText("−£");
+  await expect(page.locator(".result-line").filter({ hasText: "Employer pension cost" })).not.toContainText("£0.00");
   await expect(page.locator(".result-line").filter({ hasText: "Student loan" })).toHaveCount(0);
   await expect(page.locator(".result-subtotal")).toContainText("Subtotal · not an additional deduction");
   await expect(page.locator(".result-subtotal")).toContainText("Employer-side costs and umbrella margin");
@@ -322,7 +321,7 @@ test("calculator renders and produces an umbrella PAYE estimate", async ({ page 
   await expect(allAssumptions.locator("li").first()).toBeHidden();
   await allAssumptions.locator("summary").click();
   await expect(allAssumptions.locator("li").first()).toBeVisible();
-  await expect(allAssumptions).not.toContainText("The pension estimator uses statutory qualifying earnings");
+  await expect(allAssumptions).toContainText("The pension estimator uses statutory qualifying earnings");
   await expect(page.locator(".result-panel .mini-heading")).toHaveText([
     "How your assignment rate is used",
     "How gross employment pay becomes take-home"
@@ -344,7 +343,6 @@ test("calculator renders and produces an umbrella PAYE estimate", async ({ page 
   await expect(page.getByRole("status")).toContainText(/Estimate calculated\. Estimated take-home per month:/);
 
   await page.locator("details.optional-deductions > summary").click();
-  await page.locator(".toggle-row").filter({ hasText: "Include an employee pension contribution" }).locator(".switch-track").click();
   await page.getByLabel("Pension tax treatment").selectOption("net-pay");
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
   await expect(page.locator(".result-line").filter({ hasText: "Employee pension from pay (net pay)" })).toContainText("−£");
@@ -353,16 +351,32 @@ test("calculator renders and produces an umbrella PAYE estimate", async ({ page 
   await expect(page.getByText("Estimated take-home per month", { exact: true })).toHaveCount(0);
 });
 
+test("turning the workplace pension off stops both employee and employer contributions", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel(/Contract day rate/).fill("500");
+  await page.getByLabel(/Umbrella margin per week/).fill("25");
+  await page.locator(".toggle-row").filter({ hasText: "Workplace pension (auto-enrolment)" }).locator(".switch-track").click();
+  await expect(page.getByRole("checkbox", { name: "Workplace pension (auto-enrolment)" })).not.toBeChecked();
+  await expect(page.getByLabel("Employer pension cost (% of qualifying earnings)")).toHaveCount(0);
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  await expect(page.locator(".result-line").filter({ hasText: "Employer pension cost" })).toContainText("£0.00");
+  await expect(page.locator(".result-line").filter({ hasText: "Employee pension from pay" })).toHaveCount(0);
+  // Opted out: no pension deductions, so take-home is higher than the £6,095.36 enrolled default.
+  await expect(page.locator(".net-figure")).toContainText("£6,297.51");
+});
+
 test("optional deductions stay out of the initial form until requested", async ({ page }) => {
   await page.goto("/");
   const optional = page.locator("details.optional-deductions");
   await expect(optional).toBeVisible();
   await expect(optional).not.toHaveAttribute("open", "");
-  await expect(page.getByText("Open only if these apply to you")).toBeVisible();
+  await expect(page.getByText("Open only if this applies to you")).toBeVisible();
+  // The workplace pension is on by default, so it sits outside the collapsed student-loan panel.
+  await expect(page.getByRole("checkbox", { name: "Workplace pension (auto-enrolment)" })).toBeChecked();
+  await expect(page.getByLabel("Employee contribution")).toBeVisible();
   await optional.locator(":scope > summary").click();
   await expect(optional).toHaveAttribute("open", "");
   await expect(page.getByLabel("Student loan plan")).toBeVisible();
-  await expect(page.getByLabel("Include an employee pension contribution")).toBeVisible();
 });
 
 
@@ -393,11 +407,12 @@ test("standard estimate keeps specialist payroll and holiday fields out of the d
   await expect(advancedCosts).not.toHaveAttribute("open", "");
   await expect(advancedCosts.getByText("Advanced assignment cost assumptions")).toBeVisible();
   await advancedCosts.locator(":scope > summary").click();
-  await expect(advancedCosts.getByLabel("Employer pension cost (% of qualifying earnings)")).toBeVisible();
   await expect(advancedCosts.getByLabel("Apprenticeship Levy allocation")).toBeVisible();
-  // Defaults reflect typical umbrella practice: auto-enrolment minimum and the levy passed on.
-  await expect(advancedCosts.getByLabel("Employer pension cost (% of qualifying earnings)")).toHaveValue("3");
+  // Defaults reflect typical umbrella practice: the levy is passed on and the auto-enrolment minimum applies.
   await expect(advancedCosts.getByLabel("Apprenticeship Levy allocation")).toHaveValue("0.5");
+  await expect(advancedCosts.getByLabel("Employer pension cost (% of qualifying earnings)")).toHaveCount(0);
+  await expect(page.locator(".pension-fields").getByLabel("Employer pension cost (% of qualifying earnings)")).toHaveValue("3");
+  await expect(page.locator(".pension-fields").getByLabel("Employee contribution")).toHaveValue("5");
   await expect(page.locator(".optional-deductions details.advanced-options")).toHaveCount(0);
 });
 
@@ -516,7 +531,6 @@ test("cumulative PAYE accepts year-to-date figures for a later pay period", asyn
   await taxPaid.fill("100");
 
   await page.locator(".optional-deductions > summary").click();
-  await page.locator(".optional-deductions .switch-track").click();
   await page.getByLabel("Pension tax treatment").selectOption("net-pay");
   await page.getByLabel("Gross net-pay pension contributions on your previous payslip").fill("200");
 
@@ -629,7 +643,6 @@ test("secondary text and essential control boundaries meet contrast thresholds",
   await page.goto("/");
   await page.locator("details.optional-deductions").evaluate(element => { (element as HTMLDetailsElement).open = true; });
   await page.locator("details.advanced-options").evaluate(element => { (element as HTMLDetailsElement).open = true; });
-  await page.locator(".toggle-row").filter({ hasText: "Include an employee pension contribution" }).locator(".switch-track").click();
   await page.getByLabel(/Contract day rate/).fill("500");
   await page.getByLabel(/Umbrella margin per week/).fill("20");
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
@@ -741,7 +754,6 @@ test("calculator has no automated WCAG 2.2 A/AA violations in its initial and re
   expect(holidayViolations, JSON.stringify(holidayViolations, null, 2)).toEqual([]);
 
   await page.locator("details.optional-deductions").locator(":scope > summary").click();
-  await page.locator(".toggle-row").filter({ hasText: "Include an employee pension contribution" }).locator(".switch-track").click();
   await page.locator("details.advanced-options").locator(":scope > summary").click();
   await page.getByLabel("PAYE calculation basis").selectOption("cumulative");
   await page.getByLabel("Pay period number").fill("2");
