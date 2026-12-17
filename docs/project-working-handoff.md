@@ -178,3 +178,11 @@
 4. Synthetic-data network/storage inspection and header check on the exact RC preview.
 5. RC freeze: tag the candidate commit, deploy to a dedicated preview, record CI and smoke results.
 6. Product-owner acceptance using `product-owner-acceptance-test-script.md`.
+
+### Sharing review — 17 December 2026
+
+- Finding: the shared summary listed gross pay, Income Tax and employee NI only. With pension or student loan included, the figures did not add up to take-home (£757.76/month unexplained in a £500/day Plan 2 test). It also omitted assignment income and employer costs, showed the jurisdiction in lower case, and left out pay frequency and the selected umbrella.
+- Finding: in browsers without a share sheet (for example desktop Firefox), "Share my result" navigated the app tab to wa.me.
+- Fixed in `54d3308`: the summary runs from assignment income through employer costs and every employee deduction to take-home. The WhatsApp version bolds the take-home figure. Without a share sheet the summary is copied with an on-screen confirmation, and email is the last fallback. Tests `1477ff2` check that the shared figures reconcile to the penny.
+- CI: push [50088439160](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/50088439160) and PR [50088448056](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/50088448056) passed. Preview: https://76c8efb7.uk-contractor-pay-checker.pages.dev
+- Still to confirm on a physical iPhone: WhatsApp and share-sheet delivery of the new text.
