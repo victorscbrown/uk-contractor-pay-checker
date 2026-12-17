@@ -44,3 +44,8 @@ Pull request: #1
 - Product owner reported on a physical iPhone that taking a screenshot and locking/unlocking the phone now keep the result, and the entered values no longer reset.
 - The screenshot/lock reset feedback item is closed on this evidence. iOS version and browser were not recorded.
 - Share-image delivery on this build has not yet been reconfirmed.
+
+## Follow-up — 17 December 2026
+
+- Product owner noticed that closing the page and reopening the link brought the details back. This is the local recovery added for the iPhone screenshot issue: the browser cannot tell an iOS reload from the person closing and reopening the page.
+- Decision (option C): keep local recovery, shorten it to 10 minutes of inactivity, show a restore notice with Start again, and add Start again under the result.

@@ -199,3 +199,4 @@
   6. The empty comparison panel is hidden until an estimate is saved; the empty result card and side note are hidden on phones.
   7. The compliance disclaimer moved to the footer, and the hero aside is hidden on phones.
   - Automated axe found the moved footer text at 4.18:1 contrast; it was darkened to pass 4.5:1.
+- **Local recovery shortened and made visible** (product-owner decision, 17 December 2026, option C). Saved details now expire after **10 minutes** without activity, down from 30. That still covers the iPhone screenshot, lock and app-switch cases that local recovery was added for. When details come back, a "We've restored your last estimate from this device" notice with **Start again** appears above the result, or above the form if there is no result. A Start again button under the result also clears everything saved, including comparisons. Editing any field dismisses the notice. The privacy note and comparison text now say 10 minutes.
