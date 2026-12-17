@@ -266,6 +266,68 @@ test("dedicated WhatsApp link opens with a pre-filled estimate summary", async (
   expect(sharedText).toContain("http://127.0.0.1:4173");
 });
 
+test("shared summary reconciles from assignment income to take-home, including pension and student loan", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "share", {
+      configurable: true,
+      value: async (payload: ShareData) => {
+        (window as typeof window & { __sharePayload?: ShareData }).__sharePayload = payload;
+      }
+    });
+  });
+  await page.goto("/");
+  await page.getByLabel(/Contract day rate/).fill("500");
+  await page.getByLabel(/Umbrella margin per week/).fill("25");
+  await page.getByText("Student loans and pension").click();
+  await page.getByLabel("Student loan plan").selectOption("plan-2");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  await page.getByRole("button", { name: /Share my result/ }).click();
+  await expect.poll(() => page.evaluate(() => Boolean((window as typeof window & { __sharePayload?: ShareData }).__sharePayload))).toBe(true);
+  const text = (await page.evaluate(() => (window as typeof window & { __sharePayload?: ShareData }).__sharePayload?.text)) ?? "";
+
+  expect(text).toContain("• Paid: Monthly · tax code 1257L · England");
+  expect(text).toContain("• Umbrella margin: £108.33 per month");
+  expect(text).toContain("• Student loan: −£");
+  // Every money line in the breakdown must reconcile to the take-home figure.
+  const section = text.split("WHERE THE MONEY GOES")[1]!.split("Illustrative")[0]!;
+  const pence = (line: string) => Math.round(Number(line.replace(/[^0-9.]/g, "")) * 100);
+  const lines = section.split("\n").filter(line => line.startsWith("• "));
+  const assignment = pence(lines.find(line => line.startsWith("• Assignment income"))!);
+  const takeHome = pence(lines.find(line => line.startsWith("• Take-home"))!);
+  const deductions = lines.filter(line => line.includes("−")).reduce((sum, line) => sum + pence(line), 0);
+  expect(assignment - deductions).toBe(takeHome);
+  expect(text).toContain(`Take-home: ${(takeHome / 100).toLocaleString("en-GB", { style: "currency", currency: "GBP" })} per month`);
+});
+
+test("WhatsApp summary bolds the take-home figure and names the selected umbrella", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel(/Contract day rate/).fill("500");
+  await page.getByLabel("Umbrella company").selectOption("giant");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  const href = await page.getByRole("link", { name: /Share via WhatsApp/ }).getAttribute("href");
+  const text = new URL(href!).searchParams.get("text") ?? "";
+  expect(text).toMatch(/^UK CONTRACTOR PAY CHECKER/);
+  expect(text).toMatch(/\*Take-home: £[\d,]+\.\d{2} per month\*/);
+  expect(text).toContain("• Umbrella: Giant Professional · margin");
+});
+
+test("without a share sheet, Share my result copies the summary and stays on the page", async ({ page, context, browserName }) => {
+  test.skip(browserName !== "chromium", "Clipboard permissions are granted through Chromium only.");
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "share", { configurable: true, value: undefined });
+  });
+  await page.goto("/");
+  await page.getByLabel(/Contract day rate/).fill("500");
+  await page.getByLabel(/Umbrella margin per week/).fill("25");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  await page.getByRole("button", { name: /Share my result/ }).click();
+  await expect(page.locator(".share-notice")).toHaveText("Estimate copied. Paste it into an email, message or document.");
+  expect(new URL(page.url()).hostname).toBe("127.0.0.1");
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toContain("Take-home: £6,242.12 per month");
+});
+
 test("calculator renders and produces an umbrella PAYE estimate", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle(/UK Contractor Pay Checker/);
