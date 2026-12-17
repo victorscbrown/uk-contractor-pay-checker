@@ -2,7 +2,7 @@ import { Children, cloneElement, isValidElement, useEffect, useId, useRef, useSt
 import { poundsToPence, penceToPounds } from "./calculator/money";
 import { reconcileAssignment } from "./calculator/assignment/reconcile";
 import type { AssignmentCostInput } from "./calculator/assignment/types";
-import { estimateEmployeePension, type PensionTaxReliefMethod } from "./calculator/payroll/employee-pension";
+import { estimateEmployeePension, qualifyingEarningsBand, type PensionTaxReliefMethod } from "./calculator/payroll/employee-pension";
 import { calculateUmbrellaTakeHome, type UmbrellaTakeHomeResult } from "./calculator/payroll/umbrella-take-home";
 import type { PayFrequency, PayeBasis } from "./calculator/payroll/paye-income-tax";
 import type { StudentLoanPlan } from "./calculator/payroll/student-loans";
@@ -252,8 +252,8 @@ function App() {
   const [pensionEnabled, setPensionEnabled] = useSessionState("pensionEnabled", (false));
   const [employeePensionRate, setEmployeePensionRate] = useSessionState("employeePensionRate", ("5"));
   const [pensionMethod, setPensionMethod] = useSessionState<PensionTaxReliefMethod>("pensionMethod", "relief-at-source");
-  const [employerPensionRate, setEmployerPensionRate] = useSessionState("employerPensionRate", ("0"));
-  const [levyRate, setLevyRate] = useSessionState("levyRate", ("0"));
+  const [employerPensionRate, setEmployerPensionRate] = useSessionState("employerPensionRate", ("3"));
+  const [levyRate, setLevyRate] = useSessionState("levyRate", ("0.5"));
   const [holidayEnabled, setHolidayEnabled] = useSessionState("holidayEnabled", (false));
   const [holidayWorker, setHolidayWorker] = useSessionState<"irregular-hours" | "part-year">("holidayWorker", "irregular-hours");
   const [holidayTreatment, setHolidayTreatment] = useSessionState<"accrue-and-pay-when-taken" | "rolled-up">("holidayTreatment", "accrue-and-pay-when-taken");
@@ -361,7 +361,8 @@ function App() {
         employerNiThreshold: poundsToPence(EMPLOYER_NI_THRESHOLDS[frequency]),
         employerNiRate: 15,
         apprenticeshipLevyRate: levy,
-        employerPensionRate: employerPension
+        employerPensionRate: employerPension,
+        employerPensionQualifyingEarnings: qualifyingEarningsBand(frequency)
       };
       const assignmentPreview = reconcileAssignment(assignmentInput);
       const payroll: {
@@ -650,12 +651,12 @@ function App() {
                 </div>
                 <details className="advanced-options">
                   <summary>Advanced assignment cost assumptions</summary>
-                  <p className="inline-guidance">Only enter these costs when your umbrella confirms they are funded from the assignment rate. Leave at 0 when no allocation applies.</p>
+                  <p className="inline-guidance">Pre-filled with what most umbrellas take from the assignment rate. Check your Key Information Document and change them if yours differ.</p>
                   <div className="field-grid compact-grid">
-                    <Field label="Employer pension cost (% of gross)" hint="Only enter this if your umbrella confirms it is funded from the assignment rate.">
+                    <Field label="Employer pension cost (% of qualifying earnings)" hint="3% is the auto-enrolment minimum, worked out on qualifying earnings. Set to 0 if you have opted out of the workplace pension.">
                       <div className="input-with-suffix"><input inputMode="decimal" type="number" min="0" max="100" step="0.1" value={employerPensionRate} onChange={e => setEmployerPensionRate(e.target.value)} /><span>%</span></div>
                     </Field>
-                    <Field label="Apprenticeship Levy allocation" hint="Leave at 0 unless your umbrella confirms an allocation. Maximum statutory rate is 0.5%.">
+                    <Field label="Apprenticeship Levy allocation" hint="Most large umbrellas pass on the 0.5% levy. Set to 0 if your umbrella confirms it does not.">
                       <div className="input-with-suffix"><input inputMode="decimal" type="number" min="0" max="0.5" step="0.01" value={levyRate} onChange={e => setLevyRate(e.target.value)} /><span>%</span></div>
                     </Field>
                   </div>
@@ -870,7 +871,7 @@ function App() {
                   <div className="result-line result-subtotal"><span>Employer-side costs and umbrella margin <small>Subtotal · not an additional deduction</small></span><strong>−{money(result.employerCosts.employerNationalInsurance + result.employerCosts.apprenticeshipLevy + result.employerCosts.employerPension + result.employerCosts.umbrellaMargin)}</strong></div>
                   {result.assignment.unallocatedBalance > 0 ? <div className="result-line"><span>Unallocated rounding balance</span><strong>{money(result.assignment.unallocatedBalance)}</strong></div> : null}
                   <div className="gross-callout"><span>Gross employment pay before employee deductions</span><strong>{money(result.grossEmploymentPay)}</strong></div>
-                  <p className="result-footnote">Employer-side costs and umbrella margin include the umbrella margin, employer National Insurance, any confirmed Apprenticeship Levy allocation and any employer pension cost. A small unallocated balance can remain because the reconciliation is calculated to the nearest penny. These costs are deducted before gross employment pay, not again from your take-home pay.</p>
+                  <p className="result-footnote">Employer-side costs and umbrella margin include the umbrella margin, employer National Insurance, any Apprenticeship Levy allocation and any employer pension cost. A small unallocated balance can remain because the reconciliation is calculated to the nearest penny. These costs are deducted before gross employment pay, not again from your take-home pay.</p>
                   <div className="result-divider" />
                   <h3 className="mini-heading">How gross employment pay becomes take-home</h3>
                   <div className="result-line"><span>Gross employment pay</span><strong>{money(result.grossEmploymentPay)}</strong></div>
