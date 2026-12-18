@@ -10,3 +10,7 @@
 # Keep non-production Pages deployment aliases out of search indexes.
 https://:version.uk-contractor-pay-checker.pages.dev/*
   X-Robots-Tag: noindex
+
+# The production pages.dev address duplicates the custom domain; only contractorpaychecker.co.uk should be indexed.
+https://uk-contractor-pay-checker.pages.dev/*
+  X-Robots-Tag: noindex
