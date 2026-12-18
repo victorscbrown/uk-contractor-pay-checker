@@ -469,7 +469,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 48px 28px 64px; }
   box-shadow: 0 8px 26px rgba(22, 39, 69, .04);
 }
 .comparison-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 15px; }
-.comparison-heading h3 { margin: 6px 0 5px; color: var(--navy); font-size: 19px; letter-spacing: -.45px; }
+.comparison-heading h2 { margin: 6px 0 5px; color: var(--navy); font-size: 19px; letter-spacing: -.45px; }
 .comparison-heading p { margin: 0; color: #59677d; font-size: 11px; line-height: 1.45; }
 .comparison-count { flex: 0 0 auto; padding: 6px 9px; border-radius: 20px; background: #f0f4f6; color: #46556e; font-size: 10px; font-weight: 800; }
 .comparison-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
@@ -546,3 +546,39 @@ main { max-width: 1180px; margin: 0 auto; padding: 48px 28px 64px; }
 .restore-start-again { min-height: 44px; padding: 6px 12px; border: 1px solid #087665; border-radius: 8px; background: #fff; color: #075f53; font: inherit; font-size: 13px; font-weight: 750; cursor: pointer; }
 .restore-start-again:focus-visible { outline: 3px solid #075f53; outline-offset: 2px; }
 .start-again-button { margin-top: 4px; }
+
+
+/* RC2 layout: headline result and actions beside the form; the full breakdown and comparison span both columns. */
+main { padding-top: 36px; }
+.hero { margin-bottom: 26px; align-items: center; }
+.breakdown-panel,
+.workspace > .comparison-panel { grid-column: 1 / -1; min-width: 0; }
+.workspace > .comparison-panel { margin-top: 0; }
+.breakdown-panel { padding: 27px 29px 24px; background: #fff; border: 1px solid #e5eaf0; border-radius: 17px; box-shadow: 0 8px 30px rgba(22, 39, 69, .045); }
+.breakdown-heading { padding-bottom: 18px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }
+.breakdown-heading h2 { margin: 8px 0 6px; color: var(--navy); font-size: 22px; letter-spacing: -.5px; }
+.breakdown-heading p { margin: 0; color: #4b5563; font-size: 14px; line-height: 1.5; }
+.breakdown-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; align-items: start; }
+.breakdown-column { min-width: 0; }
+.breakdown-panel .mini-heading { font-size: 15px; margin-bottom: 12px; }
+.breakdown-panel .result-line { margin: 0; padding: 9px 0; border-bottom: 1px solid #eef2f6; font-size: 14px; line-height: 1.45; }
+.breakdown-panel .result-line strong { font-size: 14px; }
+.breakdown-panel .result-subtotal small { font-size: 12px; }
+.breakdown-panel .gross-callout { font-size: 13px; }
+.breakdown-panel .gross-callout strong { font-size: 18px; }
+.breakdown-panel .pension-note { font-size: 13px; }
+.breakdown-panel .result-total { font-size: 15px; }
+.breakdown-panel .result-total strong { font-size: 20px; }
+.breakdown-actions { display: flex; justify-content: center; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.result-panel .share-result-button:first-of-type { margin-top: 18px; }
+@media (max-width: 900px) {
+  .breakdown-grid { grid-template-columns: 1fr; }
+  .breakdown-column + .breakdown-column { margin-top: 24px; }
+}
+@media (max-width: 600px) {
+  .breakdown-panel { padding: 21px 18px; }
+  .breakdown-heading h2 { font-size: 19px; }
+  .breakdown-panel .result-line,
+  .breakdown-panel .result-line strong { font-size: 13px; }
+  .breakdown-panel .result-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; }
+}
