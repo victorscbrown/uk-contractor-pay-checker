@@ -510,3 +510,8 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - Open: whether VoiceOver reads a calculation error twice (focus moves to the alert). Needs a real device check or a product-owner decision.
 - 149 unit tests; 89 browser tests passed, 7 skipped. Frozen on `rc-3`. PR #1 remains draft and unmerged; production unchanged.
 
+
+## RC4 desktop overlap fix — 18 December 2026
+
+- Defect from the product owner: result card overlapped the breakdown when scrolling on desktop. Fixed in `8af4597` (results column no longer sticky); new scrolling overlap test.
+- 149 unit tests; 90 browser tests passed, 8 skipped. Frozen on `rc-4`. PR #1 remains draft and unmerged; production unchanged.

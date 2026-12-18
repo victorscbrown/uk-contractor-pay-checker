@@ -218,3 +218,7 @@
 - Open: on a calculation error, focus moves to the alert (`7421fac`), which the older manual plan says to avoid. Needs a real VoiceOver listen, or a product-owner decision.
 - Frozen as RC3 on `rc-3`: [release-candidate-rc3.md](release-candidate-rc3.md). PR #1 remains draft and unmerged; production unchanged.
 
+### RC4 — desktop overlap fix — 18 December 2026
+
+- Product owner found the result card sliding over the breakdown when scrolling on desktop (RC2 preview). Cause: sticky results column plus RC2's full-width breakdown. Fixed in `8af4597` with a scrolling overlap test.
+- Frozen as RC4 on `rc-4`: [release-candidate-rc4.md](release-candidate-rc4.md). RC3 superseded before testing. PR #1 remains draft and unmerged; production unchanged.
