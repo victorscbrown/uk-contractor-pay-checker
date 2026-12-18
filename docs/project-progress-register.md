@@ -515,3 +515,9 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 
 - Defect from the product owner: result card overlapped the breakdown when scrolling on desktop. Fixed in `8af4597` (results column no longer sticky); new scrolling overlap test.
 - 149 unit tests; 90 browser tests passed, 8 skipped. Frozen on `rc-4`. PR #1 remains draft and unmerged; production unchanged.
+
+
+## RC5 aligned cards — 18 December 2026
+
+- Product-owner request: form and result cards end on the same line on desktop. Commit `203210d`; new layout test.
+- 149 unit tests; 91 browser tests passed, 9 skipped. Frozen on `rc-5`. PR #1 remains draft and unmerged; production unchanged.

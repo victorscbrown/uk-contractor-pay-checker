@@ -1,6 +1,6 @@
 # Release candidate RC4
 
-Status: **frozen for product-owner acceptance**, 18 December 2026
+Status: **superseded by [RC5](release-candidate-rc5.md)** (cards aligned on desktop), 18 December 2026.
 Frozen branch: `rc-4` (branch preview alias https://rc-4.uk-contractor-pay-checker.pages.dev). The product owner may add an `rc-4` tag on this commit from GitHub's Releases page.
 Branch: `holiday-pay-review` (draft PR #1 into the production branch `phase-1-calculation-foundation`; not merged)
 Supersedes: [RC3](release-candidate-rc3.md), which includes RC2's layout and the screen-reader fixes.

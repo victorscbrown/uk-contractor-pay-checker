@@ -222,3 +222,8 @@
 
 - Product owner found the result card sliding over the breakdown when scrolling on desktop (RC2 preview). Cause: sticky results column plus RC2's full-width breakdown. Fixed in `8af4597` with a scrolling overlap test.
 - Frozen as RC4 on `rc-4`: [release-candidate-rc4.md](release-candidate-rc4.md). RC3 superseded before testing. PR #1 remains draft and unmerged; production unchanged.
+
+### RC5 — aligned cards on desktop — 18 December 2026
+
+- Product-owner request: no gap under the form card. Commit `203210d`: form and result share their own row with equal heights; with settings open the result card follows the scroll within that row only.
+- Frozen as RC5 on `rc-5`: [release-candidate-rc5.md](release-candidate-rc5.md). PR #1 remains draft and unmerged; production unchanged.
