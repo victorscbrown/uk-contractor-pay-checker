@@ -27,6 +27,10 @@ Advisory: a few targets are below Apple's 44pt guidance but above the 24px WCAG 
 
 On a calculation error, the app moves focus to the error message (commit `7421fac`, 13 December 2026) and the message also has `role="alert"`. The manual test plan, written before that commit, expects focus to stay on Calculate to avoid VoiceOver reading the error twice. Automation cannot tell whether VoiceOver repeats it. If it does, the fix is a one-line change (keep the focus move and drop `role="alert"`, or keep the alert and drop the focus move).
 
+## Real VoiceOver result
+
+Product owner, physical iPhone, iOS 27.3, Safari, RC5, 18 December 2026: fields read sensibly; result announced once; calculation error read **once**. The open question above is resolved for VoiceOver: no change needed. NVDA on Windows was not tested by this check.
+
 ## Short VoiceOver script for the product owner (about 5 minutes)
 
 1. iPhone: Settings, Accessibility, VoiceOver, turn on. (Or set the Accessibility Shortcut to VoiceOver and triple-click the side button.) Swipe right to move to the next item, double-tap to activate.

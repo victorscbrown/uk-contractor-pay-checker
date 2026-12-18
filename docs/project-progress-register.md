@@ -525,3 +525,4 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - 18 December 2026: live header check on RC5 passed. Production recheck needed after merge (no `noindex` there).
 
 - 18 December 2026: keyboard recheck of the RC5 result area done; no issues reported.
+- 18 December 2026: VoiceOver on iPhone (iOS 27.3) passed on RC5; error announced once.
