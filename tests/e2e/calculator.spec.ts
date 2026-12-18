@@ -1292,3 +1292,15 @@ test("on desktop the breakdown spans both columns with the two tables side by si
   expect(box).toEqual({ spansBoth: true, sideBySide: true, shareOnFirstScreen: true, lineFont: "14px" });
 });
 
+
+test("screen readers skip £ and % affixes, and small disclosures meet the 24px target size", async ({ page }) => {
+  await page.goto("/");
+  const affixes = await page.locator(".input-with-prefix > span, .input-with-suffix > span").evaluateAll(els => els.map(e => e.getAttribute("aria-hidden")));
+  expect(affixes.length).toBeGreaterThan(0);
+  expect(affixes.every(value => value === "true")).toBe(true);
+  await expect(page.getByRole("spinbutton", { name: "Contract day rate", exact: true })).toBeVisible();
+  await openSettings(page);
+  const summary = page.locator(".advanced-options > summary").first();
+  const box = await summary.boundingBox();
+  expect(box!.height).toBeGreaterThanOrEqual(24);
+});

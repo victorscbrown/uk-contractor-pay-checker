@@ -85,7 +85,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 48px 28px 64px; }
 .switch input:focus-visible + .switch-track { outline: 3px solid rgba(13,146,125,.22); outline-offset: 2px; }
 .compact-grid { margin-top: 15px; }
 .advanced-options { margin-top: 17px; }
-.advanced-options summary { color: #4d5c73; font-size: 11px; font-weight: 750; cursor: pointer; }
+.advanced-options summary { color: #4d5c73; font-size: 11px; font-weight: 750; cursor: pointer; padding: 8px 0; }
 .holiday-history-guidance { margin: 14px 0 12px; padding: 12px 13px; border: 1px solid #e4ebf1; border-radius: 9px; background: #f8fafc; color: #4b5b70; font-size: 11px; line-height: 1.55; }
 .holiday-history-guidance summary { color: #35435c; font-size: 11px; font-weight: 750; cursor: pointer; }
 .holiday-history-guidance[open] summary { margin-bottom: 9px; }

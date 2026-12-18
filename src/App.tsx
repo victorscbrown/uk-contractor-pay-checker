@@ -704,7 +704,7 @@ function App() {
                 <h3><span className="number-chip">1</span> Your contract</h3>
                 <div className="field-grid">
                   <Field label="Contract day rate" hint="Before VAT. Enter the rate paid to the umbrella, not your take-home rate.">
-                    <div className="input-with-prefix"><span>£</span><input inputMode="decimal" type="number" min="0.01" step="0.01" value={dayRate} onChange={e => setDayRate(e.target.value)} required /></div>
+                    <div className="input-with-prefix"><span aria-hidden="true">£</span><input inputMode="decimal" type="number" min="0.01" step="0.01" value={dayRate} onChange={e => setDayRate(e.target.value)} required /></div>
                   </Field>
                   <Field label="Days worked per week" hint="Used to estimate an average pay period.">
                     <input inputMode="decimal" type="number" min="0.1" max="7" step="0.1" value={daysPerWeek} onChange={e => setDaysPerWeek(e.target.value)} required />
@@ -725,7 +725,7 @@ function App() {
                     </select>
                   </Field>
                   <Field label="Umbrella margin per week" hint="Pre-filled from the provider list where published. Check your own Key Information Document or agreement and edit this amount if it differs.">
-                    <div className="input-with-prefix"><span>£</span><input inputMode="decimal" type="number" min="0" step="0.01" value={umbrellaMarginPerWeek} onChange={e => setUmbrellaMarginPerWeek(e.target.value)} required /></div>
+                    <div className="input-with-prefix"><span aria-hidden="true">£</span><input inputMode="decimal" type="number" min="0" step="0.01" value={umbrellaMarginPerWeek} onChange={e => setUmbrellaMarginPerWeek(e.target.value)} required /></div>
                   </Field>
                 </div>
                 {umbrellaProvider ? (() => {
@@ -802,14 +802,14 @@ function App() {
                     <p>Use your latest payslip. Enter gross employment pay to date and any net-pay pension contributions shown there, before this pay period. The calculator adds this period’s estimated gross pay and pension contribution automatically. Enter Income Tax already deducted before this payday.</p>
                     <div className="field-grid">
                       <Field label="Gross employment pay on your previous payslip" hint="Enter the year-to-date figure from your last payslip before this pay period. The calculator adds this period’s estimated gross employment pay.">
-                        <div className="input-with-prefix"><span>£</span><input inputMode="decimal" type="number" min="0" step="0.01" value={grossPayToDate} onChange={e => setGrossPayToDate(e.target.value)} required /></div>
+                        <div className="input-with-prefix"><span aria-hidden="true">£</span><input inputMode="decimal" type="number" min="0" step="0.01" value={grossPayToDate} onChange={e => setGrossPayToDate(e.target.value)} required /></div>
                       </Field>
                       <Field label="Income Tax paid on your previous payslip" hint="Enter the total Income Tax deducted so far this tax year, before the current pay period.">
-                        <div className="input-with-prefix"><span>£</span><input inputMode="decimal" type="number" min="0" step="0.01" value={taxPaidToDate} onChange={e => setTaxPaidToDate(e.target.value)} required /></div>
+                        <div className="input-with-prefix"><span aria-hidden="true">£</span><input inputMode="decimal" type="number" min="0" step="0.01" value={taxPaidToDate} onChange={e => setTaxPaidToDate(e.target.value)} required /></div>
                       </Field>
                       {pensionEnabled && pensionMethod === "net-pay" ? (
                         <Field label="Gross net-pay pension contributions on your previous payslip" hint="Enter the year-to-date gross contribution from your last payslip before this pay period. The calculator adds this period’s estimated contribution.">
-                          <div className="input-with-prefix"><span>£</span><input inputMode="decimal" type="number" min="0" step="0.01" value={pensionGrossToDate} onChange={e => setPensionGrossToDate(e.target.value)} required /></div>
+                          <div className="input-with-prefix"><span aria-hidden="true">£</span><input inputMode="decimal" type="number" min="0" step="0.01" value={pensionGrossToDate} onChange={e => setPensionGrossToDate(e.target.value)} required /></div>
                         </Field>
                       ) : null}
                     </div>
@@ -822,7 +822,7 @@ function App() {
                   <p className="inline-guidance">Pre-filled with what most umbrellas take from the assignment rate. Check your Key Information Document and change it if yours differs. The employer pension is set with your workplace pension below.</p>
                   <div className="field-grid compact-grid">
                     <Field label="Apprenticeship Levy allocation" hint="Most large umbrellas pass on the 0.5% levy. Set to 0 if your umbrella confirms it does not.">
-                      <div className="input-with-suffix"><input inputMode="decimal" type="number" min="0" max="0.5" step="0.01" value={levyRate} onChange={e => setLevyRate(e.target.value)} /><span>%</span></div>
+                      <div className="input-with-suffix"><input inputMode="decimal" type="number" min="0" max="0.5" step="0.01" value={levyRate} onChange={e => setLevyRate(e.target.value)} /><span aria-hidden="true">%</span></div>
                     </Field>
                   </div>
                 </details>
@@ -844,10 +844,10 @@ function App() {
                 {pensionEnabled ? (
                   <div className="field-grid compact-grid pension-fields">
                     <Field label="Employee contribution" hint="Percentage of qualifying earnings (£6,240 to £50,270 a year), not your full pay.">
-                      <div className="input-with-suffix"><input inputMode="decimal" type="number" min="0" max="100" step="0.1" value={employeePensionRate} onChange={e => setEmployeePensionRate(e.target.value)} /><span>%</span></div>
+                      <div className="input-with-suffix"><input inputMode="decimal" type="number" min="0" max="100" step="0.1" value={employeePensionRate} onChange={e => setEmployeePensionRate(e.target.value)} /><span aria-hidden="true">%</span></div>
                     </Field>
                     <Field label="Employer pension cost (% of qualifying earnings)" hint="3% is the auto-enrolment minimum, worked out on qualifying earnings. It is funded from your assignment rate before gross pay.">
-                      <div className="input-with-suffix"><input inputMode="decimal" type="number" min="0" max="100" step="0.1" value={employerPensionRate} onChange={e => setEmployerPensionRate(e.target.value)} /><span>%</span></div>
+                      <div className="input-with-suffix"><input inputMode="decimal" type="number" min="0" max="100" step="0.1" value={employerPensionRate} onChange={e => setEmployerPensionRate(e.target.value)} /><span aria-hidden="true">%</span></div>
                     </Field>
                     <Field label="Pension tax treatment" hint="Relief at source: 80% comes out of your pay and the provider adds 20%. Net pay: the full amount comes out before Income Tax. Check your payslip if unsure.">
                       <select value={pensionMethod} onChange={e => setPensionMethod(e.target.value as PensionTaxReliefMethod)}>
@@ -899,7 +899,7 @@ function App() {
                       <Field label="Holiday-pay treatment"><select value={holidayTreatment} onChange={e => setHolidayTreatment(e.target.value as typeof holidayTreatment)}><option value="accrue-and-pay-when-taken">Accrue and pay when leave is taken</option><option value="rolled-up">Rolled-up holiday pay</option></select></Field>
                       <Field label="Leave year start date" hint="Must be 1 April 2024 or later."><input type="date" value={leaveYearStart} onChange={e => setLeaveYearStart(e.target.value)} required /></Field>
                       <Field label="Hours worked this pay period" hint="Enter hours actually worked, excluding any holiday hours taken."><input inputMode="decimal" type="number" min="0" step="0.25" value={hoursWorked} onChange={e => setHoursWorked(e.target.value)} required /></Field>
-                      {holidayTreatment === "accrue-and-pay-when-taken" ? <Field label="Current hourly rate" hint="Used to value accrued entitlement at your supplied current rate; it does not change take-home pay."><div className="input-with-prefix"><span>£</span><input inputMode="decimal" type="number" min="0.01" step="0.01" value={currentHourlyRate} onChange={e => setCurrentHourlyRate(e.target.value)} required /></div></Field> : null}
+                      {holidayTreatment === "accrue-and-pay-when-taken" ? <Field label="Current hourly rate" hint="Used to value accrued entitlement at your supplied current rate; it does not change take-home pay."><div className="input-with-prefix"><span aria-hidden="true">£</span><input inputMode="decimal" type="number" min="0.01" step="0.01" value={currentHourlyRate} onChange={e => setCurrentHourlyRate(e.target.value)} required /></div></Field> : null}
                     </div>
                     <div className="field-grid compact-grid">
                       <Field label="Opening accrued holiday balance (hours)" hint="Available leave balance before this pay period."><input inputMode="decimal" type="number" min="0" step="0.5" value={openingHolidayBalance} onChange={e => setOpeningHolidayBalance(e.target.value)} /></Field>
