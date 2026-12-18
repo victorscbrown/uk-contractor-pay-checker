@@ -1304,3 +1304,22 @@ test("screen readers skip £ and % affixes, and small disclosures meet the 24px 
   const box = await summary.boundingBox();
   expect(box!.height).toBeGreaterThanOrEqual(24);
 });
+
+test("on desktop the result card never overlaps the breakdown while scrolling", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium-desktop", "Desktop layout only");
+  await page.setViewportSize({ width: 1512, height: 820 });
+  await page.goto("/");
+  await page.getByLabel(/Contract day rate/).fill("500");
+  await page.getByLabel(/Umbrella margin per week/).fill("25");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  await expect(page.locator(".breakdown-panel")).toBeVisible();
+  for (const y of [0, 300, 600, 900, 1200, 1600]) {
+    await page.evaluate(top => window.scrollTo(0, top), y);
+    const overlap = await page.evaluate(() => {
+      const card = document.querySelector(".result-panel")!.getBoundingClientRect();
+      const panel = document.querySelector(".breakdown-panel")!.getBoundingClientRect();
+      return Math.max(0, card.bottom - panel.top) > 0 && card.top < panel.bottom;
+    });
+    expect(overlap, `scrollY ${y}`).toBe(false);
+  }
+});
