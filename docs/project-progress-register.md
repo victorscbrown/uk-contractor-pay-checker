@@ -529,3 +529,4 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - 18 December 2026: NVDA skipped by product-owner decision for launch; post-launch follow-up recorded.
 - 18 December 2026 15:46 GMT: RC5 accepted by the product owner; merge to production approved.
 - 18 December 2026 15:49 GMT: **released to production** (PR #1 merged, `c9993d2`). Live check passed at https://uk-contractor-pay-checker.pages.dev.
+- 18 December 2026: custom domain https://contractorpaychecker.co.uk live and canonical (PR #2, `daea11c`); pages.dev marked noindex. Live check passed.

@@ -240,3 +240,10 @@
 - PR #1 merged into the production branch `phase-1-calculation-foundation` at 15:49:33 GMT, merge commit `c9993d2`, after product-owner acceptance of RC5. CI and the Cloudflare Pages production deployment passed.
 - Live at https://uk-contractor-pay-checker.pages.dev: same build as RC5, all security headers present, no `noindex`, no cookies, acceptance scenario shows £6,095.36.
 - Next: choose and connect the production domain and recheck headers there; NVDA test after launch; 2027/28 tax-year update before 6 April 2027; monetisation plan (partner panel) per the monetisation doc.
+
+### Custom domain — 18 December 2026
+
+- Product owner registered `contractorpaychecker.co.uk` with Cloudflare Registrar (UK Sole Trader) and attached it and `www` to the Pages project.
+- PR #2 (merge `daea11c`, approved by the product owner) made it the canonical address: canonical link, robots.txt with sitemap, and `X-Robots-Tag: noindex` on `uk-contractor-pay-checker.pages.dev`.
+- Live check in the built-in browser: https://contractorpaychecker.co.uk serves all seven security headers, no `noindex`, canonical link, robots.txt and sitemap; www loads; the pages.dev address now returns `noindex`.
+- Open: www-to-root redirect rule in the Cloudflare zone (product owner); submit the sitemap in Google Search Console.
