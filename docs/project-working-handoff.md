@@ -227,3 +227,5 @@
 
 - Product-owner request: no gap under the form card. Commit `203210d`: form and result share their own row with equal heights; with settings open the result card follows the scroll within that row only.
 - Frozen as RC5 on `rc-5`: [release-candidate-rc5.md](release-candidate-rc5.md). PR #1 remains draft and unmerged; production unchanged.
+
+- 18 December 2026 15:03 GMT: live header check on RC5 **passed** (all seven security headers from `public/_headers` served on the page and script asset; `noindex` on the preview alias). Recheck on production after merge, where `noindex` must be absent. Details in [release-candidate-rc5.md](release-candidate-rc5.md).
