@@ -1,11 +1,11 @@
 # Release candidate RC1
 
 Status: **frozen for product-owner acceptance**, 18 December 2026
-Tag: `rc-1`
+Frozen branch: `rc-1` (branch preview alias https://rc-1.uk-contractor-pay-checker.pages.dev). Git tags cannot be pushed from the build session; the product owner may add a `rc-1` tag on this commit from GitHub's Releases page.
 Branch: `holiday-pay-review` (draft PR #1 into the production branch `phase-1-calculation-foundation`; not merged)
 Application code: identical to `759efbd`. The tagged commit only adds this record and the retest notes.
 
-No further feature changes go into RC1. Defects found during acceptance are fixed on the working branch and released as RC2.
+Nothing is pushed to the `rc-1` branch after this commit. No further feature changes go into RC1. Defects found during acceptance are fixed on the working branch and released as RC2.
 
 ## What is in RC1
 
