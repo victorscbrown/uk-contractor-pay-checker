@@ -234,3 +234,9 @@
 - 18 December 2026: VoiceOver on iPhone (iOS 27.3, Safari, RC5) passed: fields sensible, result read once, error read once. Error focus behaviour kept.
 - 18 December 2026 15:35 GMT: NVDA skipped by product-owner decision, not a release blocker; NVDA run (AT-01 to AT-07) is a post-launch follow-up.
 - 18 December 2026 15:46 GMT: **RC5 accepted** by the product owner (acceptance script on Mac and iPhone, no defects). Approved to merge PR #1 into production.
+
+### Production release — 18 December 2026
+
+- PR #1 merged into the production branch `phase-1-calculation-foundation` at 15:49:33 GMT, merge commit `c9993d2`, after product-owner acceptance of RC5. CI and the Cloudflare Pages production deployment passed.
+- Live at https://uk-contractor-pay-checker.pages.dev: same build as RC5, all security headers present, no `noindex`, no cookies, acceptance scenario shows £6,095.36.
+- Next: choose and connect the production domain and recheck headers there; NVDA test after launch; 2027/28 tax-year update before 6 April 2027; monetisation plan (partner panel) per the monetisation doc.
