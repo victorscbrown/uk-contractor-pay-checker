@@ -76,6 +76,7 @@ export function calculateHolidayPayAverage(input: HolidayPayAverageInput): Holid
   const pay = selected.reduce((s,w) => s + w.normalRemunerationPence,0);
   const hours = selected.reduce((s,w) => s + w.hoursWorked,0);
   if (!Number.isSafeInteger(pay)) throw new RangeError("Total remuneration exceeds safe integer range");
+  if (!Number.isFinite(hours)) throw new RangeError("Total hours worked must be finite");
   return {
     weeksConsidered:selected.length, totalNormalRemunerationPence:pay, totalHoursWorked:hours,
     averageWeeklyPayPence:selected.length ? Math.round(pay/selected.length) : null,

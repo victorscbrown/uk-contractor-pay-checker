@@ -39,6 +39,13 @@ const PERIOD_BANDS: Record<PensionPayFrequency, { lower: Pence; upper: Pence; tr
   monthly: { lower: 52_000, upper: 418_900, trigger: 83_300 }
 };
 
+/** Statutory 2026/27 qualifying earnings band for one pay period. */
+export function qualifyingEarningsBand(frequency: PensionPayFrequency): { lower: Pence; upper: Pence } {
+  const band = PERIOD_BANDS[frequency];
+  if (!band) throw new RangeError("Unsupported pension pay frequency");
+  return { lower: band.lower, upper: band.upper };
+}
+
 function validateRate(rate: number, name: string): void {
   if (!Number.isFinite(rate) || rate < 0 || rate > 100) {
     throw new RangeError(`${name} must be between 0 and 100 percent`);

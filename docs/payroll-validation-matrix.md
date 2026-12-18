@@ -4,22 +4,25 @@
 
 This document records reference scenarios used to validate the Phase 1 calculation engine. The expected values below are deterministic module-level calculations using the published 2026/27 parameters. They are not a claim that the calculator reproduces every HMRC Basic PAYE Tools result or an umbrella provider's actual payslip.
 
-**Validation status:** automated calculation and regression tests pass. Published HMRC arithmetic benchmarks are covered for student loans and holiday pay. HMRC also publishes a dedicated umbrella-pay calculator updated for 2026/27; direct scenario comparison against that tool, payroll-software comparison and payroll-specialist review remain outstanding.
+**Source validation status (12 December 2026; latest verified application-code revision `e8027f2`):** both GitHub Actions workflows (push run `49036322283` and pull-request run `49036324245`) passed against code commit `bb003730dff2ea793c9b86c9cd9397997d186d51`. The suite includes dependency installation, `npm audit`, TypeScript typecheck, unit tests, production build, and desktop/mobile Playwright tests. The latest privacy regression also checks same-origin request methods and payloads for synthetic financial inputs. Automated checks are not manual accessibility certification or physical-device testing. The current branch preview deployed at https://d3d83daf.uk-contractor-pay-checker.pages.dev (deployment commit `4e71169`, documentation-only after the code revision). Its rendered response returned HTTP 200 and the configured CSP and static-host security headers; see `docs/accessibility-privacy-verification-2026-12-12.md`. Documentation commits after this code revision update evidence records; they do not change the application code. Independent live HMRC interactive comparison and payroll-practitioner review remain outstanding; see `docs/payroll-practitioner-review.md`, `docs/holiday-pay-practitioner-review.md` and `docs/release-readiness.md`.
 
 ## Reference scenarios
 
 | Area | Scenario | Expected result | Test coverage |
 |---|---|---:|---|
 | Assignment | £1,000 weekly assignment income, £20 margin, £96 employer NI threshold, 15% employer NI | Gross employment pay £864.69; employer NI £115.30; residual £0.01 | Assignment reconciliation tests |
-| PAYE — rUK | Monthly £3,000, 1257L, non-cumulative | £390.50 estimated tax | PAYE tests |
-| PAYE — Scotland | Monthly £3,000, S1257L, non-cumulative | £392.59 estimated tax | PAYE tests |
-| PAYE — Scottish advanced/top boundary | Monthly £15,000, S1257L, non-cumulative | £5,666.72 estimated tax under the estimator's band-proration model | Scottish upper-band regression test |
+| PAYE — rUK | Monthly £3,000, 1257L, non-cumulative | £390.20 estimated tax | PAYE tests; HMRC computerised routine |
+| PAYE — Scotland | Monthly £3,000, S1257L, non-cumulative | £392.27 estimated tax | PAYE tests; matches HMRC Scottish Table C2 |
+| PAYE — Scottish advanced/top boundary | Monthly £15,000, S1257L, non-cumulative | £5,666.00 estimated tax | Scottish upper-band regression test; matches HMRC Table C5 |
+| PAYE — external cumulative comparison | Monthly £3,000, 1257L, month 6; £18,000 YTD gross; £1,951.60 prior tax | £390.40 current tax; £2,342.00 cumulative liability | Matches published PayDocs 2026/27 example |
+| Umbrella pipeline — four-frequency comparison | £30,000 annual-pay worked example; no pension or student loan | Weekly £483.13; fortnightly £966.26; four-weekly £1,932.51; monthly £2,093.64 net | End-to-end regression reproduces published AfterTaxSalary PAYE and NI figures |
 | Employee NI | Monthly £3,000, category A | £156.16 employee NI | Period NI tests |
 | Student loan | Monthly £3,000, Plan 2 | £49 deduction after whole-pound rounding | Student-loan tests |
 | Postgraduate loan | Monthly £3,000 | £75 deduction after whole-pound rounding | Student-loan tests |
 | Student loan — HMRC worked example | Weekly £565, Plan 1 | £4 deduction (HMRC published example) | Student-loan regression test |
 | Postgraduate loan — HMRC worked example | Monthly £2,083 | £19 deduction (HMRC published example) | Student-loan regression test |
 | Combined loans | Monthly £3,000, Plan 2 plus postgraduate | £124 total | Student-loan tests |
+| Combined umbrella payroll | £3,000 monthly gross; £100 margin; 15% employer NI above £417; 0.5% levy allocation; 3% employer pension; Plan 2 + postgraduate; 5% employee pension | Assignment £3,592.45; employer NI £387.45; levy £15; employer pension £90; PAYE £390.20 (RAS) / £365.40 (net pay); employee NI £156.16; loans £124; net £2,230.44 under either pension method | `tests/umbrella-take-home.test.ts`; combined fixture independently derived; included in the latest green full-suite CI at `b11010b` |
 | Pension — relief at source | Monthly £3,000, 5% of £2,480 qualifying earnings | £124 gross contribution; £99.20 payroll deduction; £24.80 basic-rate relief | Pension tests |
 | Pension — net pay | Same qualifying earnings and 5% employee rate | £124 gross contribution deducted before PAYE taxable pay is calculated | Pension and pipeline tests |
 | Rolled-up holiday | £1,000 work pay at 12.07% | £120.70 holiday pay; £1,120.70 total gross component | Holiday estimator and integration tests; matches GOV.UK example |\n| Holiday accrual | 68 hours worked × 12.07% | 8.2076 hours, rounded to 8 hours | Holiday estimator test; matches GOV.UK example |
@@ -27,15 +30,15 @@ This document records reference scenarios used to validate the Phase 1 calculati
 ## Statutory reference points checked
 
 - **Income Tax:** 2026/27 Personal Allowance £12,570; rUK basic/higher/additional rates 20%/40%/45%; Scottish taxable-income bands 19%, 20%, 21%, 42%, 45% and 48%. The Scottish advanced-rate taxable band runs from £62,431 to £125,140, giving a band width of £62,710.
-- **Employee Class 1 NI:** standard category A rates 8% between the Primary Threshold and Upper Earnings Limit, then 2%; 2026/27 weekly thresholds £242 and £967, fortnightly £484 and £1,934, four-weekly £967 and £3,867, monthly £1,048 and £4,189.
+- **Employee Class 1 NI:** standard category A rates 8% between the Primary Threshold and Upper Earnings Limit, then 2%; 2026/27 weekly thresholds £242 and £967, fortnightly £484 and £1,934, four-weekly £968 and £3,868, monthly £1,048 and £4,189.
 - **Employer Class 1 NI:** standard category A rate 15%; 2026/27 monthly Secondary Threshold £417. The assignment module requires the caller to supply the correct threshold for the pay period.
 - **Student and postgraduate loans:** Plan 1 £26,900, Plan 2 £29,385, Plan 4 £33,795, Plan 5 £25,000, postgraduate £21,000; recovery rates 9% and 6%. The payroll earnings basis is the same gross pay used for employer secondary Class 1 NI.
 - **Workplace pension qualifying earnings:** 2026/27 lower and upper qualifying earnings limits £6,240 and £50,270 annually, with period-specific bands supplied by The Pensions Regulator.
 
 ## Important modelling qualifications
 
-1. **PAYE is an estimator, not HMRC payroll software.** It prorates annual allowances and bands. HMRC payroll tables use their own pay-adjustment and rounding conventions. Week 53, 27th fortnightly payday, 14th four-weekly payday, K codes, prior-employer adjustments and many special tax-code cases are not implemented.
-2. **PAYE comparison is not yet independently certified.** The reference figures above verify the engine's published-band calculations; they do not constitute a complete reconciliation against HMRC Basic PAYE Tools.
+1. **PAYE is an estimator, not HMRC payroll software.** Supported numeric/L, BR, D0, D1 and NT paths now implement HMRC's published free-pay construction, whole-pound taxable-pay rounding and downward penny tax rounding. The regulatory deduction cap, week 53, 27th fortnightly payday, 14th four-weekly payday, K codes, prior-employer adjustments and many special tax-code cases are not implemented.
+2. **PAYE comparison remains limited.** One published third-party monthly cumulative example is reproduced. The other frequency and jurisdiction cases are method-based regression tests, not direct HMRC Basic PAYE Tools or commercial payroll-engine comparisons. Practitioner review remains outstanding.
 3. **Employee NI supports category A only.** Directors' annual method, deferment, category-specific rates and irregular/additional NI periods are excluded.
 4. **Pension uses the statutory qualifying-earnings band as an illustration.** Scheme-specific pensionable pay, enrolment eligibility, salary sacrifice, employer contribution rules and higher-rate relief are not determined.
 5. **Student loans use Class 1 NI-able earnings.** Only one undergraduate plan plus a postgraduate loan is modelled. Priority attachment orders, protected earnings, notices and unusual pay periods are excluded. Multi-week calculations follow HMRC's average-weekly method and multiply the rounded weekly deduction.
@@ -61,6 +64,10 @@ A repeatable [external payroll comparison pack](./external-payroll-comparison-pa
 
 The pack also records the GOV.UK employer recordkeeping requirement effective 6 April 2026: detailed annual-leave and holiday-pay records must be retained for at least six years. The calculator does not provide that recordkeeping function.
 
+## Combined umbrella payroll regression — completed internally, external comparison outstanding
+
+The combined fixture in `tests/umbrella-take-home.test.ts` reconciles employer-side assignment funding and employee deductions in one monthly scenario. It compares relief-at-source and net-pay pension treatment, with both Plan 2 and postgraduate loan deductions. Both methods produce £769.56 total employee deductions and £2,230.44 net take-home in this basic-rate example. This is an independently derived arithmetic regression, not a matched HMRC interactive or commercial payroll-engine result. The test passed in both CI workflows for commit `e863193` (116 unit tests across 15 files; 33 browser tests passed, 5 desktop-project skips).
+
 ## Independent umbrella and payroll-software comparison — outstanding
 
 **Primary comparator: HMRC's dedicated umbrella-pay calculator.** HMRC's official [Work out pay from an umbrella company](https://www.gov.uk/guidance/work-out-pay-from-an-umbrella-company) service estimates gross pay, net pay and deductions for a single umbrella role. HMRC updated it on 6 April 2026 for the 2026/27 tax year. It requires the assignment rate and is designed around standard category A National Insurance; HMRC says results are most accurate for workers aged 21 or over and below State Pension age. This is materially closer to this product's end-to-end use case than a standalone PAYE calculator. The live calculator redirected to a cookie/session-blocked page in this browser session, so no live comparison is claimed yet.
@@ -82,7 +89,7 @@ A new automated fixture covers a common £3,000 gross-pay input in each supporte
 |---|---:|---:|---:|---:|---:|
 | Weekly | £975.90 | £98.66 | £219 | £42.35 | £25.41 |
 | Fortnightly | £716.62 | £137.32 | £168 | £84.70 | £50.82 |
-| Four-weekly | £406.62 | £162.64 | £64 | £126.00 | £75.60 |
+| Four-weekly | £406.62 | £162.56 | £64 | £126.00 | £75.60 |
 | Monthly | £390.50 | £156.16 | £49 | £124.00 | £74.40 |
 
 **How to interpret this matrix:** £3,000 is deliberately held constant as the gross amount for each different period. These figures are therefore not annual-equivalent salary comparisons. PAYE values are generated by the estimator's prorated annual-band model; student-loan values use the module's HMRC weekly-multiplied or monthly threshold method; pension values use the statutory qualifying-earnings illustration. The figures are regression expectations for this codebase, not values copied from HMRC's live calculators or a commercial payroll engine.
@@ -125,13 +132,37 @@ Automated coverage: `tests/external-umbrella-benchmark.test.ts`.
 
 The next independent validation step remains a genuine HMRC session or an approved payroll-software comparison using identical pay-period inputs, followed by payroll-specialist review. The annualised third-party fixture is an additional regression safeguard, not a substitute.
 
+### External comparator check — 12 December 2026
+
+A second current 2026/27 public payroll comparator (HRjoy) publishes a first-period monthly worked case of £2,500 gross on code 1257L, with PAYE £290.20 and category A employee NI £116.16. This agrees with the project's standard £30,000 annual salary monthly regression baseline for PAYE and employee NI. HRjoy's example includes a relief-at-source qualifying-earnings pension deduction, so only the PAYE and NI components are compared; the pension/net figures are not treated as directly equivalent.
+
+The official HMRC umbrella and PAYE interactive calculators were attempted again on 12 December 2026. Both redirected to session-blocked pages requiring browser cookies; no live HMRC interactive result was obtained. Their guidance pages confirm that both tools were updated for 2026/27. The umbrella calculator is scoped to one role and category A NI; the PAYE calculator supports weekly, fortnightly, four-weekly and monthly pay periods and can require prior-period totals.
+
+This adds independent third-party corroboration but does not replace an HMRC interactive result or the planned payroll-practitioner review. No practitioner has been contacted or engaged. Reviewer procurement options and a non-binding fee estimate are recorded in `docs/release-readiness.md`.
+
+| Scottish combined umbrella payroll | £3,000 monthly gross; S1257L; £124 net-pay pension; Plan 2 and postgraduate loan | PAYE £366.23; employee NI £156.16; pension £124; loans £124; total deductions £770.39; net £2,229.61 | `tests/umbrella-take-home.test.ts`; independently derived; passed both CI workflows at `bb00373` |
+| Rolled-up holiday payroll integration | £1,000 work pay plus 12.07% rolled-up holiday pay | Holiday pay £120.70; gross £1,120.70; PAYE £14.40; employee NI £5.82; net £1,100.48 | `tests/umbrella-holiday-integration.test.ts`; independently derived; passed both CI workflows at `b11010b` |
+
+## Final integrated regression additions — 12 December 2026
+
+The final combined payroll regression pass adds two integration boundaries to the existing fixture set:
+
+| Scenario | Independently derived expected result | Coverage |
+|---|---|---|
+| Scottish monthly umbrella payroll: £3,000 gross; S1257L; £124 net-pay pension; Plan 2 and postgraduate loan | PAYE £366.23; employee NI £156.16; pension £124; Plan 2 £49; postgraduate £75; total deductions £770.39; net pay £2,229.61 | `tests/umbrella-take-home.test.ts`; passed in both CI workflows at `bb00373` |
+| £1,000 work pay plus 12.07% rolled-up holiday pay | Holiday pay £120.70; gross £1,120.70; PAYE £14.40; employee NI £5.82; total deductions £20.22; net pay £1,100.48 | `tests/umbrella-holiday-integration.test.ts`; passed in both CI workflows at `d2c1816` |
+
+The Scottish fixture combines jurisdiction-specific PAYE with net-pay pension treatment and both loan deductions. The holiday fixture checks that rolled-up holiday pay flows through the umbrella payroll tax and NI calculations. These are deterministic reference calculations, not direct HMRC interactive outputs or independent payroll-software certification.
+
+**Latest code CI evidence:** push run [49032075111](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49032075111) and pull-request run [49032078691](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49032078691) both completed successfully for code commit `bb003730dff2ea793c9b86c9cd9397997d186d51`. Both workflows completed all configured steps, including npm audit, typecheck, unit tests, production build and desktop/mobile Playwright tests. The latest test extension checks request methods and payloads as well as existing privacy regression conditions.
+
 ## Required before public launch
 
 - Run HMRC's dedicated umbrella-pay calculator against controlled 2026/27 standard category A scenarios; record the assignment rate, period, inputs, gross/net outputs and each deduction.
 - Run the standalone HMRC PAYE calculator against controlled 2026/27 weekly, fortnightly, four-weekly and monthly scenarios, including cumulative and non-cumulative tax codes; record inputs, outputs and any rounding differences.
 - Obtain payroll-specialist review of the calculation sequence, PAYE code handling, pension treatment and holiday-pay implementation.
 - Compare a controlled set of weekly, fortnightly, four-weekly and monthly scenarios with HMRC Basic PAYE Tools or a recognised payroll system.
-- Compare at least three anonymised umbrella payslips with known assignment income, margin, employer NI, pension treatment and deductions. Do not retain personal identifiers.
+- If suitable examples are available, compare a small number of redacted or synthetic umbrella pay-advice examples with known assignment income, margin, employer NI, pension treatment and deductions. This is supplementary evidence, not a prerequisite for the initial independent review; do not request or retain personal identifiers.
 - Record each discrepancy, its explanation, and a regression test before accepting the scenario.
 - Complete dependency/security audit and review the npm audit findings before production deployment.
 
@@ -177,3 +208,54 @@ The document's printed figures reconcile arithmetically:
 **Validation boundary:** the source combines employer statutory costs into one figure and does not disclose the employer NI threshold/rate, levy allocation, pension basis, tax code, NI category, pension method, holiday-pay eligibility/treatment, or enough year-to-date payroll context to reproduce the calculations independently. The tax year is 2022/23, whereas the current engine is configured for 2026/27. Consequently, no PAYE, NI, pension, holiday entitlement, or umbrella-cost algorithm is marked as validated by this payslip. The automated fixture test checks only the four arithmetic identities above and the source date.
 
 The salary/holiday split is recorded exactly as printed. It is not evidence that the £240.06 holiday line was calculated using the current 12.07% statutory method; that method was not in force for this 2022 payslip.
+
+
+## Independent practitioner review
+
+A structured review brief now exists at `docs/payroll-practitioner-review.md`. It defines the umbrella assignment reconciliation, employer NI and Apprenticeship Levy assumptions, PAYE, employee NI, pension, student-loan and end-to-end payroll checks, together with the separate holiday-pay handoff. No practitioner has been engaged and no external cost is authorised.
+
+## Desk validation review — 12 December 2026
+
+A source-and-guidance review of the assignment reconciliation, end-to-end take-home pipeline, PAYE, employee NI, pension, student-loan and holiday-pay modules has been recorded in [`docs/desk-validation-review-2026-12-12.md`](./desk-validation-review-2026-12-12.md). No confirmed arithmetic defect was identified in the inspected modules during this pass; this is not a declaration of complete payroll correctness.
+
+The review confirms the UI's standard 2026/27 employer NI Secondary Threshold inputs of £96 weekly, £193 fortnightly, £385 four-weekly and £417 monthly, with a 15% standard employer rate. The non-weekly figures use statutory period equivalents and are not simply the weekly threshold multiplied by two or four.
+
+It also records that the employer pension cost is a user-supplied percentage of gross employment pay, not a scheme-specific qualifying-earnings calculation, and that Apprenticeship Levy is a user-supplied assignment allocation rather than an employer annual levy calculation.
+
+**New legal boundary:** Finance Act 2026 introduced joint and several liability rules for relevant umbrella-company PAYE liabilities from 6 April 2026. The calculator does not assess supply-chain compliance, determine the relevant liable agency/end client, or verify PAYE remittances. This changes liability in the labour supply chain; it is not an additional worker payroll deduction. See the desk review and HMRC's [current umbrella labour-supply-chain guidance](https://www.gov.uk/guidance/paye-rules-for-labour-supply-chains-that-include-umbrella-companies-from-6-april-2026).
+
+The live HMRC umbrella and PAYE calculators remain unverified in this browser session because their interactive journeys were cookie/session blocked. Direct comparator runs, payroll-software comparisons, the remaining pension/holiday boundary checks and manual mobile/accessibility review remain open. No external certification or practitioner sign-off is claimed.
+
+
+## NI threshold-boundary regression extension — 12 December 2026
+
+- Commit [8fe64cb](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/8fe64cb9c23309609efc9af61c577efb7c6e4a1e) adds tests immediately below, at and above the primary threshold, and at/above the upper earnings limit, across weekly, fortnightly, four-weekly and monthly category A NI periods. It also tests rejection of an unsupported pay frequency.
+- Expected boundary behaviour is derived directly from the published threshold table in `src/calculator/payroll/period-employee-ni.ts`: no main-rate earnings at/below the primary threshold; the 8% band begins above it; the 2% band begins above the upper earnings limit. This adds tests only; no NI calculation logic changed.
+- CI for this commit: push run [49035124451](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49035124451) and PR run [49035128769](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49035128769) were in progress at the time of this documentation update. Do not treat as passed until both complete successfully.
+
+
+## Additional tax-code, NI and pension boundary tests — CI passed
+
+The current branch includes the following focused regression additions:
+
+- **PAYE tax codes:** tests cover D0, D1, 0T and the Welsh C-prefixed code path, including precedence of the Welsh prefix over a caller-supplied Scotland default. Scottish S-prefixed and numeric/L paths are also covered by existing tests. K codes and M/N/T suffixes remain unsupported and must not be represented as implemented.
+- **Employee NI:** category A threshold tests cover immediately below, at and above the Primary Threshold and at/above the Upper Earnings Limit for weekly, fortnightly, four-weekly and monthly periods. Unsupported frequency rejection is also tested.
+- **Workplace pension:** qualifying-earnings boundary tests cover below, at and above the lower limit and at/above the upper limit for all four supported pay frequencies. The tests isolate band arithmetic; they do not determine automatic-enrolment eligibility or scheme-specific pensionable pay.
+
+The latest complete push CI [49036322283](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49036322283) and PR CI [49036324245](https://github.com/victorscbrown/uk-contractor-pay-checker/actions/runs/49036324245) both passed dependency audit, typecheck, unit tests, production build and desktop/mobile Playwright. The latest browser suite also passed the revised keyboard focus indicator assertion and automated axe checks. These are automated regression results, not external HMRC calculator outputs or payroll-practitioner certification.
+
+The current code revision for these tests is [e8027f2](https://github.com/victorscbrown/uk-contractor-pay-checker/commit/e8027f2188380d89eeed87ae2ad3fbe9a527c960). No payroll calculation logic changed in the boundary-test additions.
+
+
+## Cumulative PAYE periodisation — fortnightly and four-weekly
+
+Two additional cumulative fixtures exercise the HMRC period mapping for non-monthly payrolls:
+
+| Frequency and payday | Year-to-date gross | Cumulative free pay | Cumulative tax liability | Prior tax paid | Current-period PAYE |
+|---|---:|---:|---:|---:|---:|
+| Fortnightly, period 2 (tax week 4) | £6,000.00 | £967.68 | £1,432.80 | £716.40 | £716.40 |
+| Four-weekly, period 2 (tax week 8) | £6,000.00 | £1,935.36 | £812.80 | £406.40 | £406.40 |
+
+The expected values are independently derived from the 2026/27 1257L free-pay amounts, HMRC's cumulative period mapping and the published rUK tax bands. Taxable pay is rounded down to whole pounds before applying the periodised rate bands; tax is then rounded down to the penny. The official employer guide specifies week 2/week 4/week 6 etc. for fortnightly cumulative pay and week 4/week 8/week 12 etc. for four-weekly cumulative pay. See [HMRC's 2026/27 Employer Further Guide to PAYE](https://www.gov.uk/government/publications/cwg2-further-guide-to-paye-and-national-insurance-contributions/2026-to-2027-employer-further-guide-to-paye-and-national-insurance-contributions).
+
+These are rule-derived regression fixtures, not outputs from HMRC's live calculator or a commercial payroll engine. They do not validate the extra 27th/14th payday handling, which remains unsupported.

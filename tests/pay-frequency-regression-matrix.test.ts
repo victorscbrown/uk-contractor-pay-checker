@@ -15,7 +15,7 @@ import { poundsToPence } from "../src/calculator/money";
 const scenarios = [
   {
     frequency: "weekly" as const,
-    paye: 975.90,
+    paye: 975.77,
     ni: 98.66,
     plan2: 219,
     pensionGross: 42.35,
@@ -23,7 +23,7 @@ const scenarios = [
   },
   {
     frequency: "fortnightly" as const,
-    paye: 716.62,
+    paye: 716.40,
     ni: 137.32,
     plan2: 168,
     pensionGross: 84.70,
@@ -31,15 +31,15 @@ const scenarios = [
   },
   {
     frequency: "four-weekly" as const,
-    paye: 406.62,
-    ni: 162.64,
+    paye: 406.40,
+    ni: 162.56,
     plan2: 64,
     pensionGross: 126,
     employerPension: 75.60
   },
   {
     frequency: "monthly" as const,
-    paye: 390.50,
+    paye: 390.20,
     ni: 156.16,
     plan2: 49,
     pensionGross: 124,
@@ -97,7 +97,7 @@ describe("2026/27 controlled pay-frequency regression matrix", () => {
     const expected = [
       ["weekly", 242, 967],
       ["fortnightly", 484, 1_934],
-      ["four-weekly", 967, 3_867],
+      ["four-weekly", 968, 3_868],
       ["monthly", 1_048, 4_189]
     ] as const;
 

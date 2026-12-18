@@ -83,4 +83,63 @@ describe("2026/27 employee workplace pension estimator", () => {
       employeeRatePercent: 101
     })).toThrow(/between 0 and 100/);
   });
+
+  it("reproduces qualifying-earnings contribution arithmetic across all supported pay frequencies", () => {
+    const cases = [
+      { frequency: "weekly", pay: 200, qualifying: 80, employeeGross: 4, employeeNet: 3.2, relief: 0.8, employer: 2.4 },
+      { frequency: "fortnightly", pay: 500, qualifying: 260, employeeGross: 13, employeeNet: 10.4, relief: 2.6, employer: 7.8 },
+      { frequency: "four-weekly", pay: 1_000, qualifying: 520, employeeGross: 26, employeeNet: 20.8, relief: 5.2, employer: 15.6 },
+      { frequency: "monthly", pay: 3_000, qualifying: 2_480, employeeGross: 124, employeeNet: 99.2, relief: 24.8, employer: 74.4 }
+    ] as const;
+    for (const scenario of cases) {
+      const result = estimateEmployeePension({
+        pensionablePay: poundsToPence(scenario.pay),
+        frequency: scenario.frequency
+      });
+      expect(result.qualifyingEarnings).toBe(poundsToPence(scenario.qualifying));
+      expect(result.grossEmployeeContribution).toBe(poundsToPence(scenario.employeeGross));
+      expect(result.employeePayrollDeduction).toBe(poundsToPence(scenario.employeeNet));
+      expect(result.basicRateTaxRelief).toBe(poundsToPence(scenario.relief));
+      expect(result.employerContribution).toBe(poundsToPence(scenario.employer));
+    }
+  });
+
+  it("matches the published £250 weekly qualifying-earnings pension example", () => {
+    const result = estimateEmployeePension({
+      pensionablePay: poundsToPence(250),
+      frequency: "weekly"
+    });
+    expect(result.qualifyingEarnings).toBe(poundsToPence(130));
+    expect(result.grossEmployeeContribution).toBe(poundsToPence(6.50));
+    expect(result.employeePayrollDeduction).toBe(poundsToPence(5.20));
+    expect(result.basicRateTaxRelief).toBe(poundsToPence(1.30));
+    expect(result.employerContribution).toBe(poundsToPence(3.90));
+    expect(result.totalPensionContribution).toBe(poundsToPence(10.40));
+  });
+
+
+  it("tests both sides of the qualifying-earnings band boundaries for every pay frequency", () => {
+    const bands = [
+      { frequency: "weekly", lower: 12_000, upper: 96_700 },
+      { frequency: "fortnightly", lower: 24_000, upper: 193_400 },
+      { frequency: "four-weekly", lower: 48_000, upper: 386_700 },
+      { frequency: "monthly", lower: 52_000, upper: 418_900 }
+    ] as const;
+
+    for (const band of bands) {
+      const estimate = (pensionablePay: number) => estimateEmployeePension({
+        pensionablePay,
+        frequency: band.frequency,
+        employeeRatePercent: 0,
+        employerRatePercent: 0
+      });
+
+      expect(estimate(band.lower - 1).qualifyingEarnings).toBe(0);
+      expect(estimate(band.lower).qualifyingEarnings).toBe(0);
+      expect(estimate(band.lower + 1).qualifyingEarnings).toBe(1);
+      expect(estimate(band.upper).qualifyingEarnings).toBe(band.upper - band.lower);
+      expect(estimate(band.upper + 1).qualifyingEarnings).toBe(band.upper - band.lower);
+    }
+  });
+
 });

@@ -31,9 +31,9 @@ export function reconcileUmbrellaPayWithHoliday(input: UmbrellaHolidayIntegratio
   let average: HolidayPayAverageResult | null = null;
   let holidayPayHourlyRate: Pence | undefined;
 
-  if (taken > 0) {
+  if (taken > 0 && input.holiday.treatment === "accrue-and-pay-when-taken") {
     if (!input.referencePeriod) {
-      throw new RangeError("A 52-week holiday-pay reference period is required when holiday is taken");
+      throw new RangeError("A 52-week holiday-pay reference period is required when holiday is taken and paid");
     }
     average = calculateHolidayPayAverage(input.referencePeriod);
     if (average.averageHourlyRatePence === null) {

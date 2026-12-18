@@ -1,4 +1,4 @@
-import { percentageOf, roundPence, type Pence } from "../money";
+import type { Pence } from "../money";
 import type { TaxJurisdiction } from "../tax/income-tax";
 
 export type PayFrequency = "weekly" | "fortnightly" | "four-weekly" | "monthly";
@@ -27,6 +27,8 @@ export type PayePeriodResult = {
   warnings: string[];
 };
 
+const PAYE_LIMITATION_WARNING = "PAYE limitations: K codes, M/N/T and other special suffixes, prior-employer adjustments, special tax-code notices, week 53, extra fortnightly or four-weekly paydays and the statutory PAYE deduction cap are not modelled.";
+
 const PERIODS: Record<PayFrequency, number> = {
   weekly: 52,
   fortnightly: 26,
@@ -34,12 +36,12 @@ const PERIODS: Record<PayFrequency, number> = {
   monthly: 12
 };
 
-type ParsedCode = { jurisdiction: TaxJurisdiction; allowance: Pence | null; flatRate: number | null; noTax: boolean };
+type ParsedCode = { jurisdiction: TaxJurisdiction; allowanceCode: number | null; flatRate: number | null; noTax: boolean };
 
 function parseTaxCode(raw: string, defaultJurisdiction: TaxJurisdiction): ParsedCode {
   const code = raw.toUpperCase().replace(/\s+/g, "");
   if (/^K\d+[A-Z]?$/.test(code) || /^SK\d+[A-Z]?$/.test(code) || /^CK\d+[A-Z]?$/.test(code)) {
-    throw new RangeError("K codes are not supported in this estimator");
+    throw new RangeError("K codes are not supported by this estimator. Check the tax treatment with your umbrella payroll team.");
   }
   const prefix = code.startsWith("S") ? "S" : code.startsWith("C") ? "C" : "";
   const jurisdiction = prefix === "S" ? "scotland" : prefix === "C" ? "wales" : defaultJurisdiction;
@@ -47,14 +49,17 @@ function parseTaxCode(raw: string, defaultJurisdiction: TaxJurisdiction): Parsed
   if (prefix === "S" && (body === "D0" || body === "D1")) {
     throw new RangeError("Scottish flat-rate D codes are not supported in this estimator");
   }
-  if (body === "NT") return { jurisdiction, allowance: 0, flatRate: null, noTax: true };
-  if (body === "BR") return { jurisdiction, allowance: 0, flatRate: 20, noTax: false };
-  if (body === "D0") return { jurisdiction, allowance: 0, flatRate: 40, noTax: false };
-  if (body === "D1") return { jurisdiction, allowance: 0, flatRate: 45, noTax: false };
-  if (body === "0T") return { jurisdiction, allowance: 0, flatRate: null, noTax: false };
+  if (body === "NT") return { jurisdiction, allowanceCode: 0, flatRate: null, noTax: true };
+  if (body === "BR") return { jurisdiction, allowanceCode: null, flatRate: 20, noTax: false };
+  if (body === "D0") return { jurisdiction, allowanceCode: null, flatRate: 40, noTax: false };
+  if (body === "D1") return { jurisdiction, allowanceCode: null, flatRate: 45, noTax: false };
+  if (body === "0T") return { jurisdiction, allowanceCode: 0, flatRate: null, noTax: false };
   const match = body.match(/^(\d{1,4})([A-Z])?$/);
-  if (!match) throw new RangeError("Unsupported tax code. Use a standard numeric code, BR, D0, D1, 0T or NT.");
-  return { jurisdiction, allowance: Number(match[1]) * 1_000, flatRate: null, noTax: false };
+  if (!match) throw new RangeError("Unsupported tax code. This estimator supports standard numeric codes (with or without L), BR, D0, D1, 0T and NT, with S or C prefixes for Scottish or Welsh codes.");
+  if (match[2] !== undefined && match[2] !== "L") {
+    throw new RangeError("Unsupported tax-code suffix. This estimator supports standard numeric codes (with or without L), BR, D0, D1, 0T and NT. M, N, T and other special suffixes require separate payroll treatment.");
+  }
+  return { jurisdiction, allowanceCode: Number(match[1]), flatRate: null, noTax: false };
 }
 
 function bandsFor(jurisdiction: TaxJurisdiction): { width: number; rate: number }[] {
@@ -73,24 +78,54 @@ function bandsFor(jurisdiction: TaxJurisdiction): { width: number; rate: number 
   ];
 }
 
-function progressiveTax(taxable: Pence, jurisdiction: TaxJurisdiction, periodFraction: number): Pence {
-  let remaining = taxable;
-  let tax = 0;
+function freePayForCode(code: number, frequency: PayFrequency): Pence {
+  if (code === 0) return 0;
+  const weekly = frequency !== "monthly";
+  const divisor = weekly ? 52 : 12;
+  const quotient = Math.floor((code - 1) / 500);
+  const remainder = code - quotient * 500;
+  const remainderAnnualPounds = remainder * 10 + 9;
+  // HMRC rounds the first-period free pay up to the next penny.
+  const remainderFreePay = Math.ceil((remainderAnnualPounds * 100) / divisor);
+  const blockFreePay = weekly ? 9_616 : 41_667;
+  return remainderFreePay + quotient * blockFreePay;
+}
+
+function allowanceToDate(code: number, frequency: PayFrequency, periodNumber: number): Pence {
+  const weekly = frequency !== "monthly";
+  const periodsPerPayment = frequency === "fortnightly" ? 2 : frequency === "four-weekly" ? 4 : 1;
+  const freePayPerPeriod = freePayForCode(code, weekly ? "weekly" : "monthly");
+  return freePayPerPeriod * periodsPerPayment * periodNumber;
+}
+
+function taxRoundedDownToPence(taxable: Pence, jurisdiction: TaxJurisdiction, periodFraction: number): Pence {
+  // HMRC first rounds cumulative taxable pay down to whole pounds, then
+  // calculates tax to four decimal places of a pound and rounds down to pence.
+  let remainingPounds = Math.floor(taxable / 100);
+  let taxPounds = 0;
   for (const band of bandsFor(jurisdiction)) {
-    if (remaining <= 0) break;
-    const limit = Number.isFinite(band.width) ? roundPence(band.width * periodFraction) : Number.POSITIVE_INFINITY;
-    const slice = Math.min(remaining, limit);
-    tax += percentageOf(slice, band.rate);
-    remaining -= slice;
+    if (remainingPounds <= 0) break;
+    const limitPounds = Number.isFinite(band.width)
+      ? (band.width / 100) * periodFraction
+      : Number.POSITIVE_INFINITY;
+    const slicePounds = Math.min(remainingPounds, limitPounds);
+    taxPounds += (slicePounds * band.rate) / 100;
+    remainingPounds -= slicePounds;
   }
-  return tax;
+  const fourDecimalPounds = Math.floor(taxPounds * 10_000 + 1e-7) / 10_000;
+  return Math.floor(fourDecimalPounds * 100 + 1e-7);
+}
+
+function flatRateTaxRoundedDown(taxable: Pence, rate: number): Pence {
+  return Math.floor(Math.floor(taxable / 100) * rate + 1e-7);
 }
 
 /**
- * Indicative PAYE Income Tax for one pay period. Cumulative mode estimates
- * tax due to date on year-to-date gross pay, then deducts tax already paid.
- * It does not reproduce HMRC tax-table rounding, week-53 rules, K codes,
- * previous-employer adjustments or every suffix and special code.
+ * Indicative PAYE Income Tax for one pay period. Implements HMRC's published
+ * free-pay, whole-pound taxable-pay and downward-to-penny tax rounding rules
+ * for supported standard suffix, BR, D0, D1 and NT codes. It does not model
+ * the regulatory deduction cap, week-53 rules, K codes, prior-employer
+ * adjustments, special suffixes or every payroll notice scenario.
  */
 export function estimatePayeIncomeTax(input: PayePeriodInput): PayePeriodResult {
   if (!Number.isSafeInteger(input.currentPeriodGrossPay) || input.currentPeriodGrossPay < 0) {
@@ -116,11 +151,17 @@ export function estimatePayeIncomeTax(input: PayePeriodInput): PayePeriodResult 
     throw new RangeError("Period number must be within the selected standard tax-year pay periods");
   }
   const parsed = parseTaxCode(input.taxCode, input.jurisdiction);
+  const basisWarnings = [
+    PAYE_LIMITATION_WARNING,
+    ...(input.basis === "cumulative"
+      ? ["Cumulative PAYE assumes the supplied year-to-date gross pay, Income Tax paid and (where applicable) net-pay pension contributions are accurate for this employment. Payroll corrections or adjustments not reflected in those figures will affect the estimate."]
+      : [])
+  ];
   const fraction = input.basis === "cumulative" ? input.periodNumber / periods : 1 / periods;
-  const allowance = parsed.allowance === null ? 0 : roundPence(parsed.allowance * fraction);
+  const allowance = parsed.allowanceCode === null ? 0 : allowanceToDate(parsed.allowanceCode, input.frequency, input.basis === "cumulative" ? input.periodNumber : 1);
 
   if (parsed.noTax) {
-    return { estimatedTaxThisPeriod: 0, cumulativeTaxLiability: 0, periodAllowance: allowance, basis: input.basis, frequency: input.frequency, periodNumber: input.periodNumber, warnings: ["NT tax code: no PAYE Income Tax estimated."] };
+    return { estimatedTaxThisPeriod: 0, cumulativeTaxLiability: 0, periodAllowance: allowance, basis: input.basis, frequency: input.frequency, periodNumber: input.periodNumber, warnings: ["NT tax code: no PAYE Income Tax estimated.", ...basisWarnings] };
   }
 
   if (parsed.flatRate !== null) {
@@ -128,9 +169,9 @@ export function estimatePayeIncomeTax(input: PayePeriodInput): PayePeriodResult 
       ? (input.grossPayToDate ?? input.currentPeriodGrossPay)
       : input.currentPeriodGrossPay;
     if (input.basis === "cumulative" && input.grossPayToDate === undefined) throw new RangeError("Cumulative basis requires grossPayToDate");
-    const liability = percentageOf(taxable, parsed.flatRate);
+    const liability = flatRateTaxRoundedDown(taxable, parsed.flatRate);
     const paid = input.basis === "cumulative" ? (input.taxPaidToDate ?? 0) : 0;
-    return { estimatedTaxThisPeriod: liability - paid, cumulativeTaxLiability: liability, periodAllowance: 0, basis: input.basis, frequency: input.frequency, periodNumber: input.periodNumber, warnings: ["Flat-rate tax code applied; actual payroll may include adjustments."] };
+    return { estimatedTaxThisPeriod: liability - paid, cumulativeTaxLiability: liability, periodAllowance: 0, basis: input.basis, frequency: input.frequency, periodNumber: input.periodNumber, warnings: ["Flat-rate tax code applied; actual payroll may include adjustments.", ...basisWarnings] };
   }
 
   if (input.basis === "cumulative" && input.grossPayToDate === undefined) {
@@ -138,11 +179,11 @@ export function estimatePayeIncomeTax(input: PayePeriodInput): PayePeriodResult 
   }
   const gross = input.basis === "cumulative" ? input.grossPayToDate! : input.currentPeriodGrossPay;
   const taxable = Math.max(0, gross - allowance);
-  const liability = progressiveTax(taxable, parsed.jurisdiction, fraction);
+  const liability = taxRoundedDownToPence(taxable, parsed.jurisdiction, fraction);
   const paid = input.basis === "cumulative" ? (input.taxPaidToDate ?? 0) : 0;
   const currentTax = input.basis === "cumulative"
     ? liability - paid
-    : progressiveTax(Math.max(0, input.currentPeriodGrossPay - allowance), parsed.jurisdiction, fraction);
+    : taxRoundedDownToPence(Math.max(0, input.currentPeriodGrossPay - allowance), parsed.jurisdiction, fraction);
 
   return {
     estimatedTaxThisPeriod: currentTax,
@@ -151,6 +192,6 @@ export function estimatePayeIncomeTax(input: PayePeriodInput): PayePeriodResult 
     basis: input.basis,
     frequency: input.frequency,
     periodNumber: input.periodNumber,
-    warnings: ["Indicative period PAYE estimate; HMRC tax-table rounding and special payroll cases are not fully reproduced."]
+    warnings: ["Indicative PAYE estimate using HMRC published free-pay and tax-rounding rules for supported codes.", ...basisWarnings]
   };
 }

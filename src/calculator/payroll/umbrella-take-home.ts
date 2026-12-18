@@ -157,7 +157,7 @@ export function calculateUmbrellaTakeHome(input: UmbrellaTakeHomeInput): Umbrell
   const warnings = [
     ...paye.warnings,
     ...employeeNi.warnings,
-    ...studentLoans.warnings,
+    ...(payroll.studentLoanPlan || payroll.postgraduateLoan ? studentLoans.warnings : []),
     ...(pension?.warnings ?? []),
     "Indicative umbrella PAYE estimate, not a payroll-provider payslip simulation. Actual results depend on payroll frequency, tax-code notices, NI category, pension scheme rules and umbrella-specific deductions.",
     "Only standard NI category A is supported. Salary sacrifice, attachment orders, expenses, statutory payments, irregular payroll periods and other special cases are not modelled.",

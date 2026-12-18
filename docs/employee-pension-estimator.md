@@ -2,7 +2,7 @@
 
 ## Scope
 
-The estimator calculates indicative minimum workplace pension contributions on the statutory qualifying earnings band. Defaults are 5% employee and 3% employer, giving an 8% combined contribution. Users can supply different rates where their umbrella or pension scheme uses different terms.
+The employee pension estimator calculates indicative contributions on the statutory qualifying-earnings band. Defaults are 5% employee and 3% employer, giving an 8% combined contribution. Users can supply different rates where their umbrella or pension scheme uses different terms.
 
 The 2026/27 annual band is £6,240 to £50,270. The pay-period limits used here are:
 
@@ -21,6 +21,12 @@ Qualifying earnings are the portion of pensionable pay between the applicable lo
 - **Net pay arrangement:** the full gross employee contribution is deducted from pay before income tax; no separate basic-rate relief is added by the provider.
 
 The estimator does not calculate the full income-tax saving under a net pay arrangement or additional relief due to higher-rate taxpayers under relief at source. Actual payroll and scheme treatment must be confirmed.
+
+## Umbrella assignment-side employer pension input
+
+The umbrella calculator has a separate advanced input labelled **Employer pension cost (% of gross)**. This is a user-supplied percentage of gross employment pay deducted from the assignment pot during assignment reconciliation. It is not calculated by the employee pension estimator, does not automatically apply the statutory qualifying-earnings band, and should only be entered where the umbrella confirms that employer pension cost is funded from the assignment rate.
+
+The employee pension estimator's illustrative 3% employer contribution is not added again in the end-to-end umbrella pipeline. The pipeline sets that employer contribution to zero because the assignment-side employer pension cost is already reconciled. This avoids double counting, but means the assignment-side input and employee pension illustration are distinct assumptions and must not be conflated.
 
 ## Important limitations
 
