@@ -246,4 +246,5 @@
 - Product owner registered `contractorpaychecker.co.uk` with Cloudflare Registrar (UK Sole Trader) and attached it and `www` to the Pages project.
 - PR #2 (merge `daea11c`, approved by the product owner) made it the canonical address: canonical link, robots.txt with sitemap, and `X-Robots-Tag: noindex` on `uk-contractor-pay-checker.pages.dev`.
 - Live check in the built-in browser: https://contractorpaychecker.co.uk serves all seven security headers, no `noindex`, canonical link, robots.txt and sitemap; www loads; the pages.dev address now returns `noindex`.
-- Open: www-to-root redirect rule in the Cloudflare zone (product owner); submit the sitemap in Google Search Console.
+- 16:31 GMT: www-to-root redirect rule deployed in the Cloudflare zone by the product owner; verified: www.contractorpaychecker.co.uk/ and /robots.txt?check=1 land on https://contractorpaychecker.co.uk with path and query kept.
+- Open: submit the sitemap in Google Search Console.
