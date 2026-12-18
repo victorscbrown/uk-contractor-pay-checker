@@ -247,4 +247,5 @@
 - PR #2 (merge `daea11c`, approved by the product owner) made it the canonical address: canonical link, robots.txt with sitemap, and `X-Robots-Tag: noindex` on `uk-contractor-pay-checker.pages.dev`.
 - Live check in the built-in browser: https://contractorpaychecker.co.uk serves all seven security headers, no `noindex`, canonical link, robots.txt and sitemap; www loads; the pages.dev address now returns `noindex`.
 - 16:31 GMT: www-to-root redirect rule deployed in the Cloudflare zone by the product owner; verified: www.contractorpaychecker.co.uk/ and /robots.txt?check=1 land on https://contractorpaychecker.co.uk with path and query kept.
-- Open: submit the sitemap in Google Search Console.
+- 16:36 GMT: Google Search Console domain property `contractorpaychecker.co.uk` verified (TXT record via Cloudflare Domain Connect); sitemap https://contractorpaychecker.co.uk/sitemap.xml submitted and read: Success, 1 page discovered.
+- Next: NVDA run after launch; 2027/28 tax-year update with the partner panel before 6 April 2027 (see the monetisation plan).
