@@ -321,10 +321,16 @@ test("calculator renders and produces an umbrella PAYE estimate", async ({ page 
   await expect(page.locator(".result-subtotal")).toBeVisible();
   await expect(page.locator(".result-assumptions")).toBeVisible();
   await expect(page.locator(".result-assumptions")).toContainText("Important assumptions and limitations");
-  const assumptionsPosition = await page.locator(".result-assumptions").evaluate(element =>
-    element.compareDocumentPosition(element.parentElement!.querySelector(".result-divider")!) & Node.DOCUMENT_POSITION_FOLLOWING
-  );
-  expect(assumptionsPosition).toBeTruthy();
+  // Headline, caveat and share actions come first; the full breakdown follows in its own section.
+  const order = await page.evaluate(() => {
+    const before = (a: string, b: string) => Boolean(document.querySelector(a)!.compareDocumentPosition(document.querySelector(b)!) & Node.DOCUMENT_POSITION_FOLLOWING);
+    return {
+      assumptionsBeforeShare: before(".result-assumptions", ".whatsapp-share-button"),
+      shareBeforeBreakdown: before(".whatsapp-share-button", ".breakdown-panel"),
+      breakdownOutsideResultCard: document.querySelector(".result-panel .result-line") === null,
+    };
+  });
+  expect(order).toEqual({ assumptionsBeforeShare: true, shareBeforeBreakdown: true, breakdownOutsideResultCard: true });
   // The key caveat is always visible; the full list is one tap away so the breakdown stays close to the headline.
   await expect(page.locator(".result-assumptions .assumptions-summary")).toContainText("Indicative 2026/27 estimate, not a payslip");
   const allAssumptions = page.locator(".result-assumptions .assumptions-details");
@@ -333,11 +339,11 @@ test("calculator renders and produces an umbrella PAYE estimate", async ({ page 
   await allAssumptions.locator("summary").click();
   await expect(allAssumptions.locator("li").first()).toBeVisible();
   await expect(allAssumptions).toContainText("The pension estimator uses statutory qualifying earnings");
-  await expect(page.locator(".result-panel .mini-heading")).toHaveText([
+  await expect(page.locator(".breakdown-panel .mini-heading")).toHaveText([
     "How your assignment rate is used",
     "How gross employment pay becomes take-home"
   ]);
-  const resultSequence = await page.locator(".result-panel").evaluate(panel => {
+  const resultSequence = await page.locator(".breakdown-panel").evaluate(panel => {
     const labels = Array.from(panel.querySelectorAll(".mini-heading, .gross-callout, .result-total"))
       .map(element => (element.textContent || "").trim());
     return labels;
@@ -1241,14 +1247,14 @@ test("returning within 10 minutes shows a restore notice, and Start again clears
   expect(saved).toBe("");
 });
 
-test("Start again under the result clears saved details and comparisons", async ({ page }) => {
+test("Start again under the breakdown clears saved details and comparisons", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel(/Contract day rate/).fill("450");
   await page.getByLabel(/Umbrella margin per week/).fill("20");
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
   await page.getByRole("button", { name: "Save this estimate for comparison" }).click();
   await expect(page.locator(".comparison-card")).toHaveCount(1);
-  await page.locator(".result-panel").getByRole("button", { name: "Start again" }).click();
+  await page.locator(".breakdown-panel").getByRole("button", { name: "Start again" }).click();
   await expect(page.getByLabel(/Contract day rate/)).toHaveValue("");
   await expect(page.locator(".comparison-panel")).toHaveCount(0);
 });
@@ -1262,3 +1268,27 @@ test("a restored form without a result shows the notice above the form and editi
   await page.getByLabel(/Umbrella margin per week/).fill("25");
   await expect(page.locator(".restore-notice")).toHaveCount(0);
 });
+
+test("on desktop the breakdown spans both columns with the two tables side by side", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium-desktop", "Desktop layout only");
+  await page.setViewportSize({ width: 1512, height: 900 });
+  await page.goto("/");
+  await page.getByLabel(/Contract day rate/).fill("500");
+  await page.getByLabel(/Umbrella margin per week/).fill("18");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  await expect(page.locator(".breakdown-panel")).toBeVisible();
+  const box = await page.evaluate(() => {
+    const r = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+    const form = r(".calculator-panel"), card = r(".result-panel"), panel = r(".breakdown-panel");
+    const cols = [...document.querySelectorAll(".breakdown-column")].map(e => e.getBoundingClientRect());
+    const share = r(".whatsapp-share-button");
+    return {
+      spansBoth: Math.abs(panel.left - form.left) < 2 && Math.abs(panel.right - card.right) < 2,
+      sideBySide: cols.length === 2 && Math.abs(cols[0].top - cols[1].top) < 2 && cols[1].left > cols[0].right,
+      shareOnFirstScreen: share.bottom + window.scrollY < 1400,
+      lineFont: getComputedStyle(document.querySelector(".breakdown-panel .result-line")!).fontSize,
+    };
+  });
+  expect(box).toEqual({ spansBoth: true, sideBySide: true, shareOnFirstScreen: true, lineFont: "14px" });
+});
+
