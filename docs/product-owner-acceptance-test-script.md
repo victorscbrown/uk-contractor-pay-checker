@@ -1,6 +1,6 @@
 # Product-owner acceptance test script — UK Contractor Pay Checker
 
-**Status:** Prepared; not yet executed.
+**Status:** Executed on RC5 and **accepted** by the product owner, 18 December 2026 15:46 GMT; no defects reported.
 **Purpose:** Guided human acceptance testing of the development preview before Release Candidate sign-off.
 **Scope:** Functional journey, usability, responsive behaviour, assumptions and error recovery.
 **Not a payroll accuracy certification:** The expected observations below validate product behaviour. Calculation accuracy remains supported by separate rule-derived regression and comparator evidence.

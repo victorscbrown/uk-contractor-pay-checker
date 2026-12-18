@@ -1,6 +1,6 @@
 # Release candidate RC5
 
-Status: **frozen for product-owner acceptance**, 18 December 2026
+Status: **accepted by the product owner** 18 December 2026 15:46 GMT (frozen for acceptance earlier the same day).
 Frozen branch: `rc-5` (branch preview alias https://rc-5.uk-contractor-pay-checker.pages.dev). The product owner may add an `rc-5` tag on this commit from GitHub's Releases page.
 Branch: `holiday-pay-review` (draft PR #1 into the production branch `phase-1-calculation-foundation`; not merged)
 Supersedes: [RC4](release-candidate-rc4.md), which includes RC2's layout, RC3's screen-reader fixes and RC4's overlap fix.
@@ -28,5 +28,5 @@ Product-owner request: remove the gap under the form card on desktop. Commit `20
 2. ~~Short keyboard recheck of the result card and breakdown.~~ **Done** 18 December 2026 15:33 GMT by the product owner on RC5; no issues reported.
 3. ~~VoiceOver.~~ **Passed** 18 December 2026 by the product owner on a physical iPhone, iOS 27.3, Safari, RC5 (AT-09 and AT-10). Fields read sensibly (name, box type, hint); the result was announced once; a calculation error (tax code ZZ99) was read once, so the focus move to the error alert does not cause a double announcement on VoiceOver. No change needed.
 4. ~~NVDA on Windows.~~ **Skipped by product-owner decision** 18 December 2026 15:35 GMT; not a release blocker. Reasons: standard native controls and ARIA patterns only; the automated screen-reader audit ran in Chromium (the engine behind Chrome and Edge on Windows); VoiceOver passed on a physical device including the error announcement. Residual risk: NVDA wording or announcement differences. Follow-up: run AT-01 to AT-07 with NVDA after launch when a Windows machine or VM is available.
-5. Product-owner acceptance using `product-owner-acceptance-test-script.md`.
+5. ~~Product-owner acceptance.~~ **Accepted** 18 December 2026 15:46 GMT using `product-owner-acceptance-test-script.md` on RC5 (Mac and iPhone); no defects reported.
 6. After acceptance: merge PR #1 into `phase-1-calculation-foundation`, confirm the production deployment, then choose the domain.
