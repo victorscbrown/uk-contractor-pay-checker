@@ -1353,3 +1353,14 @@ test("on desktop the form and result cards end on the same line, and the card ne
     expect(state, `scrollY ${y}`).toEqual({ overlaps: false, belowForm: false });
   }
 });
+
+test("declares contractorpaychecker.co.uk as the canonical address and serves robots.txt and a sitemap", async ({ page, request }) => {
+  await page.goto("/");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://contractorpaychecker.co.uk/");
+  const robots = await request.get("/robots.txt");
+  expect(robots.ok()).toBe(true);
+  expect(await robots.text()).toContain("Sitemap: https://contractorpaychecker.co.uk/sitemap.xml");
+  const sitemap = await request.get("/sitemap.xml");
+  expect(sitemap.ok()).toBe(true);
+  expect(await sitemap.text()).toContain("<loc>https://contractorpaychecker.co.uk/</loc>");
+});
