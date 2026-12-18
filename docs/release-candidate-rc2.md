@@ -1,6 +1,6 @@
 # Release candidate RC2
 
-Status: **frozen for product-owner acceptance**, 18 December 2026
+Status: **superseded by [RC3](release-candidate-rc3.md)** (two accessibility fixes from the screen-reader audit), 18 December 2026. Originally frozen for product-owner acceptance on 18 December 2026.
 Frozen branch: `rc-2` (branch preview alias https://rc-2.uk-contractor-pay-checker.pages.dev). Git tags cannot be pushed from the build session; the product owner may add an `rc-2` tag on this commit from GitHub's Releases page.
 Branch: `holiday-pay-review` (draft PR #1 into the production branch `phase-1-calculation-foundation`; not merged)
 Supersedes: [RC1](release-candidate-rc1.md). RC1 evidence still applies except where listed below.

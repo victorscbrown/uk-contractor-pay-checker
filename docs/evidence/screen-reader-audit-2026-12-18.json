@@ -1,0 +1,175 @@
+{
+ "findings": [
+  {
+   "id": "Every control has a spoken name",
+   "pass": true,
+   "detail": "8 controls named"
+  },
+  {
+   "id": "Names are the visible label only (no £/% or helper text merged in)",
+   "pass": false,
+   "detail": [
+    {
+     "role": "DisclosureTriangle",
+     "name": "Your settings Monthly pay · 1257L · England · Pension 5% + 3%",
+     "description": "",
+     "expanded": false
+    }
+   ]
+  },
+  {
+   "id": "Fields with helper text expose it as a separate description",
+   "pass": true,
+   "detail": [
+    "Days worked per week -> described",
+    "Umbrella company -> described",
+    "Contract day rate -> described",
+    "Umbrella margin per week -> described"
+   ]
+  },
+  {
+   "id": "Pension and holiday toggles announce name, guidance and on/off state",
+   "pass": true,
+   "detail": [
+    {
+     "role": "checkbox",
+     "name": "Workplace pension (auto-enrolment)",
+     "description": "On by default: umbrellas must enrol eligible workers. Turn off if you have opted out; both",
+     "checked": "true"
+    },
+    {
+     "role": "checkbox",
+     "name": "Include statutory holiday-pay treatment",
+     "description": "For eligible irregular-hours and part-year workers only.",
+     "checked": "false"
+    }
+   ]
+  },
+  {
+   "id": "Disclosures (settings, student loans, assumptions) expose expanded/collapsed",
+   "pass": true,
+   "detail": [
+    {
+     "text": "Your settingsMonthly pay · 1257L · England · Pension 5% + 3%Change",
+     "open": true,
+     "visible": true
+    },
+    {
+     "text": "Advanced assignment cost assumptions",
+     "open": false,
+     "visible": true
+    },
+    {
+     "text": "Student loans Open only if this applies to you",
+     "open": false,
+     "visible": true
+    }
+   ]
+  },
+  {
+   "id": "Result announced politely, once",
+   "pass": true,
+   "detail": [
+    {
+     "role": "status",
+     "text": "Estimate calculated. Estimated take-home per month: £6,110.69."
+    }
+   ]
+  },
+  {
+   "id": "Focus stays on Calculate after a result",
+   "pass": true,
+   "detail": "Calculate my take-home →"
+  },
+  {
+   "id": "Calculation error announced as an alert",
+   "pass": true,
+   "detail": {
+    "alertText": [
+     "We couldn’t calculate your estimate.Unsupported tax code. This estimator supports standard numeric codes (with or without L), BR, D0, D1, 0T and NT, with S or C prefixes for Scottish or Welsh codes. Your entries have been kept. Correct the issue and calculate again."
+    ],
+    "announcements": []
+   }
+  },
+  {
+   "id": "Focus after error stays on Calculate or moves to the invalid field (no double announcement)",
+   "pass": true,
+   "detail": {
+    "tag": "DIV",
+    "text": "We couldn’t calculate your estimate.Unsu",
+    "label": null
+   }
+  },
+  {
+   "id": "A failed recalculation does not leave a stale result readable",
+   "pass": true,
+   "detail": "breakdown sections present: 0"
+  },
+  {
+   "id": "Missing day rate: invalid field is identified and focused",
+   "pass": true,
+   "detail": {
+    "focused": "_r_0_",
+    "invalid": [
+     "_r_0_"
+    ],
+    "msg": "Please fill out this field."
+   }
+  },
+  {
+   "id": "Touch targets meet WCAG 2.2 minimum (24x24px), inline text links exempt",
+   "pass": true,
+   "detail": []
+  },
+  {
+   "id": "Touch targets below Apple's 44pt guidance (advisory)",
+   "pass": true,
+   "detail": [
+    {
+     "el": "Skip to calculator",
+     "w": 147,
+     "h": 39,
+     "inline": false
+    },
+    {
+     "el": "CPUK Contractor Pay Checker",
+     "w": 204,
+     "h": 36,
+     "inline": false
+    },
+    {
+     "el": "Advanced assignment cost assumptions",
+     "w": 292,
+     "h": 30,
+     "inline": false
+    },
+    {
+     "el": "Student loans Open only if this applies to yo",
+     "w": 262,
+     "h": 24,
+     "inline": false
+    },
+    {
+     "el": "Show all 11 assumptions",
+     "w": 294,
+     "h": 24,
+     "inline": false
+    }
+   ]
+  },
+  {
+   "id": "Landscape: no horizontal overflow",
+   "pass": true,
+   "detail": {
+    "overflow": 0
+   }
+  },
+  {
+   "id": "Larger text (text scaled up): no horizontal overflow",
+   "pass": true,
+   "detail": {
+    "overflow": 0
+   }
+  }
+ ]
+}

@@ -1,0 +1,121 @@
+- link "Skip to calculator":
+  - /url: "#main-content"
+- banner:
+  - link "UK Contractor Pay Checker":
+    - /url: /
+    - text: UK Contractor
+    - strong: Pay Checker
+  - text: 2026/27 tax year
+- main:
+  - text: UK UMBRELLA PAYE ESTIMATOR
+  - heading "What’s your real take-home pay?" [level=1]
+  - paragraph: Enter the day rate you’ve been offered and see what you’d actually take home after umbrella costs, Income Tax and National Insurance.
+  - text: No sign-up Calculated in your browser Transparent assumptions
+  - region "Build your estimate":
+    - text: YOUR CONTRACT
+    - heading "Build your estimate" [level=2]
+    - paragraph: Enter the details from your contract and umbrella quote.
+    - heading "1 Your contract" [level=3]
+    - text: Contract day rate
+    - spinbutton "Contract day rate": "500"
+    - text: Before VAT. Enter the rate paid to the umbrella, not your take-home rate. Days worked per week
+    - spinbutton "Days worked per week": "5"
+    - text: Used to estimate an average pay period. Umbrella company
+    - combobox "Umbrella company":
+      - option "Select a provider (optional)" [selected]
+      - option "Brookson Solutions"
+      - option "Giant Professional"
+      - option "Workwell"
+      - option "NASA Umbrella"
+      - option "Paystream"
+      - option "ICS Umbrella"
+      - option "Parasol"
+      - option "Smartwork"
+      - option "Umbrella.co.uk"
+      - option "Other / not listed"
+      - option "I don't know — use an illustrative estimate"
+    - text: Choose your provider to fill in a published example margin where available. Umbrella margin per week
+    - spinbutton "Umbrella margin per week": "18"
+    - text: Pre-filled from the provider list where published. Check your own Key Information Document or agreement and edit this amount if it differs.
+    - group: Your settings Monthly pay · 1257L · England · Pension 5% + 3%
+    - button "Calculate my take-home"
+    - paragraph: Your details stay in this browser and are never sent to our servers. They are kept for 10 minutes after you stop using the page, so a screenshot or switching apps doesn’t lose them. Use Start again to clear them sooner.
+  - status: "Estimate calculated. Estimated take-home per month: £6,110.69."
+  - complementary:
+    - region "Your take-home estimate":
+      - heading "Your take-home estimate" [level=2]
+      - text: YOUR ESTIMATE Illustrative
+      - paragraph: Estimated take-home per month
+      - text: £6,110.69
+      - paragraph: After estimated employee deductions
+      - paragraph: £500.00/day · 5 days a week
+      - list "Take-home by period":
+        - listitem:
+          - text: Per week
+          - strong: £1,410.16
+        - listitem:
+          - text: Per 2 weeks
+          - strong: £2,820.32
+        - listitem:
+          - text: Per month
+          - strong: £6,110.69
+        - listitem:
+          - text: Per year
+          - strong: £73,328.28
+      - paragraph: Equivalents assume you are paid every week of the year. Breaks between contracts lower the yearly figure.
+      - region "Important assumptions and limitations":
+        - heading "Important assumptions and limitations" [level=3]
+        - paragraph: Indicative 2026/27 estimate, not a payslip. Employer costs and the umbrella margin come out of the assignment rate before gross pay and are not deducted again.
+        - group: Show all 11 assumptions
+      - link "Share via WhatsApp (opens WhatsApp in a new tab)":
+        - /url: https://wa.me/?text=UK%20CONTRACTOR%20PAY%20CHECKER%0AMy%20take-home%20estimate%0A%0A*Take-home%3A%20%C2%A36%2C110.69%20per%20month*%0A%0ACONTRACT%0A%E2%80%A2%20Day%20rate%3A%20%C2%A3500.00%20%C3%97%205%20days%20a%20week%0A%E2%80%A2%20Paid%3A%20Monthly%20%C2%B7%20tax%20code%201257L%20%C2%B7%20England%0A%E2%80%A2%20Umbrella%20margin%3A%20%C2%A378.00%20per%20month%0A%0AWHERE%20THE%20MONEY%20GOES%20(per%20month)%0A%E2%80%A2%20Assignment%20income%3A%20%C2%A310%2C833.33%0A%E2%80%A2%20Umbrella%20margin%20and%20employer%20costs%3A%20%E2%88%92%C2%A31%2C562.50%0A%E2%80%A2%20Gross%20pay%3A%20%C2%A39%2C270.83%0A%E2%80%A2%20Income%20Tax%3A%20%E2%88%92%C2%A32%2C660.46%0A%E2%80%A2%20Employee%20National%20Insurance%3A%20%E2%88%92%C2%A3352.92%0A%E2%80%A2%20Employee%20pension%3A%20%E2%88%92%C2%A3146.76%0A%E2%80%A2%20Take-home%3A%20%C2%A36%2C110.69%0A%0AIllustrative%20estimate%20only%20%E2%80%94%20not%20a%20payslip%2C%20payroll%20guarantee%20or%20tax%20advice.%0ACalculate%20your%20own%20estimate%3A%20http%3A%2F%2F127.0.0.1%3A4173
+      - link "Email my result":
+        - /url: mailto:?subject=My%20contractor%20take-home%20estimate&body=UK%20CONTRACTOR%20PAY%20CHECKER%0D%0AMy%20take-home%20estimate%0D%0A%0D%0ATake-home%3A%20%C2%A36%2C110.69%20per%20month%0D%0A%0D%0ACONTRACT%0D%0A%E2%80%A2%20Day%20rate%3A%20%C2%A3500.00%20%C3%97%205%20days%20a%20week%0D%0A%E2%80%A2%20Paid%3A%20Monthly%20%C2%B7%20tax%20code%201257L%20%C2%B7%20England%0D%0A%E2%80%A2%20Umbrella%20margin%3A%20%C2%A378.00%20per%20month%0D%0A%0D%0AWHERE%20THE%20MONEY%20GOES%20(per%20month)%0D%0A%E2%80%A2%20Assignment%20income%3A%20%C2%A310%2C833.33%0D%0A%E2%80%A2%20Umbrella%20margin%20and%20employer%20costs%3A%20%E2%88%92%C2%A31%2C562.50%0D%0A%E2%80%A2%20Gross%20pay%3A%20%C2%A39%2C270.83%0D%0A%E2%80%A2%20Income%20Tax%3A%20%E2%88%92%C2%A32%2C660.46%0D%0A%E2%80%A2%20Employee%20National%20Insurance%3A%20%E2%88%92%C2%A3352.92%0D%0A%E2%80%A2%20Employee%20pension%3A%20%E2%88%92%C2%A3146.76%0D%0A%E2%80%A2%20Take-home%3A%20%C2%A36%2C110.69%0D%0A%0D%0AIllustrative%20estimate%20only%20%E2%80%94%20not%20a%20payslip%2C%20payroll%20guarantee%20or%20tax%20advice.%0D%0ACalculate%20your%20own%20estimate%3A%20http%3A%2F%2F127.0.0.1%3A4173
+      - button "Copy summary"
+      - paragraph: WhatsApp and Email open a ready-written message in that app. Copy summary lets you paste it anywhere else. Nothing is sent until you choose a recipient and send it.
+      - button "Save this estimate for comparison"
+      - paragraph: Comparing contract offers? Save up to three estimates to see them side by side, below the breakdown.
+  - region "How your pay is worked out":
+    - text: BREAKDOWN
+    - heading "How your pay is worked out" [level=2]
+    - paragraph: Every line reconciles, from the assignment rate your agency pays to the take-home figure above.
+    - heading "How your assignment rate is used" [level=3]
+    - text: Assignment income
+    - strong: £10,833.33
+    - text: Umbrella margin
+    - strong: −£78.00
+    - text: Employer National Insurance
+    - strong: −£1,328.07
+    - text: Apprenticeship Levy allocation
+    - strong: −£46.35
+    - text: Employer pension cost
+    - strong: −£110.07
+    - text: Employer-side costs and umbrella margin Subtotal · not an additional deduction
+    - strong: −£1,562.49
+    - text: Rounding kept by the umbrella
+    - strong: £0.01
+    - text: Gross employment pay before employee deductions
+    - strong: £9,270.83
+    - heading "How gross employment pay becomes take-home" [level=3]
+    - text: Gross employment pay
+    - strong: £9,270.83
+    - text: PAYE calculation basis
+    - strong: Non-cumulative (Week 1 / Month 1)
+    - text: Income Tax
+    - strong: −£2,660.46
+    - text: Employee National Insurance
+    - strong: −£352.92
+    - text: Employee pension from pay (relief at source)
+    - strong: −£146.76
+    - text: Total employee deductions
+    - strong: −£3,160.14
+    - text: "Gross employee pension contribution:"
+    - strong: £183.45
+    - text: "Basic-rate relief added to pension:"
+    - strong: £36.69
+    - text: Estimated take-home
+    - strong: £6,110.69
+    - button "Start again"
+- contentinfo:
+  - text: UK Contractor Pay Checker 2026/27 umbrella PAYE estimate · Not financial, tax or legal advice
+  - paragraph: This estimates your pay only. It does not check umbrella-company or agency compliance, identify who is responsible for PAYE in the supply chain, or verify that tax has been paid to HMRC.

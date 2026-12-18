@@ -502,3 +502,11 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - Evidence: 149 unit tests; 87 browser tests passed, 7 skipped; privacy and storage check passed on the production build with real headers.
 - Frozen on branch `rc-2`; see [release-candidate-rc2.md](release-candidate-rc2.md). PR #1 remains draft and unmerged; production unchanged.
 
+
+## Screen-reader audit and RC3 — 18 December 2026
+
+- Automated screen-reader audit on iPhone emulation (proxy for VoiceOver AT-09 and AT-10); evidence in `docs/evidence/screen-reader-audit-2026-12-18.json`.
+- Fixed in `b72bda7`: £/% affixes hidden from screen readers; "Advanced assignment cost assumptions" target from 14px to 30px.
+- Open: whether VoiceOver reads a calculation error twice (focus moves to the alert). Needs a real device check or a product-owner decision.
+- 149 unit tests; 89 browser tests passed, 7 skipped. Frozen on `rc-3`. PR #1 remains draft and unmerged; production unchanged.
+

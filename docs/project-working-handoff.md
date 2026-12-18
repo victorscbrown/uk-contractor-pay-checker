@@ -211,3 +211,10 @@
 - Frozen as RC2 on branch `rc-2`. Record: [release-candidate-rc2.md](release-candidate-rc2.md). Remaining gates are listed there; RC1's gate list is superseded.
 - PR #1 remains draft and unmerged; production unchanged.
 
+### Screen-reader audit and RC3 — 18 December 2026
+
+- Product owner asked for the VoiceOver step to be handled. Real VoiceOver and WebKit are not available in the build environment, so an automated screen-reader audit ran on iPhone emulation: [screen-reader-audit-2026-12-18.md](screen-reader-audit-2026-12-18.md).
+- Two fixes in `b72bda7`: £/% affixes hidden from screen readers; advanced disclosure target raised from 14px to 30px.
+- Open: on a calculation error, focus moves to the alert (`7421fac`), which the older manual plan says to avoid. Needs a real VoiceOver listen, or a product-owner decision.
+- Frozen as RC3 on `rc-3`: [release-candidate-rc3.md](release-candidate-rc3.md). PR #1 remains draft and unmerged; production unchanged.
+
