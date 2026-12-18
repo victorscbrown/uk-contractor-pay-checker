@@ -523,3 +523,5 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - 149 unit tests; 91 browser tests passed, 9 skipped. Frozen on `rc-5`. PR #1 remains draft and unmerged; production unchanged.
 
 - 18 December 2026: live header check on RC5 passed. Production recheck needed after merge (no `noindex` there).
+
+- 18 December 2026: keyboard recheck of the RC5 result area done; no issues reported.
