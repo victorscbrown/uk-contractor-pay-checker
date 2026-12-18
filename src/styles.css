@@ -582,3 +582,14 @@ main { padding-top: 36px; }
   .breakdown-panel .result-line strong { font-size: 13px; }
   .breakdown-panel .result-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; }
 }
+
+/* RC5: form and result share their own row. The form card stretches to the result card's height, and when the form is
+   taller (settings open) the result card follows the scroll within that row only, so it never covers the breakdown. */
+.workspace { grid-template-columns: minmax(0, 1fr); }
+.workspace-top { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(340px, .88fr); gap: 24px; align-items: stretch; min-width: 0; }
+@media (min-width: 901px) {
+  .results-column > .result-panel { position: sticky; top: 18px; }
+}
+@media (max-width: 900px) {
+  .workspace-top { grid-template-columns: 1fr; }
+}

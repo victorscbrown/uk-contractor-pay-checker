@@ -676,6 +676,7 @@ function App() {
         </section>
 
         <div className="workspace">
+          <div className="workspace-top">
           <section className="calculator-panel" aria-labelledby="calculator-title">
             <div className="panel-heading">
               <div>
@@ -1017,6 +1018,7 @@ function App() {
               </div>
             ) : null}
           </aside>
+          </div>
           {result ? (
             <section className="breakdown-panel" aria-labelledby="breakdown-heading">
               <div className="breakdown-heading">

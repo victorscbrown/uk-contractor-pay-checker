@@ -1323,3 +1323,33 @@ test("on desktop the result card never overlaps the breakdown while scrolling", 
     expect(overlap, `scrollY ${y}`).toBe(false);
   }
 });
+
+test("on desktop the form and result cards end on the same line, and the card never covers the breakdown with settings open", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium-desktop", "Desktop layout only");
+  await page.setViewportSize({ width: 1512, height: 820 });
+  await page.goto("/");
+  await page.getByLabel(/Contract day rate/).fill("500");
+  await page.getByLabel(/Umbrella margin per week/).fill("25");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  await expect(page.locator(".breakdown-panel")).toBeVisible();
+  const bottoms = () => page.evaluate(() => ({
+    form: Math.round(document.querySelector(".calculator-panel")!.getBoundingClientRect().bottom + window.scrollY),
+    card: Math.round(document.querySelector(".results-column")!.getBoundingClientRect().bottom + window.scrollY),
+  }));
+  const closed = await bottoms();
+  expect(Math.abs(closed.form - closed.card)).toBeLessThanOrEqual(1);
+  await openSettings(page);
+  const open = await bottoms();
+  expect(Math.abs(open.form - open.card)).toBeLessThanOrEqual(1);
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < height; y += 250) {
+    await page.evaluate(top => window.scrollTo(0, top), y);
+    const state = await page.evaluate(() => {
+      const card = document.querySelector(".result-panel")!.getBoundingClientRect();
+      const panel = document.querySelector(".breakdown-panel")!.getBoundingClientRect();
+      const form = document.querySelector(".calculator-panel")!.getBoundingClientRect();
+      return { overlaps: card.bottom > panel.top + 0.5 && card.top < panel.bottom, belowForm: card.bottom > form.bottom + 1 };
+    });
+    expect(state, `scrollY ${y}`).toEqual({ overlaps: false, belowForm: false });
+  }
+});
