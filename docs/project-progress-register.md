@@ -486,3 +486,10 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - Added GOV.UK rolled-up holiday-pay example regression: £364.70 / 100 rounds to £3.65; 12.07% gives £44.0555, rounded to £44.06. This is a coverage improvement, not a confirmed calculation fix.
 - Exact preview: https://98099a72.uk-contractor-pay-checker.pages.dev; branch alias: https://holiday-pay-review.uk-contractor-pay-checker.pages.dev.
 - No manual product-owner acceptance or assistive-technology testing has been claimed. PR #1 remains open/draft/unmerged; production is unchanged.
+
+
+## Manual keyboard-only pass — 18 December 2026
+
+- Product owner completed the manual keyboard-only pass on a Mac in Brave (version not recorded). Outcome: passed, no issues reported.
+- RC1 gate 2 is closed. Still open: live preview header check, VoiceOver on iPhone, NVDA on Windows (or a recorded decision), and product-owner acceptance.
+- Documentation only. PR #1 remains draft and unmerged; production is unchanged.

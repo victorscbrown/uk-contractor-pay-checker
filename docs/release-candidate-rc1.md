@@ -27,13 +27,14 @@ Nothing is pushed to the `rc-1` branch after this commit. No further feature cha
 | Privacy and storage, production build served with `public/_headers`, desktop and iPhone 13 emulation | Passed: only same-origin requests; no POST or request body; entered values never in any request; no cookies; no sessionStorage; no CSP violations or console errors; all storage keys `ukcpc:v2:` with expiry at most 10 minutes; Start again removes all entered values (only default settings are rewritten) | 18 December 2026 |
 | Share targets | WhatsApp `https://wa.me`, Email `mailto:`, Copy to clipboard; no third-party scripts | 18 December 2026 |
 | Physical iPhone (product owner) | Passed: screenshot and lock recovery; Email and WhatsApp sharing; restore notice and Start again; 10-minute recovery | 17–18 December 2026 |
+| Manual keyboard-only pass (product owner, Mac, Brave; version not recorded) | Passed, no issues reported | 18 December 2026 |
 
 Security headers configured in `public/_headers`: CSP (`default-src 'self'`, `connect-src 'self'`, `frame-ancestors 'none'`), HSTS, `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, COOP, and `noindex` on preview aliases. The local check served these headers. The response headers on the live Cloudflare preview were not inspected from this environment, so that check remains open (gate 1 below).
 
 ## Remaining gates before production
 
 1. Header check on the live RC1 preview (open browser developer tools, Network, select the page request, compare with `public/_headers`).
-2. Manual keyboard-only pass (product owner).
+2. ~~Manual keyboard-only pass (product owner).~~ Passed 18 December 2026 on Mac, Brave, with no issues reported.
 3. VoiceOver on iPhone, using `manual-accessibility-test-plan-2026-12-13.md` (product owner).
 4. NVDA on Windows (product owner), or a recorded decision that it is not available and whether that blocks release.
 5. Product-owner acceptance using `product-owner-acceptance-test-script.md`, recorded as accept or a list of defects.
