@@ -202,3 +202,12 @@
 - **Local recovery shortened and made visible** (product-owner decision, 17 December 2026, option C). Saved details now expire after **10 minutes** without activity, down from 30. That still covers the iPhone screenshot, lock and app-switch cases that local recovery was added for. When details come back, a "We've restored your last estimate from this device" notice with **Start again** appears above the result, or above the form if there is no result. A Start again button under the result also clears everything saved, including comparisons. Editing any field dismisses the notice. The privacy note and comparison text now say 10 minutes.
 - **Retest passed** (product owner, physical iPhone, 18 December 2026, preview `762a9069` at `759efbd`): closing and reopening shows the restore notice; Start again clears to a blank form; screenshot and lock still keep the result.
 - **RC1 frozen** (18 December 2026): see [release-candidate-rc1.md](release-candidate-rc1.md). Frozen on branch `rc-1` (tag push refused from the build session). Production branch and PR #1 unchanged.
+
+### RC2 — desktop result layout — 18 December 2026
+
+- Product-owner keyboard pass on RC1 passed (Mac, Brave). Feedback: the desktop layout left a large empty area under the form, the breakdown was cramped, and share sat far below the headline.
+- Approved change, implemented in `9dde1f2` with tests in `369bd2e`: share, copy and save sit under the headline and tiles; the breakdown is its own full-width section with the two tables side by side above 900px (14px text); saved comparisons span the full width below it; Start again ends the breakdown. No calculation change.
+- Verified locally: 149 unit tests, 87 browser tests passed (7 device-specific skips), privacy and storage check unchanged from RC1.
+- Frozen as RC2 on branch `rc-2`. Record: [release-candidate-rc2.md](release-candidate-rc2.md). Remaining gates are listed there; RC1's gate list is superseded.
+- PR #1 remains draft and unmerged; production unchanged.
+

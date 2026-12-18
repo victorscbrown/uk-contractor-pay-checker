@@ -493,3 +493,12 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - Product owner completed the manual keyboard-only pass on a Mac in Brave (version not recorded). Outcome: passed, no issues reported.
 - RC1 gate 2 is closed. Still open: live preview header check, VoiceOver on iPhone, NVDA on Windows (or a recorded decision), and product-owner acceptance.
 - Documentation only. PR #1 remains draft and unmerged; production is unchanged.
+
+
+## RC2 desktop result layout — 18 December 2026
+
+- Change requested by the product owner after the RC1 keyboard pass. Commits `9dde1f2` (layout) and `369bd2e` (tests). No calculation logic changed.
+- At 1512px wide: share moved from about 1,670px to 928px down the page; empty space under the form after calculating fell from about 920px to about 150px; breakdown text rose from 12px to 14px.
+- Evidence: 149 unit tests; 87 browser tests passed, 7 skipped; privacy and storage check passed on the production build with real headers.
+- Frozen on branch `rc-2`; see [release-candidate-rc2.md](release-candidate-rc2.md). PR #1 remains draft and unmerged; production unchanged.
+
