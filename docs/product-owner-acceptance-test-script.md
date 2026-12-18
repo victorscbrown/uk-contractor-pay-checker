@@ -8,7 +8,8 @@
 ## Test environment
 
 - Development branch: `holiday-pay-review`
-- Preview URL: https://holiday-pay-review.uk-contractor-pay-checker.pages.dev
+- Preview URL for acceptance: **RC5**, https://rc-5.uk-contractor-pay-checker.pages.dev (frozen branch `rc-5`; see `release-candidate-rc5.md`). The working-branch preview https://holiday-pay-review.uk-contractor-pay-checker.pages.dev may move on.
+- Already covered on RC5 and need not be repeated: Test 7 (keyboard pass and recheck, 18 December 2026) and the VoiceOver check on iPhone.
 - Candidate build must be confirmed against the commit recorded in the release-readiness document before testing.
 - Test once on a desktop/laptop browser and once on an iPhone/mobile browser.
 - Use synthetic values only. Do not enter National Insurance numbers, real tax records, bank details or other personal financial information.
