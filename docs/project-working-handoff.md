@@ -232,3 +232,4 @@
 
 - 18 December 2026 15:33 GMT: keyboard recheck of the RC5 result area done by the product owner; no issues reported.
 - 18 December 2026: VoiceOver on iPhone (iOS 27.3, Safari, RC5) passed: fields sensible, result read once, error read once. Error focus behaviour kept.
+- 18 December 2026 15:35 GMT: NVDA skipped by product-owner decision, not a release blocker; NVDA run (AT-01 to AT-07) is a post-launch follow-up.
