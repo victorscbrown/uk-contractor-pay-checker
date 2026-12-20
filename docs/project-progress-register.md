@@ -533,3 +533,4 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - 18 December 2026: www redirects to https://contractorpaychecker.co.uk (verified).
 - 18 December 2026: Search Console verified; sitemap read successfully (1 page).
 - 20 December 2026: soft-404 fixed (real 404 page) and favicons added on the working branch; CI green; production merge awaiting approval.
+- 20 December 2026: soft-404 fix and favicons released to production (PR #3, `97c04d0`).

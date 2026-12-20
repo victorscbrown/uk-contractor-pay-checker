@@ -255,4 +255,4 @@
 - Product-owner audit: unknown paths (/privacy, /does-not-exist, /favicon.ico) returned the homepage with status 200, because Cloudflare Pages falls back to index.html when the build has no top-level 404.html.
 - Fix in `a2b2417` (tests `25b136f`, `5c1e44e`): `public/404.html` (noindex, same-origin stylesheet `public/404.css`, link to the calculator) and favicons (`favicon.svg`, `favicon.ico`, `apple-touch-icon.png`) linked from both pages.
 - Verified with the Pages emulator (wrangler 4.176): / 200; /privacy, /does-not-exist and deep paths 404 with the security headers; icons, robots.txt and sitemap 200. 151 unit tests, 93 browser tests passed; CI green on `5c1e44e`.
-- Waiting for product-owner approval to merge into production; then recheck the live site.
+- 20 December 2026: approved and merged into production as PR #3 (merge `97c04d0`); CI and the Cloudflare Pages production deployment passed. A fetch of https://contractorpaychecker.co.uk/does-not-exist now fails with a client error (it previously returned the homepage). Full live check of statuses and favicons still to do from a browser.
