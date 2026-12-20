@@ -1,6 +1,6 @@
 # Release candidate RC6
 
-Status: **frozen for product-owner acceptance**, 20 December 2026
+Status: **accepted by the product owner** 20 December 2026 13:34 GMT (frozen for acceptance the same day).
 Frozen branch: `rc-6` (branch preview alias https://rc-6.uk-contractor-pay-checker.pages.dev)
 Production: https://contractorpaychecker.co.uk (branch `phase-1-calculation-foundation`), currently RC5 plus the canonical-domain change (PR #2) and the 404 fix and favicons (PR #3).
 
@@ -30,5 +30,5 @@ No calculation changed.
 
 ## Remaining gates
 
-1. Product-owner acceptance: read the FAQ answers, check the page looks right on desktop and phone, and share the link on WhatsApp to see the preview card.
+1. ~~Product-owner acceptance.~~ **Accepted** 20 December 2026 13:34 GMT.
 2. Product-owner approval to merge into production; then recheck the live site.
