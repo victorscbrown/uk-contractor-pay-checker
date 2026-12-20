@@ -1,0 +1,19 @@
+// Inserts the server-rendered calculator into dist/index.html so the H1, copy, form and FAQ
+// are in the initial HTML. Runs after `vite build` and `vite build --ssr`.
+import { readFile, writeFile, rm } from "node:fs/promises";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { dirname, resolve } from "node:path";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const indexPath = resolve(root, "dist/index.html");
+const ssrDir = resolve(root, "dist-ssr");
+
+const { render } = await import(pathToFileURL(resolve(ssrDir, "entry-server.js")).href);
+const appHtml = render();
+const template = await readFile(indexPath, "utf8");
+const placeholder = '<div id="root"></div>';
+if (!template.includes(placeholder)) throw new Error("dist/index.html has no empty root element to fill");
+if (!appHtml.includes("<h1")) throw new Error("Pre-rendered HTML has no H1");
+await writeFile(indexPath, template.replace(placeholder, `<div id="root">${appHtml}</div>`));
+await rm(ssrDir, { recursive: true, force: true });
+console.log(`Pre-rendered ${appHtml.length} characters into dist/index.html`);
