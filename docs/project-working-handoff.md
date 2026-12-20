@@ -261,3 +261,4 @@
 
 - Build-time pre-rendering (`f584ef3`), eight-question FAQ (`2f6fc01`), Open Graph tags and share image (`0de36c2`). No calculation change.
 - Evidence in [release-candidate-rc6.md](release-candidate-rc6.md). Frozen on `rc-6`. Awaiting product-owner acceptance and merge approval.
+- 20 December 2026: RC6 accepted and released to production (PR #4, `675bffd`); live page verified to contain the H1 and FAQ in its HTML.

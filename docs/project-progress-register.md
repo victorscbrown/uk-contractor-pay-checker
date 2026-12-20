@@ -536,3 +536,4 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - 20 December 2026: soft-404 fix and favicons released to production (PR #3, `97c04d0`).
 - 20 December 2026: RC6 frozen (pre-rendered HTML, FAQ, link previews); awaiting acceptance.
 - 20 December 2026 13:34 GMT: RC6 accepted by the product owner.
+- 20 December 2026: RC6 released to production (PR #4, `675bffd`); live HTML verified.
