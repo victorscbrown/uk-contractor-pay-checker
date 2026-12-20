@@ -249,3 +249,10 @@
 - 16:31 GMT: www-to-root redirect rule deployed in the Cloudflare zone by the product owner; verified: www.contractorpaychecker.co.uk/ and /robots.txt?check=1 land on https://contractorpaychecker.co.uk with path and query kept.
 - 16:36 GMT: Google Search Console domain property `contractorpaychecker.co.uk` verified (TXT record via Cloudflare Domain Connect); sitemap https://contractorpaychecker.co.uk/sitemap.xml submitted and read: Success, 1 page discovered.
 - Next: NVDA run after launch; 2027/28 tax-year update with the partner panel before 6 April 2027 (see the monetisation plan).
+
+### Soft-404 fix and favicons — 20 December 2026
+
+- Product-owner audit: unknown paths (/privacy, /does-not-exist, /favicon.ico) returned the homepage with status 200, because Cloudflare Pages falls back to index.html when the build has no top-level 404.html.
+- Fix in `a2b2417` (tests `25b136f`, `5c1e44e`): `public/404.html` (noindex, same-origin stylesheet `public/404.css`, link to the calculator) and favicons (`favicon.svg`, `favicon.ico`, `apple-touch-icon.png`) linked from both pages.
+- Verified with the Pages emulator (wrangler 4.176): / 200; /privacy, /does-not-exist and deep paths 404 with the security headers; icons, robots.txt and sitemap 200. 151 unit tests, 93 browser tests passed; CI green on `5c1e44e`.
+- Waiting for product-owner approval to merge into production; then recheck the live site.
