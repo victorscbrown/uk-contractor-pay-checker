@@ -266,3 +266,7 @@
 ### RC7 — search terms in title and H1 — 20 December 2026
 
 - Title, H1, label and description changed to target inside IR35 / umbrella calculator / 2026/27 searches (`501a74d`); tax year centralised in `src/siteCopy.ts`. Evidence in [release-candidate-rc7.md](release-candidate-rc7.md). Frozen on `rc-7`; awaiting acceptance and merge approval.
+
+### RC8 — weeks worked per year and honest yearly figure — 20 December 2026
+
+- Weeks worked per year (default 46); yearly tax worked out for the whole year; £100,000 allowance taper applied to the yearly figure; results relabelled "per working month" with a separate yearly group (`d143ae4`). Includes RC7. Evidence in [release-candidate-rc8.md](release-candidate-rc8.md). Frozen on `rc-8`; awaiting acceptance and merge approval.
