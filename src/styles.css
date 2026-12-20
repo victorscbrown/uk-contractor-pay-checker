@@ -593,3 +593,15 @@ main { padding-top: 36px; }
 @media (max-width: 900px) {
   .workspace-top { grid-template-columns: 1fr; }
 }
+
+/* RC6: frequently asked questions, below the calculator and in the pre-rendered HTML. */
+.faq-panel { margin-top: 24px; padding: 27px 29px 18px; background: #fff; border: 1px solid #e5eaf0; border-radius: 17px; box-shadow: 0 8px 30px rgba(22, 39, 69, .045); }
+.faq-panel h2 { margin: 8px 0 14px; color: var(--navy); font-size: 22px; letter-spacing: -.5px; }
+.faq-item { border-top: 1px solid #eef2f6; }
+.faq-item summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 12px 0; color: var(--navy); font-size: 15px; font-weight: 700; line-height: 1.35; cursor: pointer; list-style: none; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after { content: "+"; flex: none; color: #087665; font-size: 20px; font-weight: 600; line-height: 1; }
+.faq-item[open] summary::after { content: "–"; }
+.faq-item summary:focus-visible { outline: 3px solid #075f53; outline-offset: 2px; border-radius: 4px; }
+.faq-item p { max-width: 760px; margin: 0 0 16px; color: #4b5563; font-size: 14px; line-height: 1.6; }
+@media (max-width: 600px) { .faq-panel { padding: 21px 18px 10px; } .faq-panel h2 { font-size: 19px; } }
