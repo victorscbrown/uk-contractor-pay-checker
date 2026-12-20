@@ -51,3 +51,11 @@ test("a visit with saved details renders those details instead of the pre-render
   await expect(page.getByText(/restored your last estimate/)).toBeVisible();
   expect(problems).toEqual([]);
 });
+
+test("the built sitemap carries the release commit's date", async ({ request }) => {
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  const lastmod = sitemap.match(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/)?.[1];
+  expect(lastmod).toBeDefined();
+  expect(lastmod! >= "2026-12-20").toBe(true);
+  expect(lastmod! <= new Date().toISOString().slice(0, 10)).toBe(true);
+});
