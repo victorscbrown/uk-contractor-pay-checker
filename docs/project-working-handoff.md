@@ -269,4 +269,4 @@
 
 ### RC8 — weeks worked per year and honest yearly figure — 20 December 2026
 
-- Weeks worked per year (default 46); yearly tax worked out for the whole year; £100,000 allowance taper applied to the yearly figure; results relabelled "per working month" with a separate yearly group (`d143ae4`). Includes RC7. Evidence in [release-candidate-rc8.md](release-candidate-rc8.md). Frozen on `rc-8`; awaiting acceptance and merge approval.
+- Weeks worked per year (default 46); yearly tax worked out for the whole year; £100,000 allowance taper applied to the yearly figure; results relabelled "per working month" with a separate yearly group (`d143ae4`). Includes RC7. Evidence in [release-candidate-rc8.md](release-candidate-rc8.md). Accepted and released with RC7 as PR #5 (`2ab2172`) on 20 December 2026; live site checked.

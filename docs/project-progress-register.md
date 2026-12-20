@@ -539,3 +539,4 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - 20 December 2026: RC6 released to production (PR #4, `675bffd`); live HTML verified.
 - 20 December 2026: RC7 frozen (search-term title and H1, tax year in one place); awaiting acceptance.
 - 20 December 2026: RC8 frozen (weeks worked per year, default 46; whole-year tax; £100k allowance taper in yearly figure; clearer working vs yearly labels); includes RC7; awaiting acceptance.
+- 20 December 2026: RC7 and RC8 released to production as PR #5 (`2ab2172`); CI and deployment passed; live title, H1, weeks field and FAQ confirmed.
