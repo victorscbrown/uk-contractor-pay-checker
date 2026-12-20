@@ -22,6 +22,11 @@ export const FAQ_ITEMS: ReadonlyArray<{ question: string; answer: string }> = [
       `The calculator applies ${TAX_YEAR} PAYE rules to your tax code (1257L unless you change it) using the bands for England, Wales and Northern Ireland or for Scotland. By default it treats each payday on its own, which for a steady contract gives the same tax over a full year. K codes, M, N and T suffixes and Scottish SD0/SD1 codes are not supported.`,
   },
   {
+    question: "Why is the yearly figure lower than 12 months’ pay?",
+    answer:
+      "Contractors aren’t paid for holiday, bank holidays or gaps between contracts, so the yearly figure counts only the weeks you work: 46 by default, about 230 days at 5 days a week. Change “Weeks worked per year” to match your plans, or use 52 if you’re paid every week. Tax is worked out for the whole year, so tax-free allowance for weeks off isn’t lost. Above £100,000 the allowance shrinks by £1 for every £2, and the yearly figure includes that extra tax.",
+  },
+  {
     question: "Is the workplace pension included?",
     answer:
       "Yes, it is on by default, as auto-enrolment requires: 5% from you and 3% from the employer, both worked out on qualifying earnings (£6,240 to £50,270 a year). Inside an umbrella the 3% employer share is funded from your assignment rate. You can change the rates or turn the pension off under Your settings.",

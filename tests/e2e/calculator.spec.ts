@@ -171,7 +171,7 @@ test("contract estimates can be saved, compared, removed and recovered locally",
   await page.getByRole("button", { name: "Save this estimate for comparison" }).click();
   await expect(page.locator(".comparison-card")).toHaveCount(1);
   await expect(page.locator(".comparison-card").first()).toContainText("£500.00 / day");
-  await expect(page.locator(".comparison-card").first()).toContainText("Estimated take-home");
+  await expect(page.locator(".comparison-card").first()).toContainText("Take-home per working month");
 
   await dayRate.fill("550");
   await calculate.click();
@@ -242,7 +242,7 @@ test("shared summary reconciles from assignment income to take-home, including p
   const takeHome = pence(lines.find(line => line.startsWith("• Take-home"))!);
   const deductions = lines.filter(line => line.includes("−")).reduce((sum, line) => sum + pence(line), 0);
   expect(assignment - deductions).toBe(takeHome);
-  expect(text).toContain(`Take-home: ${(takeHome / 100).toLocaleString("en-GB", { style: "currency", currency: "GBP" })} per month`);
+  expect(text).toContain(`Take-home: ${(takeHome / 100).toLocaleString("en-GB", { style: "currency", currency: "GBP" })} per working month`);
 });
 test("Email my result opens a mail draft with a subject, line breaks and a reconciling breakdown", async ({ page }) => {
   await page.goto("/");
@@ -275,7 +275,7 @@ test("WhatsApp summary bolds the take-home figure and names the selected umbrell
   const href = await page.getByRole("link", { name: /Share via WhatsApp/ }).getAttribute("href");
   const text = new URL(href!).searchParams.get("text") ?? "";
   expect(text).toMatch(/^UK CONTRACTOR PAY CHECKER/);
-  expect(text).toMatch(/\*Take-home: £[\d,]+\.\d{2} per month\*/);
+  expect(text).toMatch(/\*Take-home: £[\d,]+\.\d{2} per working month\*/);
   expect(text).toContain("• Umbrella: Giant Professional · margin");
 });
 
@@ -293,7 +293,7 @@ test("result offers WhatsApp and Email as the main share actions, with Copy summ
   await expect(page.locator(".share-notice")).toHaveText("Summary copied. Paste it into a message, email or document.");
   expect(new URL(page.url()).hostname).toBe("127.0.0.1");
   const copied = await page.evaluate(() => navigator.clipboard.readText());
-  expect(copied).toContain("Take-home: £6,095.36 per month");
+  expect(copied).toContain("Take-home: £6,095.36 per working month");
   expect(copied).toContain("WHERE THE MONEY GOES (per month)");
 });
 test("calculator renders and produces an umbrella PAYE estimate", async ({ page }) => {
@@ -307,7 +307,7 @@ test("calculator renders and produces an umbrella PAYE estimate", async ({ page 
   await page.getByLabel(/Umbrella margin per week/).fill("20");
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
 
-  await expect(page.getByText("Estimated take-home per month", { exact: true })).toBeVisible();
+  await expect(page.getByText("Estimated take-home per working month", { exact: true })).toBeVisible();
   await expect(page.locator(".result-line").filter({ hasText: "PAYE calculation basis" })).toContainText("Non-cumulative (Week 1 / Month 1)");
   await expect(page.locator(".result-line").filter({ hasText: "Total employee deductions" })).toContainText("−£");
   await expect(page.locator(".result-line").filter({ hasText: "Income Tax" })).toContainText("−£");
@@ -357,7 +357,7 @@ test("calculator renders and produces an umbrella PAYE estimate", async ({ page 
 
   await expect(page.locator(".net-figure")).toContainText("£");
   await expect(page.getByText("Gross employment pay before employee deductions")).toBeVisible();
-  await expect(page.getByRole("status")).toContainText(/Estimate calculated\. Estimated take-home per month:/);
+  await expect(page.getByRole("status")).toContainText(/Estimate calculated\. Estimated take-home per working month:/);
 
   await page.locator("details.optional-deductions > summary").click();
   await page.getByLabel("Pension tax treatment").selectOption("net-pay");
@@ -365,7 +365,7 @@ test("calculator renders and produces an umbrella PAYE estimate", async ({ page 
   await expect(page.locator(".result-line").filter({ hasText: "Employee pension from pay (net pay)" })).toContainText("−£");
 
   await page.getByLabel(/Contract day rate/).fill("550");
-  await expect(page.getByText("Estimated take-home per month", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Estimated take-home per working month", { exact: true })).toHaveCount(0);
 });
 
 test("turning the workplace pension off stops both employee and employer contributions", async ({ page }) => {
@@ -531,7 +531,7 @@ test("mobile calculation announces the result, scrolls it into view and preserve
       const resultPanel = page.locator(".result-panel");
       await expect(page.getByRole("button", { name: /Calculate my take-home/ })).toBeFocused();
       await expect(page.getByRole("status")).toContainText(/Estimate calculated/);
-      await expect(resultPanel.getByText("Estimated take-home per month", { exact: true })).toBeVisible();
+      await expect(resultPanel.getByText("Estimated take-home per working month", { exact: true })).toBeVisible();
       const box = await resultPanel.boundingBox();
       expect(box).not.toBeNull();
       expect(box!.y).toBeLessThan(844);
@@ -563,7 +563,7 @@ test("cumulative PAYE accepts year-to-date figures for a later pay period", asyn
 
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
 
-  await expect(page.getByText("Estimated take-home per month", { exact: true })).toBeVisible();
+  await expect(page.getByText("Estimated take-home per working month", { exact: true })).toBeVisible();
   await expect(page.locator(".result-line").filter({ hasText: "PAYE calculation basis" })).toContainText("Cumulative (period 2)");
   await expect(page.locator(".assumptions-panel")).toContainText(/Cumulative PAYE assumes the supplied year-to-date gross pay/);
   await expect(page.locator(".assumptions-panel")).toContainText(/week 53, extra fortnightly or four-weekly paydays/);
@@ -583,11 +583,11 @@ test("shows a clear validation error when the umbrella margin exceeds assignment
   await expect(errorSummary).toBeFocused();
   await expect(page.getByLabel(/Contract day rate/)).toHaveValue("100");
   await expect(page.getByLabel(/Umbrella margin per week/)).toHaveValue("600");
-  await expect(page.getByText("Estimated take-home per month", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Estimated take-home per working month", { exact: true })).toHaveCount(0);
 
   await page.getByLabel(/Umbrella margin per week/).fill("20");
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
-  await expect(page.getByText("Estimated take-home per month", { exact: true })).toBeVisible();
+  await expect(page.getByText("Estimated take-home per working month", { exact: true })).toBeVisible();
 });
 
 
@@ -882,11 +882,13 @@ test("mobile numeric and holiday-history fields provide appropriate keyboard hin
   await page.goto("/");
   await openSettings(page);
 
+  // Whole-number fields (step 1) use the numeric keypad; everything else allows decimals.
   const numericModes = await page.locator('input[type="number"]').evaluateAll(inputs =>
-    inputs.map(input => (input as HTMLInputElement).inputMode)
+    inputs.map(input => ({ mode: (input as HTMLInputElement).inputMode, step: input.getAttribute("step") }))
   );
   expect(numericModes.length).toBeGreaterThan(0);
-  expect(numericModes.every(mode => mode === "decimal")).toBe(true);
+  expect(numericModes.every(({ mode, step }) => mode === (step === "1" ? "numeric" : "decimal"))).toBe(true);
+  await expect(page.getByLabel("Weeks worked per year")).toHaveAttribute("inputmode", "numeric");
 
   await page.getByLabel("PAYE calculation basis").selectOption("cumulative");
   await expect(page.getByLabel("Pay period number")).toHaveAttribute("inputmode", "numeric");
@@ -1022,7 +1024,7 @@ test("Northern Ireland cannot use the Great Britain holiday-pay estimator", asyn
   await expect(page.getByText(/Northern Ireland has separate holiday entitlement and pay rules/i)).toBeVisible();
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
   await expect(page.getByRole("alert")).toContainText(/not available for Northern Ireland/i);
-  await expect(page.getByText("Estimated take-home per month", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Estimated take-home per working month", { exact: true })).toHaveCount(0);
 });
 
 
@@ -1044,7 +1046,7 @@ test("pay inputs remain in the browser and are not persisted or sent to third-pa
   await page.getByLabel(/Contract day rate/).fill("517.25");
   await page.getByLabel(/Umbrella margin per week/).fill("23.50");
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
-  await expect(page.getByText("Estimated take-home per month", { exact: true })).toBeVisible();
+  await expect(page.getByText("Estimated take-home per working month", { exact: true })).toBeVisible();
 
   const browserState = await page.evaluate(async () => ({
     localStorageKeys: Object.keys(localStorage),
@@ -1193,24 +1195,84 @@ test("a missing required setting opens the settings panel so the browser can sho
   await expect(page.locator(".net-figure")).toHaveCount(0);
 });
 
-test("result shows take-home per week, two weeks, month and year with context", async ({ page }) => {
+test("result shows working pay per week, two weeks and month with context", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel(/Contract day rate/).fill("500");
   await page.getByLabel("Umbrella company").selectOption("giant");
   await page.getByRole("button", { name: /Calculate my take-home/ }).click();
-  await expect(page.locator(".result-context")).toHaveText("£500.00/day · 5 days a week · Giant Professional");
-  const tiles = page.locator(".period-tile");
-  await expect(tiles).toHaveCount(4);
+  await expect(page.locator(".result-context")).toHaveText("£500.00/day · 5 days a week · 46 weeks a year · Giant Professional");
+  const tiles = page.locator(".period-grid-working .period-tile");
+  await expect(tiles).toHaveCount(3);
+  await expect(page.locator("#working-heading")).toHaveText("While you’re working");
   await expect(tiles.nth(0)).toContainText("Per week");
-  await expect(tiles.nth(3)).toContainText("Per year");
+  await expect(tiles.nth(2)).toContainText("Per month");
   const net = await page.locator(".net-figure").innerText();
   await expect(page.locator(".period-tile.is-current")).toContainText("Per month");
   await expect(page.locator(".period-tile.is-current")).toContainText(net);
   const pence = (text: string) => Math.round(Number(text.replace(/[^0-9.]/g, "")) * 100);
   const monthly = pence(net);
-  expect(pence(await tiles.nth(3).locator("strong").innerText())).toBe(monthly * 12);
   expect(pence(await tiles.nth(0).locator("strong").innerText())).toBe(Math.round((monthly * 12) / 52));
-  await expect(page.locator(".period-note")).toContainText("paid every week of the year");
+  await expect(page.locator(".period-note").first()).toContainText("The year counts 46 weeks of pay and none for weeks off");
+});
+
+test("yearly figure counts 46 weeks by default and follows weeks worked per year", async ({ page }) => {
+  await page.goto("/");
+  const weeks = page.getByLabel("Weeks worked per year");
+  await expect(weeks).toHaveValue("46");
+  await page.getByLabel(/Contract day rate/).fill("500");
+  await page.getByLabel(/Umbrella margin per week/).fill("25");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  await expect(page.locator(".net-figure")).toHaveText("£6,095.36");
+  await expect(page.locator("#year-heading")).toHaveText("Over a year of 46 weeks’ work");
+  const yearTiles = page.locator(".period-grid-year .period-tile");
+  await expect(yearTiles.nth(0)).toContainText("Per year");
+  await expect(yearTiles.nth(0)).toContainText("£66,154.00");
+  await expect(yearTiles.nth(1)).toContainText("Monthly average");
+  await expect(yearTiles.nth(1)).toContainText("£5,512.83");
+  await expect(page.locator(".period-taper-note")).toHaveCount(0);
+  await expect(page.getByRole("status").first()).toContainText("Over a year of 46 weeks' work: £66,154.00.");
+
+  // Changing the weeks clears the result until the user recalculates.
+  await weeks.fill("52");
+  await expect(page.locator(".net-figure")).toHaveCount(0);
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  await expect(page.locator(".net-figure")).toHaveText("£6,095.36");
+  await expect(page.locator("#year-heading")).toHaveText("Over a year of 52 weeks’ work");
+  await expect(yearTiles.nth(0)).toContainText("£71,395.04");
+  await expect(page.locator(".period-taper-note")).toContainText("you lose £1 of tax-free allowance for every £2");
+  await expect(page.locator(".period-taper-note")).toContainText("£1,748.00 more Income Tax");
+});
+
+test("weeks worked per year accepts whole weeks from 1 to 52 only", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel(/Contract day rate/).fill("500");
+  await page.getByLabel(/Umbrella margin per week/).fill("25");
+  const weeks = page.getByLabel("Weeks worked per year");
+  for (const value of ["53", "0", "45.5"]) {
+    await weeks.fill(value);
+    await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+    expect(await weeks.evaluate(input => (input as HTMLInputElement).validity.valid)).toBe(false);
+    await expect(page.locator(".net-figure")).toHaveCount(0);
+  }
+});
+
+test("share text and saved comparisons include the yearly figure", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel(/Contract day rate/).fill("500");
+  await page.getByLabel(/Umbrella margin per week/).fill("25");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  const href = await page.locator(".email-share-button").getAttribute("href");
+  const body = decodeURIComponent(href!.split("body=")[1]);
+  expect(body).toContain("Take-home: £6,095.36 per working month");
+  expect(body).toContain("Over a year of 46 weeks' work: £66,154.00");
+  expect(body).toContain("(£5,512.83 a month on average)");
+  expect(body).toContain("× 5 days a week · 46 weeks a year");
+  await page.getByRole("button", { name: "Save this estimate for comparison" }).click();
+  const card = page.locator(".comparison-card").first();
+  await expect(card).toContainText("5 days/week · 46 weeks/year");
+  await expect(card).toContainText("Take-home per working month");
+  await expect(card).toContainText("Take-home per year (46 weeks)");
+  await expect(card).toContainText("£66,154.00");
 });
 
 test("empty panels stay hidden until they are useful", async ({ page }) => {
