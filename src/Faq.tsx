@@ -1,3 +1,5 @@
+import { TAX_YEAR } from "./siteCopy";
+
 export const FAQ_ITEMS: ReadonlyArray<{ question: string; answer: string }> = [
   {
     question: "Why is my gross pay lower than my day rate?",
@@ -17,7 +19,7 @@ export const FAQ_ITEMS: ReadonlyArray<{ question: string; answer: string }> = [
   {
     question: "How is Income Tax worked out?",
     answer:
-      "The calculator applies 2026/27 PAYE rules to your tax code (1257L unless you change it) using the bands for England, Wales and Northern Ireland or for Scotland. By default it treats each payday on its own, which for a steady contract gives the same tax over a full year. K codes, M, N and T suffixes and Scottish SD0/SD1 codes are not supported.",
+      `The calculator applies ${TAX_YEAR} PAYE rules to your tax code (1257L unless you change it) using the bands for England, Wales and Northern Ireland or for Scotland. By default it treats each payday on its own, which for a steady contract gives the same tax over a full year. K codes, M, N and T suffixes and Scottish SD0/SD1 codes are not supported.`,
   },
   {
     question: "Is the workplace pension included?",
@@ -37,7 +39,7 @@ export const FAQ_ITEMS: ReadonlyArray<{ question: string; answer: string }> = [
   {
     question: "How accurate is the estimate?",
     answer:
-      "It follows the published 2026/27 rules and is tested against hundreds of payroll scenarios, but it is an illustration, not a payslip. Your umbrella’s pay dates, a special tax code or terms in your contract can change the result, so check it against your umbrella’s Key Information Document.",
+      `It follows the published ${TAX_YEAR} rules and is tested against hundreds of payroll scenarios, but it is an illustration, not a payslip. Your umbrella’s pay dates, a special tax code or terms in your contract can change the result, so check it against your umbrella’s Key Information Document.`,
   },
 ];
 

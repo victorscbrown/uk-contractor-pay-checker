@@ -1,4 +1,5 @@
 import { Faq } from "./Faq";
+import { HERO_EYEBROW, HERO_HEADING, TAX_YEAR } from "./siteCopy";
 import { Children, cloneElement, isValidElement, useEffect, useId, useRef, useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
 import { poundsToPence, penceToPounds } from "./calculator/money";
 import { reconcileAssignment } from "./calculator/assignment/reconcile";
@@ -652,15 +653,15 @@ function App() {
           <span className="brand-mark" aria-hidden="true">CP</span>
           <span className="brand-name">UK Contractor <strong>Pay Checker</strong></span>
         </a>
-        <span className="tax-year-pill">2026/27 tax year</span>
+        <span className="tax-year-pill">{TAX_YEAR} tax year</span>
       </header>
 
       <main id="main-content" tabIndex={-1}>
         <section className="hero">
           <div className="hero-copy">
-            <span className="eyebrow"><span className="eyebrow-dot" /> UK UMBRELLA PAYE ESTIMATOR</span>
-            <h1>What’s your real take-home pay?</h1>
-            <p>Enter the day rate you’ve been offered and see what you’d actually take home after umbrella costs, Income Tax and National Insurance.</p>
+            <span className="eyebrow"><span className="eyebrow-dot" /> {HERO_EYEBROW}</span>
+            <h1>{HERO_HEADING}</h1>
+            <p><strong>What’s your real take-home pay?</strong> Enter the day rate you’ve been offered and see what you’d actually take home after the umbrella margin, Income Tax, National Insurance and pension.</p>
             <div className="trust-points">
               <span><i aria-hidden="true">✓</i> No sign-up</span>
               <span><i aria-hidden="true">✓</i> Calculated in your browser</span>
@@ -981,7 +982,7 @@ function App() {
                     : "Equivalents assume you are paid every week of the year. Breaks between contracts lower the yearly figure."}</p>
                   <section className="assumptions-panel result-assumptions" aria-labelledby="assumptions-heading">
                     <h3 id="assumptions-heading">Important assumptions and limitations</h3>
-                    <p className="assumptions-summary">Indicative 2026/27 estimate, not a payslip. Employer costs and the umbrella margin come out of the assignment rate before gross pay and are not deducted again.</p>
+                    <p className="assumptions-summary">Indicative {TAX_YEAR} estimate, not a payslip. Employer costs and the umbrella margin come out of the assignment rate before gross pay and are not deducted again.</p>
                     <details className="assumptions-details">
                       <summary>Show all {resultAssumptions.length} assumptions</summary>
                       <ul>
@@ -1125,7 +1126,7 @@ function App() {
 
       <footer className="footer">
         <span>UK Contractor Pay Checker</span>
-        <span>2026/27 umbrella PAYE estimate · Not financial, tax or legal advice</span>
+        <span>{TAX_YEAR} umbrella PAYE estimate · Not financial, tax or legal advice</span>
         <p className="footer-disclaimer">This estimates your pay only. It does not check umbrella-company or agency compliance, identify who is responsible for PAYE in the supply chain, or verify that tax has been paid to HMRC.</p>
       </footer>
     </div>

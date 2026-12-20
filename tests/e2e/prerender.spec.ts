@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { FAQ_ITEMS } from "../../src/Faq";
+import { META_DESCRIPTION, PAGE_TITLE } from "../../src/siteCopy";
 
 function collectProblems(page: Page): string[] {
   const problems: string[] = [];
@@ -10,10 +11,14 @@ function collectProblems(page: Page): string[] {
 
 test("the initial HTML already holds the title, description, H1, copy, form labels and FAQ", async ({ request }) => {
   const html = await (await request.get("/")).text();
-  expect(html).toContain("<title>UK Contractor Pay Checker — Know your take-home</title>");
-  expect(html).toContain('<meta name="description" content="Estimate your UK umbrella PAYE take-home pay');
+  expect(html).toContain(`<title>${PAGE_TITLE}</title>`);
+  expect(html).toContain(`<meta name="description" content="${META_DESCRIPTION}" />`);
+  expect(html).toContain(`<meta property="og:title" content="${PAGE_TITLE}" />`);
+  expect(html).not.toMatch(/%[A-Z_]+%/);
   expect(html).toContain('<meta property="og:image" content="https://contractorpaychecker.co.uk/og-image.png" />');
-  expect(html).toMatch(/<h1>What’s your real take-home pay\?<\/h1>/);
+  expect(html).toContain("<h1>Umbrella take-home pay calculator</h1>");
+  expect(html).toContain("INSIDE IR35 · 2026/27 TAX YEAR");
+  expect(html).toContain("What’s your real take-home pay?");
   expect(html).toContain("Enter the day rate you’ve been offered");
   expect(html).toContain("Contract day rate");
   expect(html).toContain("Calculate my take-home");

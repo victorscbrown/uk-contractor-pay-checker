@@ -299,8 +299,8 @@ test("result offers WhatsApp and Email as the main share actions, with Copy summ
 test("calculator renders and produces an umbrella PAYE estimate", async ({ page }) => {
   await page.goto("/");
   await openSettings(page);
-  await expect(page).toHaveTitle(/UK Contractor Pay Checker/);
-  await expect(page.getByRole("heading", { name: "What’s your real take-home pay?" })).toBeVisible();
+  await expect(page).toHaveTitle(/Inside IR35 Umbrella Calculator/);
+  await expect(page.getByRole("heading", { level: 1, name: "Umbrella take-home pay calculator" })).toBeVisible();
   await expect(page.getByText(/This estimates your pay only\. It does not check umbrella-company or agency compliance/i)).toBeVisible();
 
   await page.getByLabel(/Contract day rate/).fill("500");
