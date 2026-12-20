@@ -1,3 +1,4 @@
+import { Faq } from "./Faq";
 import { Children, cloneElement, isValidElement, useEffect, useId, useRef, useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
 import { poundsToPence, penceToPounds } from "./calculator/money";
 import { reconcileAssignment } from "./calculator/assignment/reconcile";
@@ -1119,6 +1120,7 @@ function App() {
             </section>
           ) : null}
         </div>
+        <Faq />
       </main>
 
       <footer className="footer">

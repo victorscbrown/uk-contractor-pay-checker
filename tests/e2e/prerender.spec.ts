@@ -1,0 +1,48 @@
+import { expect, test, type Page } from "@playwright/test";
+import { FAQ_ITEMS } from "../../src/Faq";
+
+function collectProblems(page: Page): string[] {
+  const problems: string[] = [];
+  page.on("console", message => { if (message.type() === "error" || message.type() === "warning") problems.push(message.text()); });
+  page.on("pageerror", error => problems.push(error.message));
+  return problems;
+}
+
+test("the initial HTML already holds the title, description, H1, copy, form labels and FAQ", async ({ request }) => {
+  const html = await (await request.get("/")).text();
+  expect(html).toContain("<title>UK Contractor Pay Checker — Know your take-home</title>");
+  expect(html).toContain('<meta name="description" content="Estimate your UK umbrella PAYE take-home pay');
+  expect(html).toContain('<meta property="og:image" content="https://contractorpaychecker.co.uk/og-image.png" />');
+  expect(html).toMatch(/<h1>What’s your real take-home pay\?<\/h1>/);
+  expect(html).toContain("Enter the day rate you’ve been offered");
+  expect(html).toContain("Contract day rate");
+  expect(html).toContain("Calculate my take-home");
+  expect(html).toContain("Frequently asked questions");
+  for (const item of FAQ_ITEMS) {
+    expect(html).toContain(item.question);
+  }
+});
+
+test("the pre-rendered page hydrates cleanly and calculates", async ({ page }) => {
+  const problems = collectProblems(page);
+  await page.goto("/");
+  await page.getByLabel(/Contract day rate/).fill("500");
+  await page.getByLabel(/Umbrella margin per week/).fill("25");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  await expect(page.getByText("£6,095.36").first()).toBeVisible();
+  await page.getByText("How is Income Tax worked out?").click();
+  await expect(page.getByText(/applies 2026\/27 PAYE rules/)).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test("a visit with saved details renders those details instead of the pre-rendered defaults", async ({ page }) => {
+  const problems = collectProblems(page);
+  await page.goto("/");
+  await page.getByLabel(/Contract day rate/).fill("640");
+  await page.getByLabel(/Umbrella margin per week/).fill("25");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  await page.reload();
+  await expect(page.getByLabel(/Contract day rate/)).toHaveValue("640");
+  await expect(page.getByText(/restored your last estimate/)).toBeVisible();
+  expect(problems).toEqual([]);
+});
