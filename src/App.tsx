@@ -1,10 +1,12 @@
 import { Faq } from "./Faq";
-import { Children, cloneElement, isValidElement, useEffect, useId, useRef, useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
+import { HERO_EYEBROW, HERO_HEADING, TAX_YEAR } from "./siteCopy";
+import { Children, cloneElement, isValidElement, useEffect, useId, useMemo, useRef, useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
 import { poundsToPence, penceToPounds } from "./calculator/money";
 import { reconcileAssignment } from "./calculator/assignment/reconcile";
 import type { AssignmentCostInput } from "./calculator/assignment/types";
 import { estimateEmployeePension, qualifyingEarningsBand, type PensionTaxReliefMethod } from "./calculator/payroll/employee-pension";
 import { calculateUmbrellaTakeHome, type UmbrellaTakeHomeResult } from "./calculator/payroll/umbrella-take-home";
+import { DEFAULT_WEEKS_WORKED, projectAnnualTakeHome, type AnnualProjection } from "./calculator/payroll/annual-projection";
 import type { PayFrequency, PayeBasis } from "./calculator/payroll/paye-income-tax";
 import type { StudentLoanPlan } from "./calculator/payroll/student-loans";
 import type { TaxJurisdiction } from "./calculator/tax/income-tax";
@@ -36,6 +38,8 @@ type UmbrellaProvider = {
 type ComparisonSnapshot = {
   dayRate: number;
   daysPerWeek: number;
+  /** Absent on estimates saved before weeks worked per year was added. */
+  weeksPerYear?: number;
   weeklyMargin: number;
   provider: string;
   frequency: PayFrequency;
@@ -51,6 +55,8 @@ type ComparisonScenario = ComparisonSnapshot & {
   employeeNi: number;
   totalEmployeeDeductions: number;
   umbrellaMargin: number;
+  /** Absent on estimates saved before the yearly projection was added. */
+  annualNetTakeHomePay?: number;
 };
 
 // Published weekly margins shown in Morgan McKinley's umbrella Key Information
@@ -116,7 +122,7 @@ function numberFrom(value: string, label: string, min = 0, max = Number.POSITIVE
   return parsed;
 }
 
-function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+function Field({ label, hint, wide, children }: { label: string; hint?: string; wide?: boolean; children: React.ReactNode }) {
   const controlId = useId();
   const hintId = useId();
 
@@ -135,7 +141,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   }
 
   return (
-    <div className="field">
+    <div className={wide ? "field field-wide" : "field"}>
       <label className="field-label" htmlFor={controlId}>{label}</label>
       {attachControl(children)}
       {hint ? <span className="field-hint" id={hintId}>{hint}</span> : null}
@@ -279,6 +285,7 @@ function App() {
   const [restoredFromDevice, setRestoredFromDevice] = useState(hasRestorableRecovery);
   const [dayRate, setDayRate] = useSessionState("dayRate", (""));
   const [daysPerWeek, setDaysPerWeek] = useSessionState("daysPerWeek", ("5"));
+  const [weeksPerYear, setWeeksPerYear] = useSessionState("weeksPerYear", String(DEFAULT_WEEKS_WORKED));
   const [umbrellaMarginPerWeek, setUmbrellaMarginPerWeek] = useSessionState("umbrellaMarginPerWeek", (""));
   const [umbrellaProvider, setUmbrellaProvider] = useSessionState("umbrellaProvider", (""));
   const [frequency, setFrequency] = useSessionState<PayFrequency>("frequency", "monthly");
@@ -312,6 +319,15 @@ function App() {
   const [holidayReferenceCsv, setHolidayReferenceCsv] = useSessionState("holidayReferenceCsv", (""));
   const [result, setResult] = useSessionState<UmbrellaTakeHomeResult | null>("result", null);
   const [comparisonSnapshot, setComparisonSnapshot] = useSessionState<ComparisonSnapshot | null>("comparisonSnapshot", null);
+  // Any form change clears the result, so the current inputs are the ones it was calculated from.
+  const annual: AnnualProjection | null = useMemo(() => {
+    if (!result) return null;
+    try {
+      return projectAnnualTakeHome({ period: result, frequency, weeksWorked: Number(weeksPerYear), taxCode: taxCode.trim(), jurisdiction });
+    } catch {
+      return null;
+    }
+  }, [result, frequency, weeksPerYear, taxCode, jurisdiction]);
   const [comparisonScenarios, setComparisonScenarios] = useSessionState<ComparisonScenario[]>("comparisonScenarios", []);
   const [error, setError] = useState<string | null>(null);
   const resultPanelRef = useRef<HTMLElement>(null);
@@ -392,6 +408,8 @@ function App() {
       }
       const rate = numberFrom(dayRate, "Day rate", 0.01);
       const days = numberFrom(daysPerWeek, "Days worked per week", 0.1, 7);
+      const weeksWorked = numberFrom(weeksPerYear, "Weeks worked per year", 1, 52);
+      if (!Number.isInteger(weeksWorked)) throw new RangeError("Weeks worked per year must be a whole number from 1 to 52.");
       const weeklyMargin = numberFrom(umbrellaMarginPerWeek, "Umbrella margin per week");
       // Auto-enrolment: employee and employer contributions start and stop together.
       const employerPension = pensionEnabled ? numberFrom(employerPensionRate, "Employer pension rate", 0, 100) : 0;
@@ -510,6 +528,7 @@ function App() {
       setComparisonSnapshot({
         dayRate: rate,
         daysPerWeek: days,
+        weeksPerYear: weeksWorked,
         weeklyMargin,
         provider: UMBRELLA_PROVIDERS.find(item => item.id === umbrellaProvider)?.name || "Not specified",
         frequency,
@@ -533,7 +552,8 @@ function App() {
       incomeTax: result.paye.estimatedTaxThisPeriod,
       employeeNi: result.employeeNi.employeeNi,
       totalEmployeeDeductions: result.totalEmployeeDeductions,
-      umbrellaMargin: result.employerCosts.umbrellaMargin
+      umbrellaMargin: result.employerCosts.umbrellaMargin,
+      ...(annual ? { annualNetTakeHomePay: annual.netTakeHomePay } : {})
     };
     setComparisonScenarios(current => [...current, scenario]);
   }
@@ -549,6 +569,10 @@ function App() {
     const jurisdictionName = JURISDICTION_NAMES[jurisdiction];
     const frequencyName = FREQUENCY_NAMES[frequency];
     const days = Number(daysPerWeek);
+    const yearLines = annual ? [
+      bold(`Over a year of ${annual.weeksWorked} weeks' work: ${money(annual.netTakeHomePay)}`),
+      `(${money(annual.monthlyAverage)} a month on average)`
+    ] : [];
     // Include the penny rounding balance retained in the reconciliation so the shared lines add up exactly.
     const employerCosts = result.employerCosts.umbrellaMargin + result.employerCosts.employerNationalInsurance +
       result.employerCosts.apprenticeshipLevy + result.employerCosts.employerPension + result.assignment.unallocatedBalance;
@@ -561,10 +585,11 @@ function App() {
       "UK CONTRACTOR PAY CHECKER",
       "My take-home estimate",
       "",
-      bold(`Take-home: ${money(result.netTakeHomePay)} per ${periodLabel}`),
+      bold(`Take-home: ${money(result.netTakeHomePay)} per working ${periodLabel}`),
+      ...yearLines,
       "",
       "CONTRACT",
-      `• Day rate: ${money(poundsToPence(Number(dayRate)))} × ${days} ${days === 1 ? "day" : "days"} a week`,
+      `• Day rate: ${money(poundsToPence(Number(dayRate)))} × ${days} ${days === 1 ? "day" : "days"} a week${annual ? ` · ${annual.weeksWorked} weeks a year` : ""}`,
       `• Paid: ${frequencyName} · tax code ${taxCode.trim()} · ${jurisdictionName}`,
       providerName
         ? `• Umbrella: ${providerName} · margin ${money(result.employerCosts.umbrellaMargin)} per ${periodLabel}`
@@ -578,6 +603,9 @@ function App() {
       `• Employee National Insurance: ${minus(result.employeeNi.employeeNi)}`,
       ...optionalLines,
       `• Take-home: ${money(result.netTakeHomePay)}`,
+      ...(annual && annual.allowanceTaperTax > 0
+        ? ["", `The yearly figure includes ${money(annual.allowanceTaperTax)} more Income Tax for tax-free allowance lost above £100,000, which payslips may not show.`]
+        : []),
       "",
       "Illustrative estimate only — not a payslip, payroll guarantee or tax advice.",
       `Calculate your own estimate: ${window.location.origin}`
@@ -631,14 +659,13 @@ function App() {
     ...(payeBasis === "cumulative" ? ["Cumulative PAYE"] : []),
     ...(holidayEnabled ? ["Holiday pay on"] : [])
   ].join(" · ");
-  // Take-home equivalents across periods, from the calculated pay period on a 52-week year.
-  const periodEquivalents = result ? (() => {
-    const annual = result.netTakeHomePay * TAX_PERIODS[frequency];
+  // What a full working week, fortnight or month pays, from the calculated pay period.
+  const workingEquivalents = result ? (() => {
+    const perYearOfPaydays = result.netTakeHomePay * TAX_PERIODS[frequency];
     return [
-      { key: "week", label: "Per week", value: Math.round(annual / 52), current: frequency === "weekly" },
-      { key: "fortnight", label: "Per 2 weeks", value: Math.round(annual / 26), current: frequency === "fortnightly" },
-      { key: "month", label: "Per month", value: Math.round(annual / 12), current: frequency === "monthly" },
-      { key: "year", label: "Per year", value: annual, current: false }
+      { key: "week", label: "Per week", value: Math.round(perYearOfPaydays / 52), current: frequency === "weekly" },
+      { key: "fortnight", label: "Per 2 weeks", value: Math.round(perYearOfPaydays / 26), current: frequency === "fortnightly" },
+      { key: "month", label: "Per month", value: Math.round(perYearOfPaydays / 12), current: frequency === "monthly" }
     ];
   })() : [];
   const studentLoan = result?.studentLoans.studentLoan?.deduction ?? 0;
@@ -652,15 +679,15 @@ function App() {
           <span className="brand-mark" aria-hidden="true">CP</span>
           <span className="brand-name">UK Contractor <strong>Pay Checker</strong></span>
         </a>
-        <span className="tax-year-pill">2026/27 tax year</span>
+        <span className="tax-year-pill">{TAX_YEAR} tax year</span>
       </header>
 
       <main id="main-content" tabIndex={-1}>
         <section className="hero">
           <div className="hero-copy">
-            <span className="eyebrow"><span className="eyebrow-dot" /> UK UMBRELLA PAYE ESTIMATOR</span>
-            <h1>What’s your real take-home pay?</h1>
-            <p>Enter the day rate you’ve been offered and see what you’d actually take home after umbrella costs, Income Tax and National Insurance.</p>
+            <span className="eyebrow"><span className="eyebrow-dot" /> {HERO_EYEBROW}</span>
+            <h1>{HERO_HEADING}</h1>
+            <p><strong>What’s your real take-home pay?</strong> Enter the day rate you’ve been offered and see what you’d actually take home after the umbrella margin, Income Tax, National Insurance and pension.</p>
             <div className="trust-points">
               <span><i aria-hidden="true">✓</i> No sign-up</span>
               <span><i aria-hidden="true">✓</i> Calculated in your browser</span>
@@ -705,11 +732,14 @@ function App() {
               <div className="form-section">
                 <h3><span className="number-chip">1</span> Your contract</h3>
                 <div className="field-grid">
-                  <Field label="Contract day rate" hint="Before VAT. Enter the rate paid to the umbrella, not your take-home rate.">
+                  <Field wide label="Contract day rate" hint="Before VAT. Enter the rate paid to the umbrella, not your take-home rate.">
                     <div className="input-with-prefix"><span aria-hidden="true">£</span><input inputMode="decimal" type="number" min="0.01" step="0.01" value={dayRate} onChange={e => setDayRate(e.target.value)} required /></div>
                   </Field>
-                  <Field label="Days worked per week" hint="Used to estimate an average pay period.">
+                  <Field label="Days worked per week" hint="Used for your pay in a working week or month.">
                     <input inputMode="decimal" type="number" min="0.1" max="7" step="0.1" value={daysPerWeek} onChange={e => setDaysPerWeek(e.target.value)} required />
+                  </Field>
+                  <Field label="Weeks worked per year" hint="Used for the yearly figure. 46 allows about 6 weeks for holiday, bank holidays and gaps between contracts. Use 52 if you’re paid every week.">
+                    <input inputMode="numeric" type="number" min="1" max="52" step="1" value={weeksPerYear} onChange={e => setWeeksPerYear(e.target.value)} required />
                   </Field>
                   <Field label="Umbrella company" hint="Choose your provider to fill in a published example margin where available.">
                     <select value={umbrellaProvider} onChange={e => {
@@ -947,7 +977,7 @@ function App() {
           </section>
 
           <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
-            {result ? `Estimate calculated. Estimated take-home per ${periodLabel}: ${money(result.netTakeHomePay)}.` : ""}
+            {result ? `Estimate calculated. Estimated take-home per working ${periodLabel}: ${money(result.netTakeHomePay)}.${annual ? ` Over a year of ${annual.weeksWorked} weeks' work: ${money(annual.netTakeHomePay)}.` : ""}` : ""}
           </p>
           <aside className="results-column">
             <section ref={resultPanelRef} className={`result-panel ${result ? "has-result" : ""}`} tabIndex={-1} aria-labelledby="result-heading">
@@ -964,24 +994,40 @@ function App() {
               ) : null}
               {result ? (
                 <>
-                  <p className="result-caption">Estimated take-home per {periodLabel}</p>
+                  <p className="result-caption">Estimated take-home per working {periodLabel}</p>
                   <div className="net-figure">{money(result.netTakeHomePay)}</div>
                   <p className="result-subtitle">After estimated employee deductions</p>
-                  <p className="result-context">{money(poundsToPence(Number(dayRate)))}/day · {Number(daysPerWeek)} {Number(daysPerWeek) === 1 ? "day" : "days"} a week{providerName ? ` · ${providerName}` : ""}</p>
-                  <div className="period-grid" role="list" aria-label="Take-home by period">
-                    {periodEquivalents.map(item => (
-                      <div role="listitem" key={item.key} className={`period-tile${item.current ? " is-current" : ""}`}>
-                        <span>{item.label}</span>
-                        <strong>{money(item.value)}</strong>
-                      </div>
-                    ))}
+                  <p className="result-context">{money(poundsToPence(Number(dayRate)))}/day · {Number(daysPerWeek)} {Number(daysPerWeek) === 1 ? "day" : "days"} a week{annual ? ` · ${annual.weeksWorked} ${annual.weeksWorked === 1 ? "week" : "weeks"} a year` : ""}{providerName ? ` · ${providerName}` : ""}</p>
+                  <div className="period-group">
+                    <h3 className="period-group-title" id="working-heading">While you’re working</h3>
+                    <div className="period-grid period-grid-working" role="list" aria-labelledby="working-heading">
+                      {workingEquivalents.map(item => (
+                        <div role="listitem" key={item.key} className={`period-tile${item.current ? " is-current" : ""}`}>
+                          <span>{item.label}</span>
+                          <strong>{money(item.value)}</strong>
+                        </div>
+                      ))}
+                    </div>
                   </div>
+                  {annual ? (
+                    <div className="period-group">
+                      <h3 className="period-group-title" id="year-heading">Over a year of {annual.weeksWorked} {annual.weeksWorked === 1 ? "week’s" : "weeks’"} work</h3>
+                      <div className="period-grid period-grid-year" role="list" aria-labelledby="year-heading">
+                        <div role="listitem" className="period-tile period-tile-year"><span>Per year</span><strong>{money(annual.netTakeHomePay)}</strong></div>
+                        <div role="listitem" className="period-tile period-tile-year"><span>Monthly average</span><strong>{money(annual.monthlyAverage)}</strong></div>
+                      </div>
+                    </div>
+                  ) : null}
                   <p className="period-note">{payeBasis === "cumulative"
-                    ? "Equivalents scale this pay period across a 52-week year, so they are rougher with cumulative PAYE."
-                    : "Equivalents assume you are paid every week of the year. Breaks between contracts lower the yearly figure."}</p>
+                    ? "Working figures scale this payday, so they are rougher with cumulative PAYE. "
+                    : "Working figures are your pay for a full week or month of work. "}
+                    {annual ? `The year counts ${annual.weeksWorked} ${annual.weeksWorked === 1 ? "week" : "weeks"} of pay and none for weeks off. Tax is worked out for the whole year, so tax-free allowance for weeks off isn’t lost.` : ""}</p>
+                  {annual && annual.allowanceTaperTax > 0 ? (
+                    <p className="period-note period-taper-note"><strong>Over £100,000:</strong> you lose £1 of tax-free allowance for every £2. The yearly figure includes {money(annual.allowanceTaperTax)} more Income Tax for this. Your payslips won’t take it unless HMRC changes your tax code, so it may be collected later through a new code or Self Assessment.</p>
+                  ) : null}
                   <section className="assumptions-panel result-assumptions" aria-labelledby="assumptions-heading">
                     <h3 id="assumptions-heading">Important assumptions and limitations</h3>
-                    <p className="assumptions-summary">Indicative 2026/27 estimate, not a payslip. Employer costs and the umbrella margin come out of the assignment rate before gross pay and are not deducted again.</p>
+                    <p className="assumptions-summary">Indicative {TAX_YEAR} estimate, not a payslip. Employer costs and the umbrella margin come out of the assignment rate before gross pay and are not deducted again.</p>
                     <details className="assumptions-details">
                       <summary>Show all {resultAssumptions.length} assumptions</summary>
                       <ul>
@@ -1097,13 +1143,14 @@ function App() {
                         <div>
                           <span className="comparison-index">SCENARIO {index + 1}</span>
                           <h4>{money(poundsToPence(scenario.dayRate))} / day</h4>
-                          <p>{scenario.daysPerWeek} days/week · {scenario.provider}</p>
+                          <p>{scenario.daysPerWeek} days/week{scenario.weeksPerYear ? ` · ${scenario.weeksPerYear} weeks/year` : ""} · {scenario.provider}</p>
                           <p>{scenario.frequency === "monthly" ? "Monthly" : scenario.frequency === "weekly" ? "Weekly" : scenario.frequency === "fortnightly" ? "Fortnightly" : "Every four weeks"} · {scenario.taxCode} · {scenario.jurisdiction.replace("-", " ")}</p>
                         </div>
                         <button className="remove-scenario-button" type="button" onClick={() => removeScenario(scenario.id)} aria-label={`Remove scenario ${index + 1}`}>Remove</button>
                       </div>
                       <div className="comparison-metrics">
-                        <div className="comparison-primary"><span>Estimated take-home</span><strong>{money(scenario.netTakeHomePay)}</strong></div>
+                        <div className="comparison-primary"><span>Take-home per working {scenario.frequency === "monthly" ? "month" : scenario.frequency === "weekly" ? "week" : scenario.frequency === "fortnightly" ? "fortnight" : "4-week period"}</span><strong>{money(scenario.netTakeHomePay)}</strong></div>
+                        {scenario.annualNetTakeHomePay !== undefined ? <div><span>Take-home per year ({scenario.weeksPerYear} weeks)</span><strong>{money(scenario.annualNetTakeHomePay)}</strong></div> : null}
                         <div><span>Gross employment pay</span><strong>{money(scenario.grossEmploymentPay)}</strong></div>
                         <div><span>Umbrella margin</span><strong>{money(scenario.umbrellaMargin)}</strong></div>
                         <div><span>Income Tax</span><strong>{money(scenario.incomeTax)}</strong></div>
@@ -1125,7 +1172,7 @@ function App() {
 
       <footer className="footer">
         <span>UK Contractor Pay Checker</span>
-        <span>2026/27 umbrella PAYE estimate · Not financial, tax or legal advice</span>
+        <span>{TAX_YEAR} umbrella PAYE estimate · Not financial, tax or legal advice</span>
         <p className="footer-disclaimer">This estimates your pay only. It does not check umbrella-company or agency compliance, identify who is responsible for PAYE in the supply chain, or verify that tax has been paid to HMRC.</p>
       </footer>
     </div>

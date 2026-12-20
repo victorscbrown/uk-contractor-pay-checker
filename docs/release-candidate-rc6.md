@@ -31,4 +31,4 @@ No calculation changed.
 ## Remaining gates
 
 1. ~~Product-owner acceptance.~~ **Accepted** 20 December 2026 13:34 GMT.
-2. Product-owner approval to merge into production; then recheck the live site.
+2. ~~Merge into production.~~ **Done** 20 December 2026: PR #4, merge `675bffd`; CI and the Cloudflare Pages production deployment passed. A fetch of https://contractorpaychecker.co.uk without JavaScript returns the H1 and all eight FAQ questions.

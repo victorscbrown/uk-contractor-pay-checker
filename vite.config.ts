@@ -1,6 +1,22 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
+import { META_DESCRIPTION, PAGE_TITLE, SITE_NAME, TAX_YEAR } from "./src/siteCopy";
+
+const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/** Fills %PAGE_TITLE%-style placeholders in index.html from src/siteCopy.ts, so the tax year lives in one place. */
+function siteCopy(): Plugin {
+  const values: Record<string, string> = { PAGE_TITLE, META_DESCRIPTION, SITE_NAME, TAX_YEAR };
+  return {
+    name: "site-copy",
+    transformIndexHtml(html) {
+      const filled = html.replace(/%(PAGE_TITLE|META_DESCRIPTION|SITE_NAME|TAX_YEAR)%/g, (_, key: string) => escapeHtml(values[key]));
+      if (/%[A-Z_]+%/.test(filled)) throw new Error("index.html has an unknown site-copy placeholder");
+      return filled;
+    }
+  };
+}
 
 export default defineConfig({
-  plugins: [react()]
+  plugins: [react(), siteCopy()]
 });

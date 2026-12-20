@@ -1,3 +1,5 @@
+import { TAX_YEAR } from "./siteCopy";
+
 export const FAQ_ITEMS: ReadonlyArray<{ question: string; answer: string }> = [
   {
     question: "Why is my gross pay lower than my day rate?",
@@ -17,7 +19,12 @@ export const FAQ_ITEMS: ReadonlyArray<{ question: string; answer: string }> = [
   {
     question: "How is Income Tax worked out?",
     answer:
-      "The calculator applies 2026/27 PAYE rules to your tax code (1257L unless you change it) using the bands for England, Wales and Northern Ireland or for Scotland. By default it treats each payday on its own, which for a steady contract gives the same tax over a full year. K codes, M, N and T suffixes and Scottish SD0/SD1 codes are not supported.",
+      `The calculator applies ${TAX_YEAR} PAYE rules to your tax code (1257L unless you change it) using the bands for England, Wales and Northern Ireland or for Scotland. By default it treats each payday on its own, which for a steady contract gives the same tax over a full year. K codes, M, N and T suffixes and Scottish SD0/SD1 codes are not supported.`,
+  },
+  {
+    question: "Why is the yearly figure lower than 12 months’ pay?",
+    answer:
+      "Contractors aren’t paid for holiday, bank holidays or gaps between contracts, so the yearly figure counts only the weeks you work: 46 by default, about 230 days at 5 days a week. Change “Weeks worked per year” to match your plans, or use 52 if you’re paid every week. Tax is worked out for the whole year, so tax-free allowance for weeks off isn’t lost. Above £100,000 the allowance shrinks by £1 for every £2, and the yearly figure includes that extra tax.",
   },
   {
     question: "Is the workplace pension included?",
@@ -37,7 +44,7 @@ export const FAQ_ITEMS: ReadonlyArray<{ question: string; answer: string }> = [
   {
     question: "How accurate is the estimate?",
     answer:
-      "It follows the published 2026/27 rules and is tested against hundreds of payroll scenarios, but it is an illustration, not a payslip. Your umbrella’s pay dates, a special tax code or terms in your contract can change the result, so check it against your umbrella’s Key Information Document.",
+      `It follows the published ${TAX_YEAR} rules and is tested against hundreds of payroll scenarios, but it is an illustration, not a payslip. Your umbrella’s pay dates, a special tax code or terms in your contract can change the result, so check it against your umbrella’s Key Information Document.`,
   },
 ];
 
