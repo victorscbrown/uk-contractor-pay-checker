@@ -1,6 +1,6 @@
 # Release candidate RC7
 
-Status: **frozen for product-owner acceptance**, 20 December 2026
+Status: **released to production** 20 December 2026 together with RC8 (PR #5, `2ab2172`).
 Frozen branch: `rc-7` (branch preview alias https://rc-7.uk-contractor-pay-checker.pages.dev)
 Production: https://contractorpaychecker.co.uk, currently RC6 (PR #4).
 
