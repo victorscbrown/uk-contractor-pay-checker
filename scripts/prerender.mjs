@@ -21,7 +21,10 @@ console.log(`Pre-rendered ${appHtml.length} characters into dist/index.html`);
 // Static guide pages: complete HTML documents that reuse the calculator's stylesheet and need no JavaScript.
 const cssHref = template.match(/<link rel="stylesheet"[^>]*href="([^"]+\.css)"/)?.[1];
 if (!cssHref) throw new Error("dist/index.html has no stylesheet link for the guide pages to reuse");
-const guides = [{ path: "inside-ir35/index.html", render: ssr.renderInsideIr35Document }];
+const guides = [
+  { path: "inside-ir35/index.html", render: ssr.renderInsideIr35Document },
+  { path: "rolled-up-holiday-pay/index.html", render: ssr.renderRolledUpHolidayPayDocument }
+];
 for (const guide of guides) {
   const html = guide.render(cssHref);
   if (!html.includes("<h1")) throw new Error(`${guide.path} has no H1`);

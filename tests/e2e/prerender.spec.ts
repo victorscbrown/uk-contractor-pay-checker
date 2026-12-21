@@ -126,15 +126,46 @@ test("the homepage links to the inside IR35 guide", async ({ page }) => {
   await expect(page.locator('.footer-links a[href="/inside-ir35/"]')).toHaveText("What inside IR35 means");
 });
 
-test("the inside IR35 guide has no automated WCAG 2.2 A/AA violations on desktop or phone", async ({ page }) => {
-  for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844 }]) {
+test("the guides have no automated WCAG 2.2 A/AA violations on desktop or phone", async ({ page }) => {
+  for (const [path, viewport] of ["/inside-ir35/", "/rolled-up-holiday-pay/"].flatMap(path => [[path, { width: 1440, height: 1000 }], [path, { width: 390, height: 844 }]] as const)) {
     await page.setViewportSize(viewport);
-    await page.goto("/inside-ir35/");
+    await page.goto(path);
     await page.addScriptTag({ content: axe.source });
     const violations = await page.evaluate(async () => {
       const results = await (window as any).axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] } });
       return results.violations.map((v: any) => `${v.id}: ${v.nodes.map((n: any) => n.target.join(" ")).join(", ")}`);
     });
-    expect(violations, `viewport ${viewport.width}px`).toEqual([]);
+    expect(violations, `${path} at ${viewport.width}px`).toEqual([]);
   }
+});
+
+test("the rolled-up holiday pay guide is a complete static page with its table, example and structured data", async ({ page, request }) => {
+  const response = await request.get("/rolled-up-holiday-pay/");
+  expect(response.status()).toBe(200);
+  const html = await response.text();
+  expect(html).toContain("<title>Rolled-Up Holiday Pay Explained: 12.07% With Examples</title>");
+  expect(html).toContain('<link rel="canonical" href="https://contractorpaychecker.co.uk/rolled-up-holiday-pay/"/>');
+  expect(html).toContain("<h1>Rolled-up holiday pay explained</h1>");
+  expect(html).not.toMatch(/<script[^>]+src=/);
+  const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+  expect(blocks).toHaveLength(1);
+  const data = JSON.parse(blocks[0][1]) as { "@graph": Array<Record<string, unknown>> };
+  expect(data["@graph"].map(node => node["@type"])).toEqual(["Article", "BreadcrumbList", "FAQPage"]);
+
+  const problems = collectProblems(page);
+  await page.goto("/rolled-up-holiday-pay/");
+  await expect(page.locator(".guide-table tbody tr")).toHaveCount(4);
+  await expect(page.locator(".guide-table tbody tr").nth(1)).toContainText("£90.53");
+  await expect(page.locator(".guide-breakdown")).toContainText("£997.71");
+  await expect(page.locator(".guide-breakdown")).toContainText("£6,106.13");
+  const faq = data["@graph"][2].mainEntity as Array<{ name: string; acceptedAnswer: { text: string } }>;
+  expect(faq.map(item => item.name)).toEqual(await page.locator(".faq-item summary").allTextContents());
+  expect(faq.map(item => item.acceptedAnswer.text)).toEqual(await page.locator(".faq-item p").allTextContents());
+  await expect(page.locator('a[href="/#quote-check"]')).toBeVisible();
+  await expect(page.locator('.guide-sources a[href^="https://www.acas.org.uk/"]')).toHaveCount(1);
+  await expect(page.locator('.footer-links a[href="/rolled-up-holiday-pay/"]')).toHaveText("Rolled-up holiday pay explained");
+  // On a phone all four columns stay visible.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator(".guide-table thead th:visible")).toHaveCount(4);
+  expect(problems).toEqual([]);
 });

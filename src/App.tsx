@@ -13,7 +13,7 @@ import type { PayFrequency, PayeBasis } from "./calculator/payroll/paye-income-t
 import type { StudentLoanPlan } from "./calculator/payroll/student-loans";
 import type { TaxJurisdiction } from "./calculator/tax/income-tax";
 import { calculateHolidayPayAverage, type HolidayPayReferenceWeek } from "./calculator/payroll/holiday-pay-average";
-import { calculateRolledUpHolidayPayPence } from "./calculator/payroll/holiday-pay";
+import { splitRolledUpGrossPence } from "./calculator/payroll/holiday-pay";
 import { parseHolidayReferenceCsv } from "./calculator/payroll/holiday-reference-csv";
 import { EMPLOYER_NI_RATE, EMPLOYER_NI_THRESHOLDS, WEEKS_PER_PERIOD } from "./calculator/payroll/standard-inputs";
 
@@ -489,11 +489,9 @@ function App() {
         const openingTotalAccrued = numberFrom(openingTotalHolidayAccrued, "Opening total accrued holiday entitlement", 0);
         const capHours = numberFrom(statutoryHolidayCapHours, "Statutory annual cap in hours", 0.01);
         if (holidayTreatment === "rolled-up") {
-          const gross = assignmentPreview.grossEmploymentPay;
-          workPay = Math.floor(gross / 1.1207);
-          while (workPay > 0 && workPay + calculateRolledUpHolidayPayPence(workPay) > gross) workPay--;
-          while (workPay + calculateRolledUpHolidayPayPence(workPay) < gross) workPay++;
-          if (workPay + calculateRolledUpHolidayPayPence(workPay) !== gross) throw new RangeError("This gross amount cannot be reconciled exactly to rolled-up holiday pay. Adjust the assignment inputs slightly.");
+          const split = splitRolledUpGrossPence(assignmentPreview.grossEmploymentPay);
+          if (!split) throw new RangeError("This gross amount cannot be reconciled exactly to rolled-up holiday pay. Adjust the assignment inputs slightly.");
+          workPay = split.workPay;
         } else if (hoursTaken > 0 && holidayTreatment === "accrue-and-pay-when-taken") {
           if (!holidayStartDate) throw new RangeError("Enter the date your holiday starts.");
           const weeks = parseHolidayReferenceCsv(holidayReferenceCsv);
@@ -914,6 +912,7 @@ function App() {
                     <div className="field-grid compact-grid">
                       <Field label="Worker pattern"><select value={holidayWorker} onChange={e => setHolidayWorker(e.target.value as typeof holidayWorker)}><option value="irregular-hours">Irregular-hours worker</option><option value="part-year">Part-year worker</option></select></Field>
                       <Field label="Holiday-pay treatment"><select value={holidayTreatment} onChange={e => setHolidayTreatment(e.target.value as typeof holidayTreatment)}><option value="accrue-and-pay-when-taken">Accrue and pay when leave is taken</option><option value="rolled-up">Rolled-up holiday pay</option></select></Field>
+                      <p className="inline-guidance holiday-guide-link field-wide"><a href="/rolled-up-holiday-pay/">How rolled-up and accrued holiday pay work</a></p>
                       <Field label="Leave year start date" hint="Must be 1 April 2024 or later."><input type="date" value={leaveYearStart} onChange={e => setLeaveYearStart(e.target.value)} required /></Field>
                       <Field label="Hours worked this pay period" hint="Enter hours actually worked, excluding any holiday hours taken."><input inputMode="decimal" type="number" min="0" step="0.25" value={hoursWorked} onChange={e => setHoursWorked(e.target.value)} required /></Field>
                       {holidayTreatment === "accrue-and-pay-when-taken" ? <Field label="Current hourly rate" hint="Used to value accrued entitlement at your supplied current rate; it does not change take-home pay."><div className="input-with-prefix"><span aria-hidden="true">£</span><input inputMode="decimal" type="number" min="0.01" step="0.01" value={currentHourlyRate} onChange={e => setCurrentHourlyRate(e.target.value)} required /></div></Field> : null}
