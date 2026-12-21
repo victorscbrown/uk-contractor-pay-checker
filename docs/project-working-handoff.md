@@ -281,4 +281,8 @@
 
 ### RC11 — umbrella quote check — 21 December 2026
 
-- Optional check of an umbrella's quoted gross pay and take-home against the estimate, with HMRC-based warning bands and GOV.UK links only; nothing saved or sent (`f52de97`). Title and calculations unchanged. Evidence in [release-candidate-rc11.md](release-candidate-rc11.md). Frozen on `rc-11`; awaiting try-out, acceptance and merge approval.
+- Optional check of an umbrella's quoted gross pay and take-home against the estimate, with HMRC-based warning bands and GOV.UK links only; nothing saved or sent (`f52de97`). Title and calculations unchanged. Evidence in [release-candidate-rc11.md](release-candidate-rc11.md). Released as PR #8 (`221462a`) on 21 December 2026; live site checked; partner emails updated.
+
+### RC12 — rolled-up holiday pay guide — 21 December 2026
+
+- Static guide at /rolled-up-holiday-pay/ (1,300 searches a month, difficulty 9) with engine-calculated figures; employer NI page declined for lack of demand (`1a8f9e5`). Shared guide components in `src/guides/guide-kit.tsx` and `guide-structured-data.ts` for future guides. Evidence in [release-candidate-rc12.md](release-candidate-rc12.md). Frozen on `rc-12`; awaiting review, acceptance and merge approval.

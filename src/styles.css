@@ -672,7 +672,7 @@ main { padding-top: 36px; }
   .guide-table { min-width: 0; font-size: 13px; }
   .guide-table th, .guide-table td { padding: 10px 8px; }
   .guide-table thead th { font-size: 11px; }
-  .guide-table th:nth-child(4), .guide-table td:nth-child(4) { display: none; }
+  .guide-table:not(.guide-table-holiday) th:nth-child(4), .guide-table:not(.guide-table-holiday) td:nth-child(4) { display: none; }
   .header-cta { padding: 8px 11px; font-size: 12px; }
   .guide-lead { font-size: 16px; }
   .guide-panel { padding: 18px 14px; border-radius: 14px; }
@@ -699,3 +699,5 @@ main { padding-top: 36px; }
   .quote-check-panel { padding: 20px 16px 18px; border-radius: 14px; }
   .quote-check-fields { grid-template-columns: 1fr; }
 }
+
+.holiday-guide-link a { color: #087665; font-weight: 700; }

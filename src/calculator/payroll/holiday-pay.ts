@@ -51,6 +51,19 @@ export function calculateRolledUpHolidayPayPence(workPay: Pence): Pence {
   return Math.round(Math.round(workPay / 100) * ACCRUAL_RATE_PERCENT);
 }
 
+/**
+ * Splits a gross amount that already includes rolled-up holiday pay into the pay for work and
+ * the 12.07% holiday pay on it, exactly to the penny. Returns null when no split reconciles.
+ */
+export function splitRolledUpGrossPence(gross: Pence): { workPay: Pence; holidayPay: Pence } | null {
+  assertNonNegativeMoney(gross, "Gross pay");
+  let workPay = Math.floor(gross / 1.1207);
+  while (workPay > 0 && workPay + calculateRolledUpHolidayPayPence(workPay) > gross) workPay--;
+  while (workPay + calculateRolledUpHolidayPayPence(workPay) < gross) workPay++;
+  const holidayPay = calculateRolledUpHolidayPayPence(workPay);
+  return workPay + holidayPay === gross ? { workPay, holidayPay } : null;
+}
+
 function assertNonNegativeMoney(value: number, name: string): asserts value is Pence {
   if (!Number.isSafeInteger(value) || value < 0) {
     throw new RangeError(`${name} must be a non-negative integer number of pence`);

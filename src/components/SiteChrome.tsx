@@ -16,7 +16,8 @@ export function SiteHeader({ children }: { children: ReactNode }) {
 /** Pages linked from every footer. Add each new guide here. */
 export const FOOTER_LINKS: ReadonlyArray<{ href: string; label: string }> = [
   { href: "/", label: "Umbrella take-home calculator" },
-  { href: "/inside-ir35/", label: "What inside IR35 means" }
+  { href: "/inside-ir35/", label: "What inside IR35 means" },
+  { href: "/rolled-up-holiday-pay/", label: "Rolled-up holiday pay explained" }
 ];
 
 export function SiteFooter() {

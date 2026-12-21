@@ -4,6 +4,9 @@ import App from "./App";
 import { InsideIr35Page, insideIr35Data } from "./guides/InsideIr35Page";
 import { INSIDE_IR35_DESCRIPTION, INSIDE_IR35_TITLE, INSIDE_IR35_URL } from "./guides/inside-ir35-content";
 import { insideIr35StructuredData, jsonLdScriptContent } from "./guides/inside-ir35-structured-data";
+import { RolledUpHolidayPayPage, rolledUpData } from "./guides/RolledUpHolidayPayPage";
+import { ROLLED_UP_META, ROLLED_UP_TITLE } from "./guides/rolled-up-holiday-pay-content";
+import { guideStructuredData } from "./guides/guide-structured-data";
 import { SITE_NAME, SITE_URL } from "./siteCopy";
 
 /** Renders the calculator in its default, empty state for the pre-rendered HTML. */
@@ -66,4 +69,17 @@ export function renderInsideIr35Document(cssHref: string): string {
     structuredData: insideIr35StructuredData(faq)
   };
   return `<!doctype html>${renderToStaticMarkup(<GuideDocument head={head} cssHref={cssHref}><InsideIr35Page /></GuideDocument>)}`;
+}
+
+/** A complete static HTML document for /rolled-up-holiday-pay/. No JavaScript is needed on the page. */
+export function renderRolledUpHolidayPayDocument(cssHref: string): string {
+  const { faq } = rolledUpData();
+  const head: GuideHead = {
+    title: ROLLED_UP_TITLE,
+    description: ROLLED_UP_META.description,
+    url: ROLLED_UP_META.url,
+    ogType: "article",
+    structuredData: guideStructuredData(ROLLED_UP_META, faq)
+  };
+  return `<!doctype html>${renderToStaticMarkup(<GuideDocument head={head} cssHref={cssHref}><RolledUpHolidayPayPage /></GuideDocument>)}`;
 }
