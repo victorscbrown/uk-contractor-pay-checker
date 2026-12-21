@@ -679,3 +679,23 @@ main { padding-top: 36px; }
   .guide-section { font-size: 15px; }
   .guide-breakdown th, .guide-breakdown td { padding: 8px 10px; font-size: 13px; }
 }
+
+/* Umbrella quote check. */
+.quote-check-panel { margin-top: 24px; padding: 27px 29px 22px; background: #fff; border: 1px solid #e5eaf0; border-radius: 17px; box-shadow: 0 8px 30px rgba(22, 39, 69, .045); scroll-margin-top: 16px; }
+.quote-check-panel h2 { margin: 8px 0 8px; color: var(--navy); font-size: 22px; letter-spacing: -.5px; }
+.quote-check-intro { max-width: 760px; margin: 0 0 18px; color: #4b5563; font-size: 14px; line-height: 1.6; }
+.quote-check-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 22px; max-width: 760px; }
+.quote-check-results { max-width: 760px; }
+.quote-check-results:not(:empty) { margin-top: 18px; }
+.quote-check-result, .quote-check-alert { margin: 0 0 10px; padding: 11px 13px; border-left: 3px solid #9aa6b8; border-radius: 6px; background: #f6f8fb; color: #35435c; font-size: 14px; line-height: 1.55; }
+.quote-check-result.is-matches { border-left-color: #0d927d; background: #eefaf6; }
+.quote-check-result.is-lower, .quote-check-result.is-higher { border-left-color: #c9962e; background: #fff9ee; }
+.quote-check-result.is-much-lower, .quote-check-result.is-much-higher, .quote-check-alert { border-left-color: #b4412f; background: #fdf1ef; }
+.quote-check-result strong, .quote-check-alert strong { color: var(--navy); }
+.quote-check-links { max-width: 760px; margin: 4px 0 0; padding-left: 20px; font-size: 14px; line-height: 1.6; }
+.quote-check-links a, .quote-check-prompt a { color: #087665; font-weight: 700; }
+.quote-check-note { max-width: 760px; margin: 14px 0 0; color: #4f5d74; font-size: 12px; line-height: 1.5; }
+@media (max-width: 600px) {
+  .quote-check-panel { padding: 20px 16px 18px; border-radius: 14px; }
+  .quote-check-fields { grid-template-columns: 1fr; }
+}
