@@ -59,3 +59,19 @@ test("the built sitemap carries the release commit's date", async ({ request }) 
   expect(lastmod! >= "2026-12-20").toBe(true);
   expect(lastmod! <= new Date().toISOString().slice(0, 10)).toBe(true);
 });
+
+test("the structured data in the served HTML matches the visible FAQ and claims no ratings", async ({ page, request }) => {
+  const html = await (await request.get("/")).text();
+  const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+  expect(blocks).toHaveLength(1);
+  const data = JSON.parse(blocks[0][1]) as { "@graph": Array<Record<string, unknown>> };
+  expect(data["@graph"].map(node => node["@type"])).toEqual(["WebSite", "WebApplication", "FAQPage"]);
+  expect(blocks[0][1]).not.toMatch(/"(aggregateRating|review|ratingValue)"/);
+  const faq = data["@graph"][2].mainEntity as Array<{ name: string; acceptedAnswer: { text: string } }>;
+  await page.goto("/");
+  const questions = await page.locator(".faq-item summary").allTextContents();
+  const answers = await page.locator(".faq-item p").allTextContents();
+  expect(faq.map(item => item.name)).toEqual(questions);
+  expect(faq.map(item => item.acceptedAnswer.text)).toEqual(answers);
+  await expect(page.locator(".brand-name")).toHaveText("UK Contractor Pay Checker");
+});
