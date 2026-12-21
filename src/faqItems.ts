@@ -38,6 +38,11 @@ export const FAQ_ITEMS: ReadonlyArray<{ question: string; answer: string }> = [
       "Not by default. If you are an eligible irregular-hours or part-year worker, open Your settings, turn on “Include statutory holiday-pay treatment” and choose rolled-up holiday pay or holiday pay accrued and paid when leave is taken.",
   },
   {
+    question: "How can I check my umbrella’s Key Information Document or payslip?",
+    answer:
+      "Calculate with the same day rate, days, margin and settings, then enter the gross pay and total take-home it shows under “Does your umbrella’s quote add up?”. Gross pay much lower than the estimate, or take-home well above it, are warning signs HMRC describes. The check compares numbers only: it can’t tell you whether an umbrella is compliant.",
+  },
+  {
     question: "Is my information saved or sent anywhere?",
     answer:
       "No. The calculation runs in your browser and nothing you enter is sent to our servers. Your details stay on this device for 10 minutes after you stop using the page, so a screenshot or switching apps does not lose them. Start again clears them sooner.",

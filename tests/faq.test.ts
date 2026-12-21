@@ -4,8 +4,8 @@ import indexHtml from "../index.html?raw";
 
 describe("FAQ and link previews", () => {
   it("has eight answered questions with no duplicates", () => {
-    expect(FAQ_ITEMS).toHaveLength(9);
-    expect(new Set(FAQ_ITEMS.map(item => item.question)).size).toBe(9);
+    expect(FAQ_ITEMS).toHaveLength(10);
+    expect(new Set(FAQ_ITEMS.map(item => item.question)).size).toBe(10);
     for (const item of FAQ_ITEMS) {
       expect(item.question.endsWith("?")).toBe(true);
       expect(item.answer.length).toBeGreaterThan(80);

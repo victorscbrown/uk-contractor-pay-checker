@@ -1,4 +1,5 @@
 import { Faq } from "./Faq";
+import { QuoteCheck } from "./QuoteCheck";
 import { SiteFooter, SiteHeader } from "./components/SiteChrome";
 import { HERO_EYEBROW, HERO_HEADING, TAX_YEAR } from "./siteCopy";
 import { Children, cloneElement, isValidElement, useEffect, useId, useMemo, useRef, useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
@@ -1028,6 +1029,7 @@ function App() {
                     {comparisonScenarios.length >= 3 ? "Three estimates saved — remove one to add another" : "Save this estimate for comparison"}
                   </button>
                   <p className="comparison-prompt">Comparing contract offers? Save up to three estimates to see them side by side, below the breakdown.</p>
+                  <p className="comparison-prompt quote-check-prompt">Got a Key Information Document or payslip? <a href="#quote-check">Check your umbrella’s figures against this estimate</a>.</p>
                 </>
               ) : (
                 <div className="empty-result">
@@ -1108,6 +1110,9 @@ function App() {
                 <button type="button" className="copy-summary-button start-again-button" onClick={startAgain}>Start again</button>
               </div>
             </section>
+          ) : null}
+          {result ? (
+            <QuoteCheck estimatedGross={result.grossEmploymentPay} estimatedNet={result.netTakeHomePay} weeksInPeriod={WEEKS_PER_PERIOD[frequency]} periodLabel={periodLabel} />
           ) : null}
           {comparisonScenarios.length > 0 ? (
             <section className="comparison-panel" aria-labelledby="comparison-heading">

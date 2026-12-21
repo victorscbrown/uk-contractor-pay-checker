@@ -1,6 +1,6 @@
 # Release candidate RC10
 
-Status: **frozen for product-owner acceptance**, 21 December 2026
+Status: **released to production** 21 December 2026: accepted and approved by the product owner, merged as PR #7 (`cafc95f`), CI and Cloudflare deployment passed; live page (H1, last-updated line, £500 row) and sitemap (both URLs, lastmod 2026-12-21) confirmed.
 Frozen branch: `rc-10` (page preview https://rc-10.uk-contractor-pay-checker.pages.dev/inside-ir35/)
 Production: https://contractorpaychecker.co.uk, currently RC9 (PR #6).
 

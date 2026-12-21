@@ -1426,3 +1426,54 @@ test("declares contractorpaychecker.co.uk as the canonical address and serves ro
   expect(sitemap.ok()).toBe(true);
   expect(await sitemap.text()).toContain("<loc>https://contractorpaychecker.co.uk/</loc>");
 });
+
+test("the umbrella quote check compares quoted figures with the estimate, locally", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel(/Contract day rate/).fill("500");
+  await page.getByLabel(/Umbrella margin per week/).fill("25");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  await expect(page.locator("#quote-check-heading")).toHaveText("Does your umbrella’s quote add up?");
+  await expect(page.locator(".quote-check-prompt a")).toHaveAttribute("href", "#quote-check");
+
+  const grossInput = page.getByLabel("Gross pay they quote for the month");
+  const netInput = page.getByLabel("Total take-home they quote for the month");
+  const hint = await page.locator(".quote-check-fields .field-hint").first().innerText();
+  const estimatedGross = Number(hint.match(/£([\d,]+\.\d{2})/)![1].replace(/,/g, ""));
+
+  const requestsBefore: string[] = [];
+  page.on("request", request => requestsBefore.push(request.url()));
+
+  await grossInput.fill(estimatedGross.toFixed(2));
+  await netInput.fill("6095.36");
+  await expect(page.locator(".quote-check-result.is-matches")).toHaveCount(2);
+  await expect(page.locator(".quote-check-links")).toHaveCount(0);
+
+  // HMRC's split-pay pattern: gross well below, take-home not lower.
+  await grossInput.fill((estimatedGross * 0.65).toFixed(2));
+  await netInput.fill("6300");
+  await expect(page.locator(".quote-check-alert")).toContainText("disguised remuneration");
+  await expect(page.locator(".quote-check-result.is-much-lower")).toContainText("Gross pay:");
+  await expect(page.locator(".quote-check-links a")).toHaveCount(3);
+  for (const href of await page.locator(".quote-check-links a").evaluateAll(links => links.map(link => link.getAttribute("href")))) {
+    expect(href).toMatch(/^https:\/\/www\.gov\.uk\/guidance\//);
+  }
+
+  // Take-home far above the estimate on its own.
+  await grossInput.fill("");
+  await netInput.fill("7000");
+  await expect(page.locator(".quote-check-alert")).toHaveCount(0);
+  await expect(page.locator(".quote-check-result.is-much-higher")).toContainText("main warning sign HMRC");
+
+  expect(requestsBefore).toEqual([]);
+  await expect(page.locator(".quote-check-note")).toContainText("checks the numbers, not the company");
+});
+
+test("the quote check is not saved to the device", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel(/Contract day rate/).fill("500");
+  await page.getByLabel(/Umbrella margin per week/).fill("25");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  await page.getByLabel("Total take-home they quote for the month").fill("6123.45");
+  const stored = await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }));
+  expect(stored).not.toContain("6123.45");
+});
