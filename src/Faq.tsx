@@ -15,6 +15,7 @@ export function Faq() {
           </details>
         ))}
       </div>
+      <p className="faq-more">New to IR35? <a href="/inside-ir35/">Read what inside IR35 means</a>, with take-home at £300 to £600 a day.</p>
     </section>
   );
 }

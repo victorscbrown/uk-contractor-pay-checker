@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import axe from "axe-core";
 import { FAQ_ITEMS } from "../../src/Faq";
 import { META_DESCRIPTION, PAGE_TITLE } from "../../src/siteCopy";
 
@@ -74,4 +75,66 @@ test("the structured data in the served HTML matches the visible FAQ and claims 
   expect(faq.map(item => item.name)).toEqual(questions);
   expect(faq.map(item => item.acceptedAnswer.text)).toEqual(answers);
   await expect(page.locator(".brand-name")).toHaveText("UK Contractor Pay Checker");
+});
+
+test("the inside IR35 guide is a complete static page with its table, sources and structured data", async ({ page, request }) => {
+  const response = await request.get("/inside-ir35/");
+  expect(response.status()).toBe(200);
+  const html = await response.text();
+  expect(html).toContain("<title>What Does Inside IR35 Mean? Take-Home Pay 2026/27</title>");
+  expect(html).toContain('<link rel="canonical" href="https://contractorpaychecker.co.uk/inside-ir35/"/>');
+  expect(html).toContain("<h1>What does inside IR35 mean?</h1>");
+  expect(html).not.toMatch(/<script[^>]+src=/);
+  const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+  expect(blocks).toHaveLength(1);
+  const data = JSON.parse(blocks[0][1]) as { "@graph": Array<Record<string, unknown>> };
+  expect(data["@graph"].map(node => node["@type"])).toEqual(["Article", "BreadcrumbList", "FAQPage"]);
+
+  const problems = collectProblems(page);
+  await page.goto("/inside-ir35/");
+  await expect(page.locator(".guide-table tbody tr")).toHaveCount(4);
+  await expect(page.locator(".guide-table tbody tr").nth(2)).toContainText("£6,106.13");
+  await expect(page.locator(".guide-table tbody tr").nth(2)).toContainText("£66,269.40");
+  const faq = data["@graph"][2].mainEntity as Array<{ name: string; acceptedAnswer: { text: string } }>;
+  expect(faq.map(item => item.name)).toEqual(await page.locator(".faq-item summary").allTextContents());
+  expect(faq.map(item => item.acceptedAnswer.text)).toEqual(await page.locator(".faq-item p").allTextContents());
+  await expect(page.locator(".breadcrumbs a")).toHaveAttribute("href", "/");
+  await expect(page.locator('.guide-sources a[href^="https://www.gov.uk/"]')).toHaveCount(8);
+  await expect(page.locator(".guide-updated time")).toHaveAttribute("datetime", "2026-12-21");
+  await page.getByRole("link", { name: "Work out your own take-home →" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator("h1")).toHaveText("Umbrella take-home pay calculator");
+  expect(problems).toEqual([]);
+});
+
+test("the guide's £500 figures match what the calculator shows for the same inputs", async ({ page }) => {
+  await page.goto("/inside-ir35/");
+  const row = page.locator(".guide-table tbody tr").nth(2);
+  const month = await row.locator("td").nth(0).innerText();
+  const year = await row.locator("td").nth(1).innerText();
+  await page.goto("/");
+  await page.getByLabel(/Contract day rate/).fill("500");
+  await page.getByLabel("Umbrella company").selectOption("unsure");
+  await page.getByRole("button", { name: /Calculate my take-home/ }).click();
+  await expect(page.locator(".net-figure")).toHaveText(month);
+  await expect(page.locator(".period-grid-year .period-tile").first()).toContainText(year);
+});
+
+test("the homepage links to the inside IR35 guide", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator('.faq-more a[href="/inside-ir35/"]')).toBeVisible();
+  await expect(page.locator('.footer-links a[href="/inside-ir35/"]')).toHaveText("What inside IR35 means");
+});
+
+test("the inside IR35 guide has no automated WCAG 2.2 A/AA violations on desktop or phone", async ({ page }) => {
+  for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/inside-ir35/");
+    await page.addScriptTag({ content: axe.source });
+    const violations = await page.evaluate(async () => {
+      const results = await (window as any).axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] } });
+      return results.violations.map((v: any) => `${v.id}: ${v.nodes.map((n: any) => n.target.join(" ")).join(", ")}`);
+    });
+    expect(violations, `viewport ${viewport.width}px`).toEqual([]);
+  }
 });

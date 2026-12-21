@@ -1,4 +1,5 @@
 import { Faq } from "./Faq";
+import { SiteFooter, SiteHeader } from "./components/SiteChrome";
 import { HERO_EYEBROW, HERO_HEADING, TAX_YEAR } from "./siteCopy";
 import { Children, cloneElement, isValidElement, useEffect, useId, useMemo, useRef, useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
 import { poundsToPence, penceToPounds } from "./calculator/money";
@@ -13,20 +14,7 @@ import type { TaxJurisdiction } from "./calculator/tax/income-tax";
 import { calculateHolidayPayAverage, type HolidayPayReferenceWeek } from "./calculator/payroll/holiday-pay-average";
 import { calculateRolledUpHolidayPayPence } from "./calculator/payroll/holiday-pay";
 import { parseHolidayReferenceCsv } from "./calculator/payroll/holiday-reference-csv";
-
-const WEEKS_PER_PERIOD: Record<PayFrequency, number> = {
-  weekly: 1,
-  fortnightly: 2,
-  "four-weekly": 4,
-  monthly: 52 / 12
-};
-
-const EMPLOYER_NI_THRESHOLDS: Record<PayFrequency, number> = {
-  weekly: 96,
-  fortnightly: 193,
-  "four-weekly": 385,
-  monthly: 417
-};
+import { EMPLOYER_NI_RATE, EMPLOYER_NI_THRESHOLDS, WEEKS_PER_PERIOD } from "./calculator/payroll/standard-inputs";
 
 type UmbrellaProvider = {
   id: string;
@@ -423,7 +411,7 @@ function App() {
         assignmentIncome: poundsToPence(rate * days * weeks),
         umbrellaMargin: poundsToPence(weeklyMargin * weeks),
         employerNiThreshold: poundsToPence(EMPLOYER_NI_THRESHOLDS[frequency]),
-        employerNiRate: 15,
+        employerNiRate: EMPLOYER_NI_RATE,
         apprenticeshipLevyRate: levy,
         employerPensionRate: employerPension,
         employerPensionQualifyingEarnings: qualifyingEarningsBand(frequency)
@@ -674,13 +662,9 @@ function App() {
   return (
     <div className="site-shell">
       <a className="skip-link" href="#main-content">Skip to calculator</a>
-      <header className="topbar">
-        <a className="brand" href="/">
-          <span className="brand-mark" aria-hidden="true">CP</span>
-          <span className="brand-name">UK Contractor <strong>Pay Checker</strong></span>
-        </a>
+      <SiteHeader>
         <span className="tax-year-pill">{TAX_YEAR} tax year</span>
-      </header>
+      </SiteHeader>
 
       <main id="main-content" tabIndex={-1}>
         <section className="hero">
@@ -1170,11 +1154,7 @@ function App() {
         <Faq />
       </main>
 
-      <footer className="footer">
-        <span>UK Contractor Pay Checker</span>
-        <span>{TAX_YEAR} umbrella PAYE estimate · Not financial, tax or legal advice</span>
-        <p className="footer-disclaimer">This estimates your pay only. It does not check umbrella-company or agency compliance, identify who is responsible for PAYE in the supply chain, or verify that tax has been paid to HMRC.</p>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
