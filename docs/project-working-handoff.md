@@ -285,4 +285,4 @@
 
 ### RC12 — rolled-up holiday pay guide — 21 December 2026
 
-- Static guide at /rolled-up-holiday-pay/ (1,300 searches a month, difficulty 9) with engine-calculated figures; employer NI page declined for lack of demand (`1a8f9e5`). Shared guide components in `src/guides/guide-kit.tsx` and `guide-structured-data.ts` for future guides. Evidence in [release-candidate-rc12.md](release-candidate-rc12.md). Frozen on `rc-12`; awaiting review, acceptance and merge approval.
+- Static guide at /rolled-up-holiday-pay/ (1,300 searches a month, difficulty 9) with engine-calculated figures; employer NI page declined for lack of demand (`1a8f9e5`). Shared guide components in `src/guides/guide-kit.tsx` and `guide-structured-data.ts` for future guides. Evidence in [release-candidate-rc12.md](release-candidate-rc12.md). Released as PR #9 (`84607b8`) on 21 December 2026; live page and sitemap checked. Product owner to request indexing for /rolled-up-holiday-pay/.

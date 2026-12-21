@@ -548,3 +548,4 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - 21 December 2026: RC11 frozen (umbrella quote check against Key Information Document or payslip figures); awaiting acceptance.
 - 21 December 2026: RC11 released to production as PR #8 (`221462a`).
 - 21 December 2026: RC12 frozen (rolled-up holiday pay guide; employer NI page declined); awaiting acceptance.
+- 21 December 2026: RC12 released to production as PR #9 (`84607b8`); /rolled-up-holiday-pay/ live and in the sitemap.

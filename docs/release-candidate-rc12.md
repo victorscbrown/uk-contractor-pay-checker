@@ -1,6 +1,6 @@
 # Release candidate RC12
 
-Status: **frozen for product-owner acceptance**, 21 December 2026
+Status: **released to production** 21 December 2026: accepted and approved by the product owner, merged as PR #9 (`84607b8`), CI and Cloudflare deployment passed; live page (H1, last-updated line, £20 row) and sitemap (3 URLs) confirmed.
 Frozen branch: `rc-12` (page preview https://rc-12.uk-contractor-pay-checker.pages.dev/rolled-up-holiday-pay/)
 Production: https://contractorpaychecker.co.uk, currently RC11 (PR #8).
 
