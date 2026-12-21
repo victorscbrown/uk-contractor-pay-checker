@@ -33,9 +33,8 @@ Structured data commit `d9983c9`. Sitemap date commit `14f2cdf`, from 20 Decembe
 | Browser tests, including the production-build project | 104 passed, 9 skipped. The served HTML has exactly one JSON-LD block whose FAQ questions and answers equal the visible FAQ text, and the sitemap carries the commit date |
 | Privacy and security-header check (desktop and iPhone 13) | 9 requests, no request bodies, no sentinel values sent, 0 CSP violations, no cookies or sessionStorage |
 | CI on `d9983c9` | Passed |
-| Schema.org validator (product owner, first build `d9983c9`) | 0 errors, 0 warnings; listed WebApplication and FAQPage. WebSite was not listed as its own item, most likely because both pointed to it with isPartOf. Fixed by removing the cross-references (`9ab0be2`) so WebSite stands alone; re-run expected to list 3 items |
+| Schema.org validator (product owner, first build `d9983c9`) | 0 errors, 0 warnings; listed WebApplication and FAQPage. WebSite was not listed as its own item, most likely because both pointed to it with isPartOf. Fixed by removing the cross-references (`9ab0be2`) so WebSite stands alone; re-run by the product owner on 21 December 2026: **3 items (WebSite, WebApplication, FAQPage), 0 errors, 0 warnings** |
 
 ## Remaining gates
 
-1. Schema.org validator re-run on the updated preview: 3 items, no errors.
-2. Product-owner acceptance, then approval to merge into production; then recheck the live site.
+1. Product-owner acceptance, then approval to merge into production; then recheck the live site.
