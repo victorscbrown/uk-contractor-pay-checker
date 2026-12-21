@@ -273,4 +273,4 @@
 
 ### RC9 — structured data and sitemap date — 21 December 2026
 
-- WebSite (site name), WebApplication (free finance calculator, no ratings) and FAQPage (built from the visible FAQ) JSON-LD (`d9983c9`), plus the sitemap lastmod build step (`14f2cdf`). BreadcrumbList deferred until there are sub-pages. Evidence in [release-candidate-rc9.md](release-candidate-rc9.md). Frozen on `rc-9`; awaiting the Rich Results Test, acceptance and merge approval.
+- WebSite (site name), WebApplication (free finance calculator, no ratings) and FAQPage (built from the visible FAQ) JSON-LD (`d9983c9`), plus the sitemap lastmod build step (`14f2cdf`). BreadcrumbList deferred until there are sub-pages. Evidence in [release-candidate-rc9.md](release-candidate-rc9.md). Validator: 3 items, 0 errors. Released as PR #6 (`f9b717b`) on 21 December 2026.
