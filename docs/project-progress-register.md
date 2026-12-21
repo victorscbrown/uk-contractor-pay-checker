@@ -544,3 +544,4 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - 21 December 2026: RC9 frozen (WebSite, WebApplication and FAQPage structured data; no ratings; sitemap date step); awaiting Rich Results Test and acceptance.
 - 21 December 2026: RC9 released to production as PR #6 (`f9b717b`); live sitemap lastmod 2026-12-21.
 - 21 December 2026: RC10 frozen (first guide page /inside-ir35/, engine-calculated day-rate table, GOV.UK-sourced content); awaiting acceptance.
+- 21 December 2026: RC10 released to production as PR #7 (`cafc95f`); /inside-ir35/ live and in the sitemap.

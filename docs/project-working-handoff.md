@@ -277,4 +277,4 @@
 
 ### RC10 — first guide page, /inside-ir35/ — 21 December 2026
 
-- Static explainer page (no JavaScript) targeting the "inside IR35 meaning" searches (~5,700 a month), with an engine-calculated day-rate table, worked example, FAQ, GOV.UK sources and Article/BreadcrumbList/FAQPage data (`37cc957`). Guides live in `src/guides/`; new guides are added to the `guides` list in `scripts/prerender.mjs`, `FOOTER_LINKS` and `public/sitemap.xml`. Evidence in [release-candidate-rc10.md](release-candidate-rc10.md). Frozen on `rc-10`; awaiting content review, acceptance and merge approval.
+- Static explainer page (no JavaScript) targeting the "inside IR35 meaning" searches (~5,700 a month), with an engine-calculated day-rate table, worked example, FAQ, GOV.UK sources and Article/BreadcrumbList/FAQPage data (`37cc957`). Guides live in `src/guides/`; new guides are added to the `guides` list in `scripts/prerender.mjs`, `FOOTER_LINKS` and `public/sitemap.xml`. Evidence in [release-candidate-rc10.md](release-candidate-rc10.md). Released as PR #7 (`cafc95f`) on 21 December 2026; live page and sitemap checked. Product owner to request indexing for /inside-ir35/.
