@@ -546,3 +546,4 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - 21 December 2026: RC10 frozen (first guide page /inside-ir35/, engine-calculated day-rate table, GOV.UK-sourced content); awaiting acceptance.
 - 21 December 2026: RC10 released to production as PR #7 (`cafc95f`); /inside-ir35/ live and in the sitemap.
 - 21 December 2026: RC11 frozen (umbrella quote check against Key Information Document or payslip figures); awaiting acceptance.
+- 21 December 2026: RC11 released to production as PR #8 (`221462a`).

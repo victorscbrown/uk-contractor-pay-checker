@@ -281,4 +281,4 @@
 
 ### RC11 — umbrella quote check — 21 December 2026
 
-- Optional check of an umbrella's quoted gross pay and take-home against the estimate, with HMRC-based warning bands and GOV.UK links only; nothing saved or sent (`f52de97`). Title and calculations unchanged. Evidence in [release-candidate-rc11.md](release-candidate-rc11.md). Frozen on `rc-11`; awaiting try-out, acceptance and merge approval.
+- Optional check of an umbrella's quoted gross pay and take-home against the estimate, with HMRC-based warning bands and GOV.UK links only; nothing saved or sent (`f52de97`). Title and calculations unchanged. Evidence in [release-candidate-rc11.md](release-candidate-rc11.md). Released as PR #8 (`221462a`) on 21 December 2026; live site checked; partner emails updated.
