@@ -1,6 +1,6 @@
 # Release candidate RC9
 
-Status: **frozen for product-owner acceptance**, 21 December 2026
+Status: **released to production** 21 December 2026: accepted and approved by the product owner, merged as PR #6 (`f9b717b`), CI and Cloudflare deployment passed, live sitemap lastmod confirmed as 2026-12-21.
 Frozen branch: `rc-9` (branch preview alias https://rc-9.uk-contractor-pay-checker.pages.dev)
 Production: https://contractorpaychecker.co.uk, currently RC8 (PR #5).
 

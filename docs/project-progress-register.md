@@ -542,3 +542,5 @@ The exact `c14a21c` preview at https://bf03fb8f.uk-contractor-pay-checker.pages.
 - 20 December 2026: RC7 and RC8 released to production as PR #5 (`2ab2172`); CI and deployment passed; live title, H1, weeks field and FAQ confirmed.
 - 20 December 2026: on the development branch for the next release: the build stamps sitemap.xml <lastmod> with the date of the commit being built (the merge date in production), falling back to the build date without git.
 - 21 December 2026: RC9 frozen (WebSite, WebApplication and FAQPage structured data; no ratings; sitemap date step); awaiting Rich Results Test and acceptance.
+- 21 December 2026: RC9 released to production as PR #6 (`f9b717b`); live sitemap lastmod 2026-12-21.
+- 21 December 2026: RC10 frozen (first guide page /inside-ir35/, engine-calculated day-rate table, GOV.UK-sourced content); awaiting acceptance.
