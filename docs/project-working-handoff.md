@@ -274,3 +274,7 @@
 ### RC9 — structured data and sitemap date — 21 December 2026
 
 - WebSite (site name), WebApplication (free finance calculator, no ratings) and FAQPage (built from the visible FAQ) JSON-LD (`d9983c9`), plus the sitemap lastmod build step (`14f2cdf`). BreadcrumbList deferred until there are sub-pages. Evidence in [release-candidate-rc9.md](release-candidate-rc9.md). Validator: 3 items, 0 errors. Released as PR #6 (`f9b717b`) on 21 December 2026.
+
+### RC10 — first guide page, /inside-ir35/ — 21 December 2026
+
+- Static explainer page (no JavaScript) targeting the "inside IR35 meaning" searches (~5,700 a month), with an engine-calculated day-rate table, worked example, FAQ, GOV.UK sources and Article/BreadcrumbList/FAQPage data (`37cc957`). Guides live in `src/guides/`; new guides are added to the `guides` list in `scripts/prerender.mjs`, `FOOTER_LINKS` and `public/sitemap.xml`. Evidence in [release-candidate-rc10.md](release-candidate-rc10.md). Frozen on `rc-10`; awaiting content review, acceptance and merge approval.
