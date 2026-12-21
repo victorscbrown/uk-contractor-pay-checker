@@ -6,6 +6,7 @@ import { META_DESCRIPTION, SITE_ALTERNATE_NAME, SITE_NAME, SITE_URL } from "./si
  * - WebSite: tells Google which site name to show above results.
  * - WebApplication: a free UK finance calculator. No ratings or reviews: we have none to show.
  * - FAQPage: built from the same list as the visible FAQ, so the two can't drift apart.
+ * The three stand alone (no cross-references), so validators and Google read WebSite as its own top-level item.
  */
 export function structuredData() {
   return {
@@ -30,15 +31,13 @@ export function structuredData() {
         browserRequirements: "Requires JavaScript",
         isAccessibleForFree: true,
         inLanguage: "en-GB",
-        offers: { "@type": "Offer", price: "0", priceCurrency: "GBP" },
-        isPartOf: { "@id": `${SITE_URL}#website` }
+        offers: { "@type": "Offer", price: "0", priceCurrency: "GBP" }
       },
       {
         "@type": "FAQPage",
         "@id": `${SITE_URL}#faq`,
         url: SITE_URL,
         inLanguage: "en-GB",
-        isPartOf: { "@id": `${SITE_URL}#website` },
         mainEntity: FAQ_ITEMS.map(item => ({
           "@type": "Question",
           name: item.question,

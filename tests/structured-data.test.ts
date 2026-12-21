@@ -60,3 +60,11 @@ describe("structured data", () => {
     expect(indexHtml.indexOf("%STRUCTURED_DATA%")).toBeLessThan(indexHtml.indexOf("</head>"));
   });
 });
+
+describe("structured data independence", () => {
+  it("keeps WebSite as its own item: no other node refers to it", () => {
+    const json = JSON.stringify(structuredData());
+    expect(json).not.toContain("isPartOf");
+    expect(json.match(/#website/g)).toHaveLength(1);
+  });
+});
